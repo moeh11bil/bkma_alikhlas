@@ -18,7 +18,7 @@ export interface CrudColumn {
 export interface CrudField {
   key: string
   label: string
-  type?: 'text' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'checkbox' | 'password'
+  type?: 'text' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'checkbox' | 'checkbox-group' | 'password'
   options?: Array<{ value: string | number; label: string }>
   required?: boolean
   placeholder?: string
@@ -43,6 +43,8 @@ export interface CrudStat {
   hint?: string
   progress?: number
 }
+
+type ImportType = 'mapel' | 'kelas' | 'guru' | 'siswa'
 
 const props = withDefaults(
   defineProps<{
@@ -72,6 +74,8 @@ const props = withDefaults(
     idKey?: string
     persistTable?: string
     extra?: Record<string, any>
+    importType?: ImportType
+    importLabel?: string
   }>(),
   {
     entity: 'Data',
@@ -96,11 +100,18 @@ const emit = defineEmits<{
   (event: 'save', payload: Record<string, any>, row: Record<string, any> | null): void
   (event: 'delete', row: Record<string, any>): void
   (event: 'row-click', row: Record<string, any>): void
+  (event: 'imported'): void
 }>()
 
 const toast = useToast()
 const { ask } = useConfirm()
 const { crud } = useApi()
+const { role } = useAuth()
+
+const isReadOnly = computed(() => role.value === 'kepala')
+const allowAdd = computed(() => props.canAdd && !isReadOnly.value)
+const allowEdit = computed(() => props.canEdit && !isReadOnly.value)
+const allowDelete = computed(() => props.canDelete && !isReadOnly.value)
 
 const search = ref('')
 const filterState = reactive<Record<string, string | number>>({})
@@ -109,6 +120,7 @@ const open = ref(false)
 const editing = ref<Record<string, any> | null>(null)
 const draft = reactive<Record<string, any>>({})
 const formRef = ref<HTMLFormElement | null>(null)
+const importOpen = ref(false)
 
 for (const filter of props.filters ?? []) filterState[filter.key] = ''
 
@@ -161,11 +173,19 @@ function resetFilters() {
   for (const key of Object.keys(filterState)) filterState[key] = ''
 }
 
+function defaultFor(field: CrudField) {
+  const initial = props.initial[field.key]
+  if (Array.isArray(initial)) return [...initial]
+  if (initial !== undefined) return initial
+  if (field.type === 'number') return 0
+  if (field.type === 'checkbox') return false
+  if (field.type === 'checkbox-group') return []
+  return ''
+}
+
 function defaults() {
   const value: Record<string, any> = {}
-  for (const field of props.fields ?? []) {
-    value[field.key] = props.initial[field.key] ?? (field.type === 'number' ? 0 : field.type === 'checkbox' ? false : '')
-  }
+  for (const field of props.fields ?? []) value[field.key] = defaultFor(field)
   return value
 }
 
@@ -182,7 +202,9 @@ function openEdit(row: Record<string, any>) {
   const value: Record<string, any> = {}
   for (const field of props.fields ?? []) {
     const raw = row[field.key]
-    value[field.key] = raw === undefined || raw === null ? '' : raw
+    if (Array.isArray(raw)) value[field.key] = [...raw]
+    else if (raw === undefined || raw === null) value[field.key] = field.type === 'checkbox-group' ? [] : ''
+    else value[field.key] = raw
   }
   Object.keys(draft).forEach((key) => delete draft[key])
   Object.assign(draft, value)
@@ -195,7 +217,14 @@ async function submit() {
     return
   }
   const payload: Record<string, any> = { ...(props.extra || {}) }
-  for (const field of props.fields ?? []) payload[field.key] = draft[field.key]
+  for (const field of props.fields ?? []) {
+    const value = draft[field.key]
+    if (field.required && field.type === 'checkbox-group' && (!Array.isArray(value) || !value.length)) {
+      toast.error('Lengkapi data', `${field.label} wajib dipilih minimal satu.`)
+      return
+    }
+    payload[field.key] = Array.isArray(value) ? [...value] : value
+  }
   if (props.persistTable) {
     try {
       if (editing.value) {
@@ -268,10 +297,13 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
     <PageHeader :title="title" :subtitle="subtitle" :eyebrow="eyebrow">
       <template #actions>
         <slot name="actions" />
+        <button v-if="importType" type="button" class="btn btn-outline" @click="importOpen = true">
+          <AppIcon name="file-up" class="h-4 w-4" /> Import Excel
+        </button>
         <NuxtLink v-if="printTo" :to="printTo" class="btn btn-outline">
           <AppIcon name="printer" class="h-4 w-4" /> {{ printLabel }}
         </NuxtLink>
-        <button v-if="canAdd && fields?.length" type="button" class="btn btn-primary" @click="openAdd">
+        <button v-if="allowAdd && fields?.length" type="button" class="btn btn-primary" @click="openAdd">
           <AppIcon name="plus" class="h-4 w-4" /> {{ addLabel }}
         </button>
       </template>
@@ -364,7 +396,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
             <AppIcon name="undo-2" class="h-3.5 w-3.5" /> Reset filter
           </button>
           <button
-            v-else-if="canAdd && fields?.length"
+            v-else-if="allowAdd && fields?.length"
             type="button"
             class="btn btn-primary btn-sm"
             @click="openAdd"
@@ -394,7 +426,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
                 {{ column.label }}
               </th>
               <th
-                v-if="canEdit || canDelete || $slots['row-actions']"
+                v-if="allowEdit || allowDelete || $slots['row-actions']"
                 scope="col"
                 class="text-right"
               >
@@ -462,11 +494,11 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
                 </slot>
               </td>
 
-              <td v-if="canEdit || canDelete || $slots['row-actions']" class="cell-actions" data-label="Aksi">
+              <td v-if="allowEdit || allowDelete || $slots['row-actions']" class="cell-actions" data-label="Aksi">
                 <div class="flex items-center justify-end gap-1">
-                  <slot name="row-actions" :row="row" />
+                  <slot name="row-actions" :row="row" :read-only="isReadOnly" />
                   <button
-                    v-if="canEdit && fields?.length"
+                    v-if="allowEdit && fields?.length"
                     type="button"
                     class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700"
                     title="Ubah"
@@ -476,7 +508,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
                     <AppIcon name="pencil" class="h-3.5 w-3.5" />
                   </button>
                   <button
-                    v-if="canDelete"
+                    v-if="allowDelete"
                     type="button"
                     class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                     title="Hapus"
@@ -532,7 +564,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
         <div
           v-for="field in fields"
           :key="field.key"
-          :class="field.span === 2 || field.type === 'textarea' ? 'sm:col-span-2' : ''"
+          :class="field.span === 2 || field.type === 'textarea' || field.type === 'checkbox-group' ? 'sm:col-span-2' : ''"
         >
           <label v-if="field.type !== 'checkbox'" :for="`field-${field.key}`" class="form-label">
             {{ field.label }}
@@ -561,6 +593,30 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
             :placeholder="field.placeholder"
             rows="3"
           />
+
+          <div
+            v-else-if="field.type === 'checkbox-group'"
+            class="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+          >
+            <div class="grid gap-1.5 sm:grid-cols-2">
+              <label
+                v-for="option in field.options"
+                :key="option.value"
+                class="flex cursor-pointer items-center gap-2 rounded-lg bg-white px-2.5 py-2 text-xs text-slate-600 ring-1 ring-slate-200/70"
+              >
+                <input
+                  v-model="draft[field.key]"
+                  type="checkbox"
+                  class="form-check"
+                  :value="option.value"
+                />
+                <span class="truncate">{{ option.label }}</span>
+              </label>
+            </div>
+            <p v-if="!field.options?.length" class="text-[11px] text-amber-700">
+              Belum ada data kelas. Tambahkan dulu di halaman Data Kelas.
+            </p>
+          </div>
 
           <label
             v-else-if="field.type === 'checkbox'"
@@ -594,5 +650,13 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
         </button>
       </template>
     </AppDialog>
+
+    <ImportExcelDialog
+      v-if="importType"
+      v-model="importOpen"
+      :type="importType"
+      :label="importLabel || entity"
+      @imported="emit('imported')"
+    />
   </div>
 </template>

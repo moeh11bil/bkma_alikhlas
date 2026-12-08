@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { formatDate } from '~/utils/format'
 
-definePageMeta({ roles: ['wali_kelas', 'kepala', 'admin'] })
+definePageMeta({ roles: ['wali_kelas', 'kepala'] })
 
 const data = useData()
 const { user, role } = useAuth()

@@ -3,7 +3,7 @@ import { requireUser } from '../utils/auth'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
-  if (user.role !== 'ADMIN' && user.role !== 'KEPALA') throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+  if (user.role !== 'ADMIN') throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   const body = await readBody<any>(event)
   const data: any = {
     namaMadrasah: body.namaMadrasah,

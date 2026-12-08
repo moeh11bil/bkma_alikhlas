@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { routeTitles, roleLabels } from '~/utils/navigation'
+import { formatDateTime } from '~/utils/format'
 
 const route = useRoute()
 const { user, role, logout } = useAuth()
-const toast = useToast()
+const data = useData()
+const loadError = useState<string | null>('bkma-load-error')
 
 const drawer = ref<HTMLDialogElement | null>(null)
 const menuButton = ref<HTMLButtonElement | null>(null)
@@ -14,36 +16,32 @@ const pageTitle = computed(() => {
   return routeTitles[route.path] ?? 'BKMA Al-Ikhlas'
 })
 
+const semesterLabel = computed(() => {
+  const pengaturan = data.value.pengaturan
+  return pengaturan ? `${pengaturan.semester} ${pengaturan.tahunAjaran}` : ''
+})
+
 useHead(() => ({
   title: `${pageTitle.value} - BKMA Al-Ikhlas`,
 }))
 
-const notifications = [
-  {
-    id: 1,
-    icon: 'badge-check',
-    tone: 'bg-emerald-50 text-emerald-600',
-    title: 'Buku Kerja 2 disetujui',
-    detail: 'Kepala madrasah menyetujui Jurnal Agenda Guru Anda.',
-    time: '2 jam lalu',
-  },
-  {
-    id: 2,
-    icon: 'clipboard-check',
-    tone: 'bg-amber-50 text-amber-600',
-    title: 'Kelengkapan BK3 55%',
-    detail: 'Lengkapi analisis butir soal sebelum asesmen akhir.',
-    time: 'Kemarin',
-  },
-  {
-    id: 3,
-    icon: 'signature',
-    tone: 'bg-violet-50 text-violet-600',
-    title: 'Tanda tangan aktif',
-    detail: 'TTD elektronik Anda akan disisipkan otomatis pada PDF.',
-    time: '3 hari lalu',
-  },
-]
+const toneClasses: Record<string, string> = {
+  emerald: 'bg-emerald-50 text-emerald-600',
+  amber: 'bg-amber-50 text-amber-600',
+  violet: 'bg-violet-50 text-violet-600',
+  blue: 'bg-blue-50 text-blue-600',
+}
+
+const notifications = computed(() =>
+  data.value.kegiatanTerbaru.slice(0, 3).map((item) => ({
+    id: item.id,
+    icon: item.icon,
+    tone: toneClasses[item.tone] ?? 'bg-slate-100 text-slate-500',
+    title: item.judul,
+    detail: item.detail,
+    time: item.waktu ? formatDateTime(item.waktu) : '',
+  }))
+)
 
 function openDrawer() {
   drawer.value?.showModal()
@@ -59,10 +57,6 @@ watch(
     if (drawer.value?.open) drawer.value.close()
   }
 )
-
-function markRead() {
-  toast.success('Notifikasi ditandai sudah dibaca', '3 notifikasi diperbarui.')
-}
 </script>
 
 <template>
@@ -104,7 +98,7 @@ function markRead() {
               class="hidden items-center gap-1.5 rounded-lg bg-slate-100/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 md:inline-flex"
             >
               <AppIcon name="calendar-days" class="h-3.5 w-3.5 text-emerald-600" />
-              Semester Ganjil 2026/2027
+              {{ semesterLabel }}
             </span>
 
             <details class="group relative">
@@ -113,24 +107,17 @@ function markRead() {
                 aria-label="Notifikasi"
               >
                 <AppIcon name="bell" class="h-4 w-4" />
-                <span
-                  class="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500 ring-2 ring-white"
-                />
               </summary>
               <div
                 class="absolute right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
               >
                 <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                  <p class="text-xs font-semibold text-slate-800">Notifikasi</p>
-                  <button
-                    type="button"
-                    class="inline-flex min-h-6 items-center text-[11px] font-medium text-emerald-700 hover:underline"
-                    @click="markRead"
-                  >
-                    Tandai dibaca
-                  </button>
+                  <p class="text-xs font-semibold text-slate-800">Aktivitas Terbaru</p>
                 </div>
                 <ul class="divide-y divide-slate-100">
+                  <li v-if="!notifications.length" class="px-4 py-6 text-center text-[11px] leading-relaxed text-slate-400">
+                    Belum ada aktivitas tercatat.
+                  </li>
                   <li v-for="item in notifications" :key="item.id" class="flex gap-3 px-4 py-3">
                     <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg" :class="item.tone">
                       <AppIcon :name="item.icon" class="h-4 w-4" />
@@ -204,6 +191,14 @@ function markRead() {
       </header>
 
       <main class="mx-auto w-full max-w-[92rem] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        <div
+          v-if="loadError"
+          role="alert"
+          class="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] text-amber-800"
+        >
+          <AppIcon name="triangle-alert" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <p class="leading-relaxed">{{ loadError }}</p>
+        </div>
         <slot />
       </main>
 

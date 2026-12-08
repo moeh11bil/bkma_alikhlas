@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed, ref } from 'vue'
 import { nextId } from '~/composables/useData'
 
@@ -196,9 +197,9 @@ function applyFile(draft: Record<string, any>, event: Event) {
       </div>
     </template>
 
-    <template #row-actions="{ row }">
+    <template #row-actions="{ row, readOnly }">
       <button
-        v-if="row.status !== 'Ada'"
+        v-if="!readOnly && row.status !== 'Ada'"
         type="button"
         class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700"
         title="Tandai berkas tersedia"
@@ -208,7 +209,7 @@ function applyFile(draft: Record<string, any>, event: Event) {
         <AppIcon name="upload-cloud" class="h-3.5 w-3.5" />
       </button>
       <button
-        v-else
+        v-else-if="row.file"
         type="button"
         class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
         title="Unduh berkas"

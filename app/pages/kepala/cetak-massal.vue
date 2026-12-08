@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { printDefinitions } from '~/utils/printDocs'
 import { formatDate } from '~/utils/format'
 
-definePageMeta({ roles: ['kepala', 'admin'] })
+definePageMeta({ roles: ['kepala'] })
 
 const data = useData()
 const { user } = useAuth()
@@ -86,7 +86,7 @@ async function openAll() {
       const modul = printDefinitions.find((d) => d.slug === item.slug)?.configKey || item.slug.toUpperCase()
       return [
         $fetch('/api/audit-ttd', { method:'POST', body:{ modul, aksi:'Cetak massal (pratinjau)' } }).catch(() => null),
-        $fetch('/api/pdf-log', { method:'POST', body:{ modul: item.label, guru: guruNama, ukuran: '-', status:'Pratinjau' } }).catch(() => null),
+        $fetch('/api/pdf-log', { method:'POST', body:{ modul: item.label, ukuran: '-', status:'Pratinjau' } }).catch(() => null),
       ]
     }))
     for (const item of selectedDefinitions.value) {

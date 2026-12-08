@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { percent } from '~/utils/format'

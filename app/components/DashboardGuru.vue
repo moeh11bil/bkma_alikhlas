@@ -128,7 +128,7 @@ const lowModules = computed(() => {
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      <StatCard label="Kelengkapan Buku Kerja" :value="`${overall}%`" icon="trending-up" :progress="overall" hint="Diperbarui hari ini" class="fade-in delay-1" />
+      <StatCard label="Kelengkapan Buku Kerja" :value="`${overall}%`" icon="trending-up" :progress="overall" hint="dari 4 buku kerja" class="fade-in delay-1" />
       <StatCard label="Jurnal Bulan Ini" :value="jurnalSaya.length" icon="notebook-pen" tone="blue" hint="entri tersimpan" class="fade-in delay-2">
         <p class="mt-2 flex items-center gap-1 text-[11px] text-slate-400">
           <AppIcon name="check-circle-2" class="h-3 w-3 text-emerald-500" /> Siap direkap
@@ -146,9 +146,6 @@ const lowModules = computed(() => {
     <div class="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
       <div class="space-y-4">
         <SectionCard title="Progress Buku Kerja 1-4" icon="bar-chart-3">
-          <template #actions>
-            <span class="text-[11px] text-slate-400">Diperbarui hari ini</span>
-          </template>
           <div class="space-y-4">
             <div v-for="book in buku" :key="book.code" class="flex items-center gap-3">
               <div
@@ -231,6 +228,9 @@ const lowModules = computed(() => {
             <span class="text-[10px] text-slate-400">7 hari terakhir</span>
           </template>
           <ul class="space-y-3.5">
+            <li v-if="!data.kegiatanTerbaru.length" class="text-[11px] leading-relaxed text-slate-400">
+              Belum ada aktivitas tercatat di database.
+            </li>
             <li v-for="activity in data.kegiatanTerbaru" :key="activity.id" class="flex items-start gap-3">
               <div
                 class="grid h-8 w-8 shrink-0 place-items-center rounded-lg"
@@ -260,7 +260,7 @@ const lowModules = computed(() => {
             <div>
               <p class="text-xs font-semibold text-slate-800">Periode aktif</p>
               <p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-                Semester Ganjil 2026/2027 · {{ formatDate('2026-07-13') }} – {{ formatDate('2026-12-19') }}
+                Semester {{ data.kaldik.semester }} {{ data.kaldik.tahun }} · {{ formatDate(data.kaldik.awal) }} – {{ formatDate(data.kaldik.akhir) }}
               </p>
             </div>
           </div>

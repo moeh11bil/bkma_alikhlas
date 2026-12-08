@@ -1,16 +1,36 @@
 <script setup lang="ts">
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed, ref } from 'vue'
 import { computeFinal, percent } from '~/utils/format'
 
 const data = useData()
-const { user } = useAuth()
+const { user, role } = useAuth()
 
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
 const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? 'X IPA 1')
 const selectedMapel = ref(String(myGuru.value?.mapelId ?? 1))
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
-const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: String(item.id), label: item.nama })))
+const kelasOptions = computed(() => {
+  if (role.value === 'kepala') {
+    return data.value.kelas.map((item) => ({ value: item.nama, label: item.nama }))
+  }
+  const owned = myGuru.value?.kelas?.length ? myGuru.value.kelas : data.value.kelas.map((item) => item.nama)
+  return data.value.kelas
+    .filter((item) => owned.includes(item.nama))
+    .map((item) => ({ value: item.nama, label: item.nama }))
+})
+const mapelOptions = computed(() => {
+  if (role.value === 'kepala') {
+    return data.value.mapel.map((item) => ({ value: String(item.id), label: item.nama }))
+  }
+  const owned = data.value.mapel.filter(
+    (item) => item.id === myGuru.value?.mapelId || item.nama === myGuru.value?.mapel
+  )
+  return (owned.length ? owned : data.value.mapel).map((item) => ({
+    value: String(item.id),
+    label: item.nama,
+  }))
+})
 const kelasInfo = computed(() => data.value.kelas.find((item) => item.nama === selectedKelas.value))
 const mapelInfo = computed(() => data.value.mapel.find((item) => item.id === Number(selectedMapel.value)))
 const kkm = computed(

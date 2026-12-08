@@ -2,11 +2,13 @@
 import { computed, reactive } from 'vue'
 import { percent } from '~/utils/format'
 
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala', 'admin'] })
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 
 const data = useData()
-const { user } = useAuth()
+const { user, role } = useAuth()
 const toast = useToast()
+
+const isKepala = computed(() => role.value === 'kepala')
 
 const aspects = [
   { key: 'perencanaan', label: 'Perencanaan Pembelajaran', desc: 'Kelengkapan RPP, modul ajar, dan perangkat pendukung.' },
@@ -21,15 +23,29 @@ const aspects = [
 
 type AspectKey = (typeof aspects)[number]['key']
 
+const savedRecord = data.value.evaluasi
+const saved =
+  !isKepala.value && savedRecord?.guruId != null && savedRecord.guruId !== user.value?.guruId
+    ? null
+    : savedRecord
+
 const form = reactive({
-  periode: data.value.evaluasi.periode,
-  refleksi: data.value.evaluasi.refleksi,
-  kekuatan: data.value.evaluasi.kekuatan,
-  kelemahan: data.value.evaluasi.kelemahan,
-  rencana: data.value.evaluasi.rencana,
+  periode: saved?.periode ?? '',
+  refleksi: saved?.refleksi ?? '',
+  kekuatan: saved?.kekuatan ?? '',
+  kelemahan: saved?.kelemahan ?? '',
+  rencana: saved?.rencana ?? '',
 })
 
-const scores = reactive<Record<AspectKey, number>>({ ...data.value.evaluasi.skor })
+const scores = reactive<Record<AspectKey, number>>(
+  aspects.reduce(
+    (acc, aspect) => {
+      acc[aspect.key] = Number((saved?.skor as Record<string, number> | undefined)?.[aspect.key] ?? 3)
+      return acc
+    },
+    {} as Record<AspectKey, number>
+  )
+)
 
 const total = computed(() =>
   aspects.reduce((sum, aspect) => sum + Number(scores[aspect.key] ?? 0), 0)
@@ -61,6 +77,7 @@ const scale = [
 ]
 
 async function save() {
+  if (isKepala.value) return
   const payload = {
     guruId: user.value?.guruId ?? 1,
     periode: form.periode,
@@ -91,7 +108,7 @@ async function save() {
         <NuxtLink to="/cetak/evaluasi-diri" class="btn btn-outline">
           <AppIcon name="printer" class="h-4 w-4" /> Cetak PDF
         </NuxtLink>
-        <button type="button" class="btn btn-primary" @click="save">
+        <button v-if="!isKepala" type="button" class="btn btn-primary" @click="save">
           <AppIcon name="save" class="h-4 w-4" /> Simpan Evaluasi
         </button>
       </template>
@@ -174,7 +191,7 @@ async function save() {
                   v-for="option in scale"
                   :key="option.value"
                   type="button"
-                  class="rounded-lg border px-1 py-1.5 text-[10px] font-semibold transition"
+                  class="rounded-lg border px-1 py-1.5 text-[10px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-70"
                   :class="
                     scores[aspect.key] === option.value
                       ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
@@ -182,6 +199,7 @@ async function save() {
                   "
                   :aria-pressed="scores[aspect.key] === option.value"
                   :title="option.label"
+                  :disabled="isKepala"
                   @click="scores[aspect.key] = option.value"
                 >
                   {{ option.value }}
@@ -196,25 +214,25 @@ async function save() {
           <form id="evaluasi-form" class="grid gap-4" @submit.prevent="save">
             <div>
               <label for="periode" class="form-label">Periode Evaluasi</label>
-              <input id="periode" v-model="form.periode" class="form-input" required />
+              <input id="periode" v-model="form.periode" class="form-input" :disabled="isKepala" required />
             </div>
             <div>
               <label for="refleksi" class="form-label">Refleksi Pembelajaran</label>
-              <textarea id="refleksi" v-model="form.refleksi" class="form-textarea" rows="3" required />
+              <textarea id="refleksi" v-model="form.refleksi" class="form-textarea" rows="3" :disabled="isKepala" required />
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
                 <label for="kekuatan" class="form-label">Kekuatan</label>
-                <textarea id="kekuatan" v-model="form.kekuatan" class="form-textarea" rows="3" required />
+                <textarea id="kekuatan" v-model="form.kekuatan" class="form-textarea" rows="3" :disabled="isKepala" required />
               </div>
               <div>
                 <label for="kelemahan" class="form-label">Kelemahan</label>
-                <textarea id="kelemahan" v-model="form.kelemahan" class="form-textarea" rows="3" required />
+                <textarea id="kelemahan" v-model="form.kelemahan" class="form-textarea" rows="3" :disabled="isKepala" required />
               </div>
             </div>
             <div>
               <label for="rencana" class="form-label">Rencana Pengembangan</label>
-              <textarea id="rencana" v-model="form.rencana" class="form-textarea" rows="3" required />
+              <textarea id="rencana" v-model="form.rencana" class="form-textarea" rows="3" :disabled="isKepala" required />
             </div>
           </form>
         </SectionCard>
@@ -257,7 +275,7 @@ async function save() {
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Terakhir diperbarui</span>
-              <span class="font-medium text-slate-700">{{ data.evaluasi.updatedAt }}</span>
+              <span class="font-medium text-slate-700">{{ data.evaluasi?.updatedAt || 'Belum ada' }}</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Tanda tangan</span>

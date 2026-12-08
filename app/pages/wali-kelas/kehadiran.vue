@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { percent } from '~/utils/format'
 
-definePageMeta({ roles: ['wali_kelas', 'kepala', 'admin'] })
+definePageMeta({ roles: ['wali_kelas', 'kepala'] })
 
 const data = useData()
 const { user, role } = useAuth()
@@ -16,6 +16,7 @@ const myKelas = computed(() => {
 
 const selectedKelas = ref(myKelas.value)
 const isWali = computed(() => role.value === 'wali_kelas')
+const isKepala = computed(() => role.value === 'kepala')
 const kelasOptions = computed(() =>
   isWali.value
     ? [{ value: myKelas.value, label: myKelas.value }]
@@ -82,6 +83,7 @@ function openEdit(row: Record<string, any>) {
 }
 
 async function save() {
+  if (isKepala.value) return
   if (!editing.value) return
   const payload = { siswaId: editing.value.id, kelasId: kelasInfo.value?.id ?? 1, ...form }
   try {
@@ -201,9 +203,10 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
           </span>
         </template>
         <template #cell-actions="{ row }">
-          <button type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
+          <button v-if="!isKepala" type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
             <AppIcon name="pencil" class="h-3.5 w-3.5" /> Ubah
           </button>
+          <span v-else class="text-xs text-slate-400">—</span>
         </template>
       </DataTable>
     </section>
@@ -232,7 +235,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
       </form>
       <template #footer>
         <button type="button" class="btn btn-ghost" @click="dialogOpen = false">Batal</button>
-        <button type="submit" form="wali-attendance-form" class="btn btn-primary">
+        <button v-if="!isKepala" type="submit" form="wali-attendance-form" class="btn btn-primary">
           <AppIcon name="save" class="h-4 w-4" /> Simpan
         </button>
       </template>

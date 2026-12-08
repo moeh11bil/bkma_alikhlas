@@ -6,6 +6,10 @@ const { user } = useAuth()
 const data = useData()
 
 const kelasNama = computed(() => user.value?.kelasWali ?? 'X IPA 1')
+const periodeLabel = computed(() => {
+  const pengaturan = data.value.pengaturan
+  return pengaturan ? `${pengaturan.semester} ${pengaturan.tahunAjaran}` : ''
+})
 const kelas = computed(() => data.value.kelas.find((item) => item.nama === kelasNama.value))
 const siswaKelas = computed(() =>
   data.value.siswa.filter((item) => item.kelasId === kelas.value?.id)
@@ -74,7 +78,7 @@ const quickActions = [
   <div class="space-y-5">
     <PageHeader
       :title="`Assalamualaikum, ${user?.nama.split(',')[0]}`"
-      :subtitle="`Ringkasan kelas binaan ${kelasNama} · Semester Ganjil 2026/2027.`"
+      :subtitle="`Ringkasan kelas binaan ${kelasNama} · ${periodeLabel}.`"
       eyebrow="Dashboard Wali Kelas"
     >
       <template #actions>

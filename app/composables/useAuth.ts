@@ -15,6 +15,7 @@ export function useAuth() {
       try {
         const boot = await $fetch<any>('/api/bootstrap')
         if (boot?.data) data.value = { ...data.value, ...boot.data }
+        useState<string | null>('bkma-load-error').value = null
       } catch {}
       return res.user
     } catch {

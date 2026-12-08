@@ -4,11 +4,11 @@ export interface NavLink {
   label: string
   to: string
   icon: string
+  roles?: Role[]
 }
 
 export interface NavGroup {
   label: string
-  progress?: number
   tone?: 'amber' | 'emerald' | 'rose' | 'violet'
   roles?: Role[]
   items: NavLink[]
@@ -24,8 +24,8 @@ export const roleLabels: Record<Role, string> = {
 export const navGroups: NavGroup[] = [
   {
     label: 'Buku Kerja 1',
-    progress: 60,
     tone: 'amber',
+    roles: ['guru', 'wali_kelas', 'kepala'],
     items: [
       { label: 'Analisis SKL/KI/KD', to: '/buku-kerja/1/analisis', icon: 'list-checks' },
       { label: 'Silabus', to: '/buku-kerja/1/silabus', icon: 'file-text' },
@@ -35,8 +35,8 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: 'Buku Kerja 2',
-    progress: 80,
     tone: 'emerald',
+    roles: ['guru', 'wali_kelas', 'kepala'],
     items: [
       { label: 'Kalender Pendidikan', to: '/buku-kerja/2/kalender', icon: 'calendar' },
       { label: 'Analisis Alokasi Waktu', to: '/buku-kerja/2/alokasi', icon: 'clock' },
@@ -48,8 +48,8 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: 'Buku Kerja 3',
-    progress: 45,
     tone: 'amber',
+    roles: ['guru', 'wali_kelas', 'kepala'],
     items: [
       { label: 'Daftar Hadir', to: '/buku-kerja/3/kehadiran', icon: 'user-check' },
       { label: 'Daftar Nilai', to: '/buku-kerja/3/nilai', icon: 'clipboard-list' },
@@ -62,8 +62,8 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: 'Buku Kerja 4',
-    progress: 0,
     tone: 'rose',
+    roles: ['guru', 'wali_kelas', 'kepala'],
     items: [
       { label: 'Evaluasi Diri', to: '/buku-kerja/4/evaluasi', icon: 'user-cog' },
       { label: 'Program Tindak Lanjut', to: '/buku-kerja/4/tindak-lanjut', icon: 'arrow-up-right' },
@@ -72,7 +72,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Wali Kelas',
     tone: 'violet',
-    roles: ['wali_kelas', 'kepala', 'admin'],
+    roles: ['wali_kelas', 'kepala'],
     items: [
       { label: 'Agenda Kelas', to: '/wali-kelas/agenda', icon: 'notebook-tabs' },
       { label: 'Rekap Kehadiran', to: '/wali-kelas/kehadiran', icon: 'calendar-check' },
@@ -82,7 +82,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Kepala Madrasah',
     tone: 'emerald',
-    roles: ['kepala', 'admin'],
+    roles: ['kepala'],
     items: [
       { label: 'Rekap Semua Guru', to: '/kepala/rekap', icon: 'school' },
       { label: 'Persetujuan', to: '/kepala/persetujuan', icon: 'clipboard-check' },
@@ -106,7 +106,7 @@ export const navGroups: NavGroup[] = [
     label: 'Akun',
     tone: 'emerald',
     items: [
-      { label: 'Cetak PDF', to: '/cetak', icon: 'printer' },
+      { label: 'Cetak PDF', to: '/cetak', icon: 'printer', roles: ['guru', 'wali_kelas', 'kepala'] },
       { label: 'Profil & TTD', to: '/profil', icon: 'pen-tool' },
     ],
   },

@@ -1,14 +1,20 @@
 <script setup lang="ts">
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed, reactive, ref } from 'vue'
 import { percent } from '~/utils/format'
 
 const data = useData()
-const { user } = useAuth()
+const { user, role } = useAuth()
 const toast = useToast()
 
+const isKepala = computed(() => role.value === 'kepala')
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+
 const defaultKelas = computed(() => {
-  const wali = data.value.kelas.find((item) => item.wali === user.value?.nama)
-  return wali?.nama ?? data.value.kelas[0]?.nama ?? 'X IPA 1'
+  const wali = data.value.kelas.find(
+    (item) => item.waliId === user.value?.guruId || item.wali === user.value?.nama
+  )
+  return wali?.nama ?? myGuru.value?.kelas?.[0] ?? data.value.kelas[0]?.nama ?? 'X IPA 1'
 })
 
 const selectedKelas = ref(defaultKelas.value)
@@ -54,6 +60,7 @@ function openEdit(row: Record<string, any>) {
 }
 
 async function save() {
+  if (isKepala.value) return
   if (!editing.value) return
   const payload = { siswaId: editing.value.id, kelasId: kelasInfo.value?.id ?? 1, ...form }
   try {
@@ -68,7 +75,14 @@ async function save() {
   }
 }
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => {
+  if (role.value === 'kepala') {
+    return data.value.kelas.map((item) => ({ value: item.nama, label: item.nama }))
+  }
+  const owned = myGuru.value?.kelas?.length ? myGuru.value.kelas : [defaultKelas.value]
+  const list = data.value.kelas.filter((item) => owned.includes(item.nama))
+  return (list.length ? list : data.value.kelas).map((item) => ({ value: item.nama, label: item.nama }))
+})
 </script>
 
 <template>
@@ -82,7 +96,7 @@ const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: ite
         <NuxtLink :to="`/cetak/absensi?kelas=${encodeURIComponent(selectedKelas)}`" class="btn btn-outline">
           <AppIcon name="printer" class="h-4 w-4" /> Cetak Daftar Hadir
         </NuxtLink>
-        <button type="button" class="btn btn-primary" @click="toast.info('Sesi baru', 'Pilih siswa pada tabel untuk mencatat kehadiran.')">
+        <button v-if="!isKepala" type="button" class="btn btn-primary" @click="toast.info('Sesi baru', 'Pilih siswa pada tabel untuk mencatat kehadiran.')">
           <AppIcon name="user-check" class="h-4 w-4" /> Catat Kehadiran
         </button>
       </template>
@@ -153,9 +167,10 @@ const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: ite
           </span>
         </template>
         <template #cell-actions="{ row }">
-          <button type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
+          <button v-if="!isKepala" type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
             <AppIcon name="pencil" class="h-3.5 w-3.5" /> Ubah
           </button>
+          <span v-else class="text-xs text-slate-400">—</span>
         </template>
       </DataTable>
     </section>
@@ -184,7 +199,7 @@ const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: ite
       </form>
       <template #footer>
         <button type="button" class="btn btn-ghost" @click="dialogOpen = false">Batal</button>
-        <button type="submit" form="attendance-form" class="btn btn-primary">
+        <button v-if="!isKepala" type="submit" form="attendance-form" class="btn btn-primary">
           <AppIcon name="save" class="h-4 w-4" /> Simpan Kehadiran
         </button>
       </template>

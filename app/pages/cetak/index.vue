@@ -8,6 +8,10 @@ definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala', 'admin'] })
 const data = useData()
 const { user, role } = useAuth()
 
+const isKepala = computed(() => role.value === 'kepala')
+const isAdmin = computed(() => role.value === 'admin')
+const canSelectGuru = computed(() => isKepala.value || isAdmin.value)
+
 const filters = reactive({
   guruId: user.value?.guruId ?? data.value.guru[0]?.id ?? 1,
   kelas: '',
@@ -25,17 +29,20 @@ function syncKelas() {
 const search = ref('')
 const group = ref('Semua')
 
-const isManager = computed(() => role.value === 'kepala' || role.value === 'admin')
-
 const available = computed(() =>
   printDefinitions.filter((item) => {
-    if (item.group === 'Kepala Madrasah') return isManager.value
-    if (item.group === 'Wali Kelas') return role.value === 'wali_kelas' || isManager.value
+    if (item.group === 'Kepala Madrasah') return isKepala.value
+    if (item.group === 'Wali Kelas') {
+      return role.value === 'wali_kelas' || isKepala.value || isAdmin.value
+    }
     return true
   })
 )
 
-const groupOptions = computed(() => ['Semua', ...printGroups.filter((item) => item !== 'Kepala Madrasah' || isManager.value)])
+const groupOptions = computed(() => [
+  'Semua',
+  ...printGroups.filter((item) => item !== 'Kepala Madrasah' || isKepala.value),
+])
 
 const filtered = computed(() => {
   const term = search.value.trim().toLowerCase()
@@ -81,10 +88,10 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
       eyebrow="Dokumen & Arsip"
     >
       <template #actions>
-        <NuxtLink v-if="isManager" to="/kepala/cetak-massal" class="btn btn-outline">
+        <NuxtLink v-if="isKepala" to="/kepala/cetak-massal" class="btn btn-outline">
           <AppIcon name="file-archive" class="h-4 w-4" /> Cetak Massal
         </NuxtLink>
-        <NuxtLink v-if="role === 'admin'" to="/admin/template-cetak" class="btn btn-outline">
+        <NuxtLink v-if="isAdmin" to="/admin/template-cetak" class="btn btn-outline">
           <AppIcon name="settings" class="h-4 w-4" /> Template
         </NuxtLink>
         <NuxtLink to="/profil" class="btn btn-primary">
@@ -110,7 +117,7 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
       <div class="grid gap-3 sm:grid-cols-3">
         <div>
           <label for="cetak-guru" class="form-label">Guru</label>
-          <select id="cetak-guru" v-model.number="filters.guruId" class="form-select" @change="syncKelas">
+          <select id="cetak-guru" v-model.number="filters.guruId" class="form-select" :disabled="!canSelectGuru" @change="syncKelas">
             <option v-for="item in data.guru" :key="item.id" :value="item.id">
               {{ item.nama }} - {{ item.mapel }}
             </option>

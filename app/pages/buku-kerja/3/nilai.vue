@@ -1,14 +1,37 @@
 <script setup lang="ts">
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed, ref, watch } from 'vue'
 import { computeFinal, percent } from '~/utils/format'
 
 const data = useData()
-const { user } = useAuth()
+const { user, role } = useAuth()
 const toast = useToast()
 
+const isKepala = computed(() => role.value === 'kepala')
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
-const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: String(item.id), label: item.nama })))
+
+const kelasOptions = computed(() => {
+  if (role.value === 'kepala') {
+    return data.value.kelas.map((item) => ({ value: item.nama, label: item.nama }))
+  }
+  const owned = myGuru.value?.kelas?.length ? myGuru.value.kelas : data.value.kelas.map((item) => item.nama)
+  return data.value.kelas
+    .filter((item) => owned.includes(item.nama))
+    .map((item) => ({ value: item.nama, label: item.nama }))
+})
+
+const mapelOptions = computed(() => {
+  if (role.value === 'kepala') {
+    return data.value.mapel.map((item) => ({ value: String(item.id), label: item.nama }))
+  }
+  const owned = data.value.mapel.filter(
+    (item) => item.id === myGuru.value?.mapelId || item.nama === myGuru.value?.mapel
+  )
+  return (owned.length ? owned : data.value.mapel).map((item) => ({
+    value: String(item.id),
+    label: item.nama,
+  }))
+})
 
 const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? 'X IPA 1')
 const selectedMapel = ref(String(myGuru.value?.mapelId ?? 1))
@@ -77,6 +100,7 @@ const stats = computed(() => {
 })
 
 async function save() {
+  if (isKepala.value) return
   let created = 0
   let updated = 0
   try {
@@ -134,7 +158,7 @@ const printLink = computed(() => {
         <NuxtLink :to="printLink" class="btn btn-outline">
           <AppIcon name="printer" class="h-4 w-4" /> Cetak Nilai
         </NuxtLink>
-        <button type="button" class="btn btn-primary" @click="save">
+        <button v-if="!isKepala" type="button" class="btn btn-primary" @click="save">
           <AppIcon name="save" class="h-4 w-4" /> Simpan Nilai
         </button>
       </template>
@@ -203,13 +227,13 @@ const printLink = computed(() => {
                 </div>
               </td>
               <td data-label="Tugas">
-                <input v-model.number="row.tugas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :aria-label="`Nilai tugas ${row.nama}`" />
+                <input v-model.number="row.tugas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="`Nilai tugas ${row.nama}`" />
               </td>
               <td data-label="UTS">
-                <input v-model.number="row.uts" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :aria-label="`Nilai UTS ${row.nama}`" />
+                <input v-model.number="row.uts" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="`Nilai UTS ${row.nama}`" />
               </td>
               <td data-label="UAS">
-                <input v-model.number="row.uas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :aria-label="`Nilai UAS ${row.nama}`" />
+                <input v-model.number="row.uas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="`Nilai UAS ${row.nama}`" />
               </td>
               <td data-label="Nilai Akhir">
                 <span class="text-sm font-bold tabular-nums" :class="computeFinal(row.tugas, row.uts, row.uas) >= kkm ? 'text-emerald-700' : 'text-rose-600'">{{ computeFinal(row.tugas, row.uts, row.uas) }}</span>
@@ -223,8 +247,10 @@ const printLink = computed(() => {
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-3">
-        <p class="text-[11px] text-slate-500">Perubahan belum tersimpan sebelum Anda menekan tombol Simpan Nilai.</p>
-        <button type="button" class="btn btn-primary btn-sm" @click="save">
+        <p class="text-[11px] text-slate-500">
+          {{ isKepala ? 'Mode baca saja. Nilai hanya dapat diubah oleh guru mata pelajaran.' : 'Perubahan belum tersimpan sebelum Anda menekan tombol Simpan Nilai.' }}
+        </p>
+        <button v-if="!isKepala" type="button" class="btn btn-primary btn-sm" @click="save">
           <AppIcon name="save" class="h-3.5 w-3.5" /> Simpan Nilai
         </button>
       </div>

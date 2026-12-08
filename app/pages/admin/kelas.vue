@@ -70,6 +70,11 @@ async function save(payload: Record<string, any>, row: Record<string, any> | nul
       await $fetch('/api/crud', { method:'POST', body:{ table:'kelas', action:'update', id: row.id, payload: patch } })
       const target = data.value.kelas.find((item) => item.id === row.id)
       if (target) Object.assign(target, { ...patch, wali: wali?.nama ?? 'Belum ditetapkan' })
+      if (row.nama !== patch.nama) {
+        for (const guru of data.value.guru) {
+          guru.kelas = guru.kelas.map((nama) => (nama === row.nama ? patch.nama : nama))
+        }
+      }
       toast.success('Data kelas diperbarui', payload.nama)
       return
     }
@@ -86,6 +91,9 @@ async function remove(row: Record<string, any>) {
   try {
     await $fetch('/api/crud', { method:'POST', body:{ table:'kelas', action:'delete', id: row.id } })
     data.value.kelas = data.value.kelas.filter((item) => item.id !== row.id)
+    for (const guru of data.value.guru) {
+      guru.kelas = guru.kelas.filter((nama) => nama !== row.nama)
+    }
   } catch (e:any) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
@@ -98,6 +106,8 @@ async function remove(row: Record<string, any>) {
     subtitle="Atur rombongan belajar, wali kelas, kapasitas, dan ruang. Data kelas dipakai lintas modul buku kerja."
     eyebrow="Administrasi · Master Data"
     entity="Kelas"
+    import-type="kelas"
+    import-label="Kelas"
     add-label="Tambah Kelas"
     :rows="rows"
     :columns="columns"

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { percent } from '~/utils/format'
 
-definePageMeta({ roles: ['kepala', 'admin'] })
+definePageMeta({ roles: ['kepala'] })
 
 const data = useData()
 const toast = useToast()

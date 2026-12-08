@@ -1,11 +1,11 @@
 import { prisma } from '../utils/prisma'
-import { getSessionUser } from '../utils/auth'
+import { requireUser } from '../utils/auth'
 import { serializeUser } from '../utils/serialize'
 
 function toRole(role: string) { return role.toLowerCase() }
 
 export default defineEventHandler(async (event) => {
-  const sessionUser = await getSessionUser(event)
+  const sessionUser = await requireUser(event)
   const [mapel, kelas, siswa, guru, users, jurnal, jadwal, analisis, silabus, rpp, kkm, kaldikEvents, alokasi, prota, promes, kodeEtik, nilai, kehadiranSiswa, butirSoal, remedial, dayaSerap, evaluasi, tindakLanjut, agendaKelas, persetujuan, konfigurasiCetak, pengaturan, ttdAudit, pdfLogs] = await Promise.all([
     prisma.mapel.findMany({ orderBy: { id: 'asc' } }),
     prisma.kelas.findMany({ orderBy: { id: 'asc' } }),
@@ -41,25 +41,148 @@ export default defineEventHandler(async (event) => {
   const kelasById = new Map(kelas.map(k => [k.id, k.nama]))
   const mapelById = new Map(mapel.map(m => [m.id, m.nama]))
 
+  // Batasi data operasional untuk guru dan wali. Kepala dan admin tetap menerima data penuh.
+  const isTeacher = sessionUser.role === 'GURU' || sessionUser.role === 'WALI_KELAS'
+  const isWali = sessionUser.role === 'WALI_KELAS'
+  const scopeGuruId = sessionUser.guruId ?? null
+  const scopeGuru = guru.find(g => g.id === scopeGuruId)
+  const ajarNames: string[] = scopeGuru && Array.isArray(scopeGuru.kelasAjar) ? scopeGuru.kelasAjar.map(String) : []
+  const waliNames = kelas.filter(k => k.waliId === scopeGuruId).map(k => k.nama)
+  const scopedKelasNames = [...new Set([...ajarNames, ...waliNames])]
+  const scopedKelasIds = new Set(kelas.filter(k => scopedKelasNames.includes(k.nama)).map(k => k.id))
+  const scopedSiswa = siswa.filter(s => scopedKelasIds.has(s.kelasId))
+  const scopedSiswaIds = new Set(scopedSiswa.map(s => s.id))
+  const ownMapelName = scopeGuru?.mapel || ''
+  const ownMapelIds = new Set(
+    mapel.filter(m => m.id === scopeGuru?.mapelId || m.nama === ownMapelName).map(m => m.id)
+  )
+  const inOwnKelas = (row: { kelas?: string | null }) =>
+    !row.kelas || scopedKelasNames.includes(String(row.kelas))
+  const inOwnMapelKelas = (row: { mapel?: string | null; kelas?: string | null }) =>
+    String(row.mapel ?? '') === ownMapelName && inOwnKelas(row)
+
+  const visSiswa = isTeacher ? scopedSiswa : siswa
+  const visJurnal = isTeacher ? jurnal.filter(j => j.guruId === scopeGuruId) : jurnal
+  const visJadwal = isTeacher ? jadwal.filter(j => j.guruId === scopeGuruId) : jadwal
+  const visRpp = isTeacher ? rpp.filter(r => r.guruId === scopeGuruId) : rpp
+  const visAnalisis = isTeacher ? analisis.filter(inOwnMapelKelas) : analisis
+  const visSilabus = isTeacher ? silabus.filter(inOwnMapelKelas) : silabus
+  const visKkm = isTeacher ? kkm.filter(inOwnMapelKelas) : kkm
+  const visButirSoal = isTeacher ? butirSoal.filter(inOwnMapelKelas) : butirSoal
+  const visRemedial = isTeacher ? remedial.filter(inOwnMapelKelas) : remedial
+  const visDayaSerap = isTeacher ? dayaSerap.filter(inOwnMapelKelas) : dayaSerap
+  const visNilai = isTeacher
+    ? nilai.filter(n => scopedKelasIds.has(n.kelasId) && (isWali || ownMapelIds.has(n.mapelId)))
+    : nilai
+  const visKehadiran = isTeacher ? kehadiranSiswa.filter(k => scopedSiswaIds.has(k.siswaId)) : kehadiranSiswa
+  const visEvaluasi = isTeacher
+    ? evaluasi.find(e => e.guruId === scopeGuruId) ?? null
+    : evaluasi[0] ?? null
+  const visTindakLanjut = isTeacher ? tindakLanjut.filter(t => t.guruId === scopeGuruId) : tindakLanjut
+  const visAgendaKelas = isTeacher ? agendaKelas.filter(a => inOwnKelas(a)) : agendaKelas
+  const visPersetujuan = isTeacher ? persetujuan.filter(p => p.guruId === scopeGuruId) : persetujuan
+  const visPdfLogs = isTeacher ? pdfLogs.filter(l => l.guruId === scopeGuruId) : pdfLogs
+  const visTtdAudit = isTeacher ? ttdAudit.filter(a => a.userId === sessionUser.id) : ttdAudit
+  const waliGuruIds = new Set(
+    kelas.filter(k => scopedKelasNames.includes(k.nama)).map(k => k.waliId).filter((id): id is number => id != null)
+  )
+  const visUsers = isTeacher
+    ? users.filter(u => u.id === sessionUser.id || u.role === 'KEPALA' || (u.guruId != null && waliGuruIds.has(u.guruId)))
+    : users
+
+  // Aktivitas terbaru diturunkan dari data yang benar-benar tersimpan di database.
+  const scopedToGuru = isTeacher
+  const inScope = (guruId?: number | null) => !scopedToGuru || (guruId != null && guruId === scopeGuruId)
+
+  const activities: Array<{ icon: string; tone: string; judul: string; detail: string; waktu: Date }> = []
+
+  for (const j of jurnal) {
+    if (!inScope(j.guruId)) continue
+    activities.push({
+      icon: 'notebook-pen',
+      tone: 'emerald',
+      judul: `Jurnal mengajar kelas ${j.kelas} disimpan`,
+      detail: `Materi ${j.materi} · ${j.hadir} dari ${j.total} siswa hadir`,
+      waktu: j.tanggal,
+    })
+  }
+
+  for (const p of persetujuan) {
+    if (!inScope(p.guruId)) continue
+    const revisi = p.status === 'Revisi'
+    activities.push({
+      icon: revisi ? 'file-pen-line' : 'file-check-2',
+      tone: revisi ? 'amber' : 'blue',
+      judul: `Pengajuan ${p.modul} ${revisi ? 'dikembalikan untuk revisi' : p.status.toLowerCase()}`,
+      detail: `${guru.find(g => g.id === p.guruId)?.nama || 'Guru'} · ${p.mapel} · ${p.periode}`,
+      waktu: p.diajukan,
+    })
+  }
+
+  for (const a of ttdAudit) {
+    if (scopedToGuru && a.userId !== sessionUser?.id) continue
+    activities.push({
+      icon: 'signature',
+      tone: 'violet',
+      judul: a.aksi === 'Perbarui TTD' ? 'Tanda tangan diperbarui' : `${a.aksi} ${a.modul.toLowerCase()}`,
+      detail: `${a.nama} · modul ${a.modul}`,
+      waktu: a.waktu,
+    })
+  }
+
+  for (const l of pdfLogs) {
+    if (!inScope(l.guruId)) continue
+    activities.push({
+      icon: 'printer',
+      tone: 'blue',
+      judul: `Cetak PDF ${l.modul}`,
+      detail: `${l.guru} · ${l.ukuran} · ${l.status}`,
+      waktu: l.waktu,
+    })
+  }
+
+  for (const a of agendaKelas) {
+    if (!inScope(a.guruId)) continue
+    activities.push({
+      icon: 'calendar-check',
+      tone: 'amber',
+      judul: `Agenda kelas ${a.kelas} dicatat`,
+      detail: `${a.kegiatan} · ${a.penanggungJawab}`,
+      waktu: a.tanggal,
+    })
+  }
+
+  const kegiatanTerbaru = activities
+    .sort((a, b) => b.waktu.getTime() - a.waktu.getTime())
+    .slice(0, 6)
+    .map((a, index) => ({
+      id: index + 1,
+      icon: a.icon,
+      tone: a.tone,
+      judul: a.judul,
+      detail: a.detail,
+      waktu: a.waktu.toISOString(),
+    }))
+
   return {
     user: sessionUser ? serializeUser(sessionUser) : null,
     data: {
       version: 2,
       mapel: mapel.map(m => ({ id: m.id, kode: m.kode, nama: m.nama, kelompok: m.kelompok, jam: m.jam, guruId: m.guruId })),
       kelas: kelas.map(k => ({ id: k.id, nama: k.nama, tingkat: k.tingkat, wali: k.wali || '', waliId: k.waliId, jumlah: k.jumlah, ruang: k.ruang || '' })),
-      siswa: siswa.map(s => ({ id: s.id, nis: s.nis, nisn: s.nisn || '', nama: s.nama, kelasId: s.kelasId, gender: s.gender, status: s.status === 'AKTIF' ? 'Aktif' : 'Nonaktif', telepon: s.telepon || '' })),
+      siswa: visSiswa.map(s => ({ id: s.id, nis: s.nis, nisn: s.nisn || '', nama: s.nama, kelasId: s.kelasId, gender: s.gender, status: s.status === 'AKTIF' ? 'Aktif' : 'Nonaktif', telepon: s.telepon || '' })),
       guru: guru.map(g => ({ id: g.id, nama: g.nama, nip: g.nip || '', email: g.email || '', mapel: g.mapel, mapelId: g.mapelId || 0, kelas: Array.isArray(g.kelasAjar) ? g.kelasAjar : [], status: g.status === 'AKTIF' ? 'Aktif' : 'Cuti', completeness: (g.completeness as any) || { bk1: 0, bk2: 0, bk3: 0, bk4: 0 } })),
-      users: users.map(u => {
+      users: visUsers.map(u => {
         const base = serializeUser(u)
         const waliKelas = kelas.find(k => k.waliId === u.guruId)?.nama
         return { ...base, kelasWali: waliKelas || (u.role === 'WALI_KELAS' ? '' : undefined) }
       }),
-      jurnal: jurnal.map(j => ({ id: j.id, guruId: j.guruId, tanggal: j.tanggal.toISOString().slice(0,10), kelas: j.kelas, mapel: j.mapel, materi: j.materi, metode: j.metode || '', hadir: j.hadir, total: j.total, catatan: j.catatan || '' })),
-      jadwal: jadwal.map(j => ({ id: j.id, guruId: j.guruId, hari: j.hari, jam: j.jam, kelas: j.kelas, mapel: j.mapel, ruang: j.ruang || '' })),
-      analisis: analisis.map(a => ({ ...a })),
-      silabus: silabus.map(s => ({ ...s })),
-      rpp: rpp.map(r => ({ id: r.id, guruId: r.guruId, kelas: r.kelas, mapel: r.mapel, pertemuan: r.pertemuan, materi: r.materi, file: r.file || '', tanggal: r.tanggal ? r.tanggal.toISOString().slice(0,10) : '', status: r.status })),
-      kkm: kkm.map(k => ({ ...k })),
+      jurnal: visJurnal.map(j => ({ id: j.id, guruId: j.guruId, tanggal: j.tanggal.toISOString().slice(0,10), kelas: j.kelas, mapel: j.mapel, materi: j.materi, metode: j.metode || '', hadir: j.hadir, total: j.total, catatan: j.catatan || '' })),
+      jadwal: visJadwal.map(j => ({ id: j.id, guruId: j.guruId, hari: j.hari, jam: j.jam, kelas: j.kelas, mapel: j.mapel, ruang: j.ruang || '' })),
+      analisis: visAnalisis.map(a => ({ ...a })),
+      silabus: visSilabus.map(s => ({ ...s })),
+      rpp: visRpp.map(r => ({ id: r.id, guruId: r.guruId, kelas: r.kelas, mapel: r.mapel, pertemuan: r.pertemuan, materi: r.materi, file: r.file || '', tanggal: r.tanggal ? r.tanggal.toISOString().slice(0,10) : '', status: r.status })),
+      kkm: visKkm.map(k => ({ ...k })),
       kaldik: {
         tahun: pengaturan?.tahunAjaran || '2026/2027',
         semester: pengaturan?.semester || 'Ganjil',
@@ -71,20 +194,20 @@ export default defineEventHandler(async (event) => {
       prota: prota.map(p => ({ ...p })),
       promes: promes.map(p => ({ ...p })),
       kodeEtik: kodeEtik.map(k => ({ id: k.id, judul: k.judul, deskripsi: k.deskripsi, file: k.file || '', jenis: k.jenis || '', updatedAt: k.updatedAt ? k.updatedAt.toISOString().slice(0,10) : '', status: k.status })),
-      nilai: nilai.map(n => ({ id: n.id, siswaId: n.siswaId, kelasId: n.kelasId, mapelId: n.mapelId, tugas: n.tugas, uts: n.uts, uas: n.uas })),
-      kehadiranSiswa: kehadiranSiswa.map(k => ({ siswaId: k.siswaId, hadir: k.hadir, sakit: k.sakit, izin: k.izin, alpa: k.alpa })),
-      butirSoal: butirSoal.map(b => ({ ...b })),
-      remedial: remedial.map(r => ({ id: r.id, siswaId: r.siswaId, mapel: r.mapel, kelas: r.kelas, jenis: r.jenis, nilaiAwal: r.nilaiAwal, nilaiAkhir: r.nilaiAkhir, status: r.status, tanggal: r.tanggal.toISOString().slice(0,10) })),
-      dayaSerap: dayaSerap.map(d => ({ ...d })),
-      evaluasi: evaluasi[0] ? { id: evaluasi[0].id, guruId: evaluasi[0].guruId, periode: evaluasi[0].periode, skor: evaluasi[0].skor, refleksi: evaluasi[0].refleksi, kekuatan: evaluasi[0].kekuatan, kelemahan: evaluasi[0].kelemahan, rencana: evaluasi[0].rencana, updatedAt: evaluasi[0].updatedAt.toISOString().slice(0,16).replace('T',' ') } : null,
-      tindakLanjut: tindakLanjut.map(t => ({ id: t.id, program: t.program, sasaran: t.sasaran, penanggungJawab: t.penanggungJawab, target: t.target.toISOString().slice(0,10), status: t.status, progres: t.progres })),
-      agendaKelas: agendaKelas.map(a => ({ id: a.id, tanggal: a.tanggal.toISOString().slice(0,10), kelas: a.kelas, kegiatan: a.kegiatan, catatan: a.catatan || '', penanggungJawab: a.penanggungJawab })),
-      persetujuan: persetujuan.map(p => ({ id: p.id, guruId: p.guruId, guru: guru.find(g=>g.id===p.guruId)?.nama || '', mapel: p.mapel, modul: p.modul, periode: p.periode, diajukan: p.diajukan.toISOString().slice(0,16).replace('T',' '), status: p.status, catatan: p.catatan || '' })),
+      nilai: visNilai.map(n => ({ id: n.id, siswaId: n.siswaId, kelasId: n.kelasId, mapelId: n.mapelId, tugas: n.tugas, uts: n.uts, uas: n.uas })),
+      kehadiranSiswa: visKehadiran.map(k => ({ siswaId: k.siswaId, hadir: k.hadir, sakit: k.sakit, izin: k.izin, alpa: k.alpa })),
+      butirSoal: visButirSoal.map(b => ({ ...b })),
+      remedial: visRemedial.map(r => ({ id: r.id, siswaId: r.siswaId, mapel: r.mapel, kelas: r.kelas, jenis: r.jenis, nilaiAwal: r.nilaiAwal, nilaiAkhir: r.nilaiAkhir, status: r.status, tanggal: r.tanggal.toISOString().slice(0,10) })),
+      dayaSerap: visDayaSerap.map(d => ({ ...d })),
+      evaluasi: visEvaluasi ? { id: visEvaluasi.id, guruId: visEvaluasi.guruId, periode: visEvaluasi.periode, skor: visEvaluasi.skor, refleksi: visEvaluasi.refleksi, kekuatan: visEvaluasi.kekuatan, kelemahan: visEvaluasi.kelemahan, rencana: visEvaluasi.rencana, updatedAt: visEvaluasi.updatedAt.toISOString().slice(0,16).replace('T',' ') } : null,
+      tindakLanjut: visTindakLanjut.map(t => ({ id: t.id, guruId: t.guruId, program: t.program, sasaran: t.sasaran, penanggungJawab: t.penanggungJawab, target: t.target.toISOString().slice(0,10), status: t.status, progres: t.progres })),
+      agendaKelas: visAgendaKelas.map(a => ({ id: a.id, guruId: a.guruId, tanggal: a.tanggal.toISOString().slice(0,10), kelas: a.kelas, kegiatan: a.kegiatan, catatan: a.catatan || '', penanggungJawab: a.penanggungJawab })),
+      persetujuan: visPersetujuan.map(p => ({ id: p.id, guruId: p.guruId, guru: guru.find(g=>g.id===p.guruId)?.nama || '', mapel: p.mapel, modul: p.modul, periode: p.periode, diajukan: p.diajukan.toISOString().slice(0,16).replace('T',' '), status: p.status, catatan: p.catatan || '' })),
       konfigurasiCetak: konfigurasiCetak.map(k => ({ modul: k.modul, label: k.label, pihak: k.pihak, orientasi: k.orientasi, kertas: k.kertas, aktif: k.aktif })),
       pengaturan: pengaturan ? { namaMadrasah: pengaturan.namaMadrasah, namaSingkat: pengaturan.namaSingkat, alamat: pengaturan.alamat, kontak: pengaturan.kontak, website: pengaturan.website, npsn: pengaturan.npsn, logo: pengaturan.logo, kepala: pengaturan.kepala, nipKepala: pengaturan.nipKepala, semester: pengaturan.semester, tahunAjaran: pengaturan.tahunAjaran, tempatCetak: pengaturan.tempatCetak } : null,
-      kegiatanTerbaru: [],
-      ttdAudit: ttdAudit.map(a => ({ id: a.id, userId: a.userId, nama: a.nama, waktu: a.waktu.toISOString().slice(0,16).replace('T',' '), modul: a.modul, aksi: a.aksi })),
-      pdfLogs: pdfLogs.map(l => ({ id: l.id, modul: l.modul, guru: l.guru, waktu: l.waktu.toISOString().slice(0,16).replace('T',' '), ukuran: l.ukuran, status: l.status })),
+      kegiatanTerbaru,
+      ttdAudit: visTtdAudit.map(a => ({ id: a.id, userId: a.userId, nama: a.nama, waktu: a.waktu.toISOString().slice(0,16).replace('T',' '), modul: a.modul, aksi: a.aksi })),
+      pdfLogs: visPdfLogs.map(l => ({ id: l.id, guruId: l.guruId, modul: l.modul, guru: l.guru, waktu: l.waktu.toISOString().slice(0,16).replace('T',' '), ukuran: l.ukuran, status: l.status })),
     },
   }
 })

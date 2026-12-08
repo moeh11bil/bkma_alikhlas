@@ -14,6 +14,7 @@ const tableMap: Record<string, any> = {
   kkm: prisma.kkm,
   kaldikEvent: prisma.kaldikEvent,
   alokasi: prisma.alokasiWaktu,
+  alokasiWaktu: prisma.alokasiWaktu,
   prota: prisma.prota,
   promes: prisma.promes,
   kodeEtik: prisma.kodeEtik,
@@ -100,16 +101,149 @@ function normalizePayload(table: string, payload: any) {
   return p
 }
 
+async function sanitizePayload(table: string, payload: any) {
+  if (table === 'guru' && Array.isArray(payload.kelasAjar)) {
+    const kelas = await prisma.kelas.findMany({ select: { nama: true } })
+    const valid = new Set(kelas.map((item) => item.nama))
+    payload.kelasAjar = [...new Set(payload.kelasAjar.map(String).filter((nama) => valid.has(nama)))]
+  }
+  return payload
+}
+
+async function syncGuruKelas(oldName: string, newName: string | null) {
+  const gurus = await prisma.guru.findMany({ select: { id: true, kelasAjar: true } })
+  for (const guru of gurus) {
+    const list = Array.isArray(guru.kelasAjar) ? guru.kelasAjar.map(String) : []
+    if (!list.includes(oldName)) continue
+    const next = newName
+      ? [...new Set(list.map((nama) => (nama === oldName ? newName : nama)))].filter(Boolean)
+      : list.filter((nama) => nama !== oldName)
+    await prisma.guru.update({ where: { id: guru.id }, data: { kelasAjar: next } })
+  }
+}
+
+const ADMIN_TABLES = new Set(['guru', 'mapel', 'kelas', 'siswa', 'konfigurasiCetak', 'pengaturan'])
+const KEPALA_TABLES = new Set(['persetujuan'])
+const WALI_TABLES = new Set(['agendaKelas'])
+const TEACHER_TABLES = new Set([
+  'jurnal', 'jadwal', 'analisis', 'silabus', 'rpp', 'kkm', 'kaldikEvent',
+  'alokasi', 'alokasiWaktu', 'prota', 'promes', 'kodeEtik', 'nilai',
+  'kehadiranSiswa', 'butirSoal', 'remedial', 'dayaSerap', 'evaluasiDiri',
+  'tindakLanjut',
+])
+
+const GURU_ID_TABLES = new Set(['jurnal', 'jadwal', 'rpp', 'evaluasiDiri', 'tindakLanjut', 'agendaKelas'])
+const CLASS_TABLES = new Set([
+  'jurnal', 'jadwal', 'rpp', 'analisis', 'silabus', 'kkm', 'butirSoal',
+  'remedial', 'dayaSerap', 'agendaKelas',
+])
+const MAPEL_NAME_TABLES = new Set([
+  'jurnal', 'jadwal', 'rpp', 'analisis', 'silabus', 'kkm', 'butirSoal',
+  'remedial', 'dayaSerap',
+])
+
+function deny(message = 'Anda tidak berwenang mengubah data ini.') {
+  throw createError({ statusCode: 403, statusMessage: message })
+}
+
+function canWrite(table: string, role: string) {
+  if (ADMIN_TABLES.has(table)) return role === 'ADMIN'
+  if (KEPALA_TABLES.has(table)) return role === 'KEPALA'
+  if (WALI_TABLES.has(table)) return role === 'WALI_KELAS'
+  if (TEACHER_TABLES.has(table)) return role === 'GURU' || role === 'WALI_KELAS'
+  return false
+}
+
+async function buildScope(user: any) {
+  if (!user.guruId) return null
+  const guru = await prisma.guru.findUnique({ where: { id: user.guruId } })
+  if (!guru) return null
+  const ajar = Array.isArray(guru.kelasAjar) ? guru.kelasAjar.map(String) : []
+  const waliRows = await prisma.kelas.findMany({
+    where: { waliId: guru.id },
+    select: { id: true, nama: true },
+  })
+  const ajarRows = ajar.length
+    ? await prisma.kelas.findMany({ where: { nama: { in: ajar } }, select: { id: true, nama: true } })
+    : []
+  return {
+    guru,
+    kelasNames: [...new Set([...ajar, ...waliRows.map((k) => k.nama)])],
+    kelasIds: [...new Set([...ajarRows.map((k) => k.id), ...waliRows.map((k) => k.id)])],
+    waliNames: waliRows.map((k) => k.nama),
+  }
+}
+
+function assertGuruScope(scope: any) {
+  if (!scope?.guru) deny('Akun ini belum terhubung ke data guru.')
+  return scope
+}
+
+function assertClass(scope: any, value: any) {
+  if (!value) return
+  if (!scope.kelasNames.includes(String(value))) deny('Kelas bukan kelas yang Anda ampu.')
+}
+
+function assertKelasId(scope: any, value: any) {
+  if (value === null || value === undefined || value === '') return
+  if (!scope.kelasIds.includes(Number(value))) deny('Kelas bukan kelas yang Anda ampu.')
+}
+
+function assertMapelName(scope: any, value: any) {
+  if (!value) return
+  if (String(value) !== String(scope.guru.mapel)) deny('Mata pelajaran bukan mata pelajaran Anda.')
+}
+
+async function assertMapelId(scope: any, value: any) {
+  if (value === null || value === undefined || value === '') return
+  const mapel = await prisma.mapel.findUnique({ where: { id: Number(value) } })
+  if (!mapel || mapel.nama !== scope.guru.mapel) deny('Mata pelajaran bukan mata pelajaran Anda.')
+}
+
+async function assertSiswa(scope: any, value: any) {
+  if (value === null || value === undefined || value === '') return
+  const siswa = await prisma.siswa.findUnique({ where: { id: Number(value) } })
+  if (!siswa || !scope.kelasIds.includes(siswa.kelasId)) deny('Siswa bukan siswa kelas yang Anda ampu.')
+}
+
+async function enforceTeacherPayload(table: string, payload: any, scope: any) {
+  if (GURU_ID_TABLES.has(table)) payload.guruId = scope.guru.id
+  if (CLASS_TABLES.has(table)) assertClass(scope, payload.kelas)
+  if (table === 'agendaKelas' && payload.kelas && !scope.waliNames.includes(String(payload.kelas))) {
+    deny('Agenda hanya untuk kelas binaan Anda.')
+  }
+  if (MAPEL_NAME_TABLES.has(table)) assertMapelName(scope, payload.mapel)
+  if (table === 'nilai') await assertMapelId(scope, payload.mapelId)
+  if (table === 'kehadiranSiswa') assertKelasId(scope, payload.kelasId)
+  if (['nilai', 'kehadiranSiswa', 'remedial'].includes(table)) await assertSiswa(scope, payload.siswaId)
+}
+
+async function enforceTeacherRow(table: string, row: any, scope: any) {
+  if (!row) throw createError({ statusCode: 404, statusMessage: 'Data tidak ditemukan.' })
+  if (GURU_ID_TABLES.has(table) && row.guruId != null && row.guruId !== scope.guru.id) deny()
+  if (CLASS_TABLES.has(table)) assertClass(scope, row.kelas)
+  if (table === 'agendaKelas' && row.kelas && !scope.waliNames.includes(String(row.kelas))) deny()
+  if (MAPEL_NAME_TABLES.has(table)) assertMapelName(scope, row.mapel)
+  if (table === 'nilai') await assertMapelId(scope, row.mapelId)
+  if (table === 'kehadiranSiswa') assertKelasId(scope, row.kelasId)
+  if (['nilai', 'kehadiranSiswa', 'remedial'].includes(table)) await assertSiswa(scope, row.siswaId)
+}
+
 export default defineEventHandler(async (event) => {
-  await requireUser(event)
+  const user = await requireUser(event)
   const body = await readBody<{ table?: string; action?: string; id?: number; payload?: any; where?: any }>(event)
   const table = String(body?.table || '')
   const action = String(body?.action || '')
   const model = tableMap[table]
   if (!model) throw createError({ statusCode: 400, statusMessage: 'Tabel tidak didukung.' })
+  if (!canWrite(table, user.role)) deny()
+
+  const teacherTable = TEACHER_TABLES.has(table) || WALI_TABLES.has(table)
+  const scope = teacherTable ? assertGuruScope(await buildScope(user)) : null
 
   if (action === 'create') {
-    const payload = normalizePayload(table, body?.payload || {})
+    const payload = await sanitizePayload(table, normalizePayload(table, body?.payload || {}))
+    if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     // remove id if falsy to allow autoincrement
     if (!payload.id) delete payload.id
     const row = await model.create({ data: payload })
@@ -119,23 +253,48 @@ export default defineEventHandler(async (event) => {
   if (action === 'update') {
     const id = Number(body?.id)
     if (!id) throw createError({ statusCode: 400, statusMessage: 'ID wajib diisi.' })
-    const payload = normalizePayload(table, body?.payload || {})
+    if (teacherTable) {
+      const existing = await model.findUnique({ where: { id } })
+      await enforceTeacherRow(table, existing, scope)
+    }
+    const payload = await sanitizePayload(table, normalizePayload(table, body?.payload || {}))
+    if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     delete payload.id
+    const before = table === 'kelas' ? await prisma.kelas.findUnique({ where: { id } }) : null
     const row = await model.update({ where: { id }, data: payload })
+    if (before && typeof payload.nama === 'string' && payload.nama && payload.nama !== before.nama) {
+      await syncGuruKelas(before.nama, payload.nama)
+    }
     return { row }
   }
 
   if (action === 'delete') {
     const id = Number(body?.id)
     if (!id) throw createError({ statusCode: 400, statusMessage: 'ID wajib diisi.' })
+    if (teacherTable) {
+      const existing = await model.findUnique({ where: { id } })
+      await enforceTeacherRow(table, existing, scope)
+    }
+    const before = table === 'kelas' ? await prisma.kelas.findUnique({ where: { id } }) : null
     await model.delete({ where: { id } })
+    if (before) await syncGuruKelas(before.nama, null)
     return { ok: true }
   }
 
   if (action === 'upsert') {
-    const where = body?.where || {}
-    const payload = normalizePayload(table, body?.payload || {})
+    const where = { ...(body?.where || {}) }
+    if (teacherTable) {
+      if (table === 'evaluasiDiri') where.guruId = scope.guru.id
+      if (table === 'nilai') {
+        await assertMapelId(scope, where.mapelId)
+        await assertSiswa(scope, where.siswaId)
+      }
+      if (table === 'kehadiranSiswa') await assertSiswa(scope, where.siswaId)
+    }
+    const payload = await sanitizePayload(table, normalizePayload(table, body?.payload || {}))
+    if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     delete payload.id
+    if (table === 'evaluasiDiri') payload.guruId = scope.guru.id
     const row = await model.upsert({ where, create: payload, update: payload })
     return { row }
   }

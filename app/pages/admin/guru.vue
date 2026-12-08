@@ -31,6 +31,7 @@ const stats = computed(() => {
 })
 
 const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
 
 const fields = computed(() => [
   { key: 'nama', label: 'Nama Lengkap & Gelar', type: 'text' as const, required: true, span: 2 as const, placeholder: 'Contoh: Siti Aminah, S.Pd' },
@@ -42,7 +43,7 @@ const fields = computed(() => [
     { value: 'Cuti', label: 'Cuti' },
     { value: 'Nonaktif', label: 'Nonaktif' },
   ] },
-  { key: 'kelasText', label: 'Kelas yang Diajar', type: 'text' as const, span: 2 as const, placeholder: 'Pisahkan dengan koma, contoh: X IPA 1, XI IPA 1', hint: 'Gunakan nama kelas yang sama dengan data kelas.' },
+  { key: 'kelas', label: 'Kelas yang Diajar', type: 'checkbox-group' as const, span: 2 as const, options: kelasOptions.value, hint: 'Pilih dari kelas yang terdaftar di halaman Data Kelas. Kelas baru harus ditambahkan di sana lebih dulu.' },
 ])
 
 const columns = [
@@ -55,6 +56,8 @@ const columns = [
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
   const mapel = data.value.mapel.find((item) => item.nama === payload.mapel)
+  const selected = Array.isArray(payload.kelas) ? payload.kelas.map(String) : []
+  const kelasAjar = data.value.kelas.map((item) => item.nama).filter((nama) => selected.includes(nama))
   const patch: any = {
     nama: payload.nama,
     nip: payload.nip,
@@ -62,7 +65,7 @@ async function save(payload: Record<string, any>, row: Record<string, any> | nul
     mapel: payload.mapel,
     mapelId: mapel?.id ?? null,
     status: payload.status === 'Aktif' ? 'AKTIF' : 'NONAKTIF',
-    kelasAjar: String(payload.kelasText || '').split(',').map((item) => item.trim()).filter(Boolean),
+    kelasAjar,
   }
   try {
     if (row) {
@@ -97,6 +100,8 @@ async function remove(row: Record<string, any>) {
     subtitle="Kelola identitas guru, mata pelajaran yang diampu, kelas yang diajar, serta status kepegawaian."
     eyebrow="Administrasi · Master Data"
     entity="Guru"
+    import-type="guru"
+    import-label="Guru"
     add-label="Tambah Guru"
     :rows="rows"
     :columns="columns"
@@ -112,7 +117,7 @@ async function remove(row: Record<string, any>) {
     ]"
     :search-keys="['nama', 'nip', 'email', 'mapel', 'kelasText']"
     search-placeholder="Cari nama guru, NIP, atau mapel…"
-    :initial="{ status: 'Aktif', kelasText: '' }"
+    :initial="{ status: 'Aktif', kelas: [] }"
     form-description="Data guru digunakan pada seluruh dokumen buku kerja dan blok tanda tangan cetak."
     :page-size="8"
     @save="save"

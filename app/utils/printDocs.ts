@@ -48,11 +48,11 @@ function getKelas(data: SeedData, options: PrintOptions) {
 function baseIdentity(data: SeedData, options: PrintOptions, withKelas = true) {
   const guru = getGuru(data, options)
   const identity = [
-    { label: 'Nama Guru', value: guru?.nama ?? '—' },
-    { label: 'NIP', value: guru?.nip ?? '—' },
-    { label: 'Mata Pelajaran', value: guru?.mapel ?? '—' },
+    { label: 'Nama Guru', value: guru?.nama ?? '-' },
+    { label: 'NIP', value: guru?.nip ?? '-' },
+    { label: 'Mata Pelajaran', value: guru?.mapel ?? '-' },
   ]
-  if (withKelas) identity.push({ label: 'Kelas', value: options.kelas || '—' })
+  if (withKelas) identity.push({ label: 'Kelas', value: options.kelas || '-' })
   identity.push(
     { label: 'Semester', value: options.semester },
     { label: 'Tahun Ajaran', value: data.pengaturan.tahunAjaran }
@@ -199,7 +199,7 @@ export const printDefinitions: PrintDefinition[] = [
           pertemuan: item.pertemuan,
           materi: item.materi,
           file: item.file || 'Belum diunggah',
-          tanggal: item.tanggal ? formatDate(item.tanggal) : '—',
+          tanggal: item.tanggal ? formatDate(item.tanggal) : '-',
           status: item.status,
         })),
         notes: ['Berkas asli tersimpan pada arsip digital guru dan dapat diunduh melalui aplikasi.'],
@@ -409,7 +409,7 @@ export const printDefinitions: PrintDefinition[] = [
       title: 'DOKUMEN KODE ETIK GURU',
       subtitle: 'Arsip dokumen pendukung Buku Kerja 2',
       identity: [
-        { label: 'Guru', value: data.guru[0]?.nama ?? '—' },
+        { label: 'Guru', value: data.guru[0]?.nama ?? '-' },
         { label: 'Tahun Ajaran', value: data.pengaturan.tahunAjaran },
         { label: 'Madrasah', value: data.pengaturan.namaMadrasah },
       ],
@@ -424,7 +424,7 @@ export const printDefinitions: PrintDefinition[] = [
         no: index + 1,
         judul: item.judul,
         deskripsi: item.deskripsi,
-        updatedAt: item.updatedAt ? formatDate(item.updatedAt) : '—',
+        updatedAt: item.updatedAt ? formatDate(item.updatedAt) : '-',
         status: item.status,
       })),
       notes: ['Seluruh guru wajib memahami dan menandatangani kode etik pada awal tahun ajaran.'],
@@ -707,7 +707,7 @@ export const printDefinitions: PrintDefinition[] = [
           const student = data.siswa.find((studentItem) => studentItem.id === item.siswaId)
           return {
             no: index + 1,
-            nama: student?.nama ?? '—',
+            nama: student?.nama ?? '-',
             jenis: item.jenis,
             nilaiAwal: item.nilaiAwal,
             nilaiAkhir: item.nilaiAkhir,
@@ -861,7 +861,7 @@ export const printDefinitions: PrintDefinition[] = [
       title: 'PROGRAM TINDAK LANJUT',
       subtitle: 'Hasil evaluasi diri kinerja guru',
       identity: [
-        { label: 'Guru', value: data.evaluasi.guruId ? data.guru.find((item) => item.id === data.evaluasi.guruId)?.nama ?? '—' : '—' },
+        { label: 'Guru', value: data.evaluasi.guruId ? data.guru.find((item) => item.id === data.evaluasi.guruId)?.nama ?? '-' : '-' },
         { label: 'Periode', value: data.evaluasi.periode },
         { label: 'Tahun Ajaran', value: data.pengaturan.tahunAjaran },
       ],
@@ -901,7 +901,7 @@ export const printDefinitions: PrintDefinition[] = [
         subtitle: `Kelas ${options.kelas} · Semester ${options.semester}`,
         identity: [
           { label: 'Kelas', value: options.kelas },
-          { label: 'Wali Kelas', value: getKelas(data, options)?.wali ?? '—' },
+          { label: 'Wali Kelas', value: getKelas(data, options)?.wali ?? '-' },
           { label: 'Jumlah Siswa', value: String(classStudents(data, options).length) },
           { label: 'Semester', value: options.semester },
           { label: 'Tahun Ajaran', value: data.pengaturan.tahunAjaran },
@@ -965,7 +965,7 @@ export const printDefinitions: PrintDefinition[] = [
         subtitle: `Kelas ${options.kelas} · Semester ${options.semester}`,
         identity: [
           { label: 'Kelas', value: options.kelas },
-          { label: 'Wali Kelas', value: getKelas(data, options)?.wali ?? '—' },
+          { label: 'Wali Kelas', value: getKelas(data, options)?.wali ?? '-' },
           { label: 'Jumlah Siswa', value: String(rows.length) },
           { label: 'Rata-rata Kelas', value: String(classAverage) },
           { label: 'Semester', value: options.semester },
@@ -1088,7 +1088,7 @@ export const printDefinitions: PrintDefinition[] = [
         modul: item.modul,
         diajukan: formatDate(String(item.diajukan).slice(0, 10)),
         status: item.status,
-        catatan: item.catatan || '—',
+        catatan: item.catatan || '-',
       })),
     }),
   },

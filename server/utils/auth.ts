@@ -20,13 +20,18 @@ export async function getSessionUser(event: H3Event) {
   const raw = getCookie(event, SESSION_COOKIE)
   const id = Number(raw)
   if (!raw || !id) return null
-  return prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id },
     include: {
       guru: true,
       ttd: true,
     },
   })
+  if (!user || user.status !== 'AKTIF') {
+    if (user) clearAuthSession(event)
+    return null
+  }
+  return user
 }
 
 export async function requireUser(event: H3Event) {

@@ -94,6 +94,8 @@ async function remove(row: Record<string, any>) {
     subtitle="Kelola identitas siswa, kelas, dan status. Data ini menjadi sumber daftar hadir, nilai, dan rekap kelas."
     eyebrow="Administrasi · Master Data"
     entity="Siswa"
+    import-type="siswa"
+    import-label="Siswa"
     add-label="Tambah Siswa"
     :rows="rows"
     :columns="columns"

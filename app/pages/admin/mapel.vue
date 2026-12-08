@@ -98,6 +98,8 @@ async function remove(row: Record<string, any>) {
     subtitle="Kelola daftar mata pelajaran, kode, kelompok, jam per minggu, dan guru pengampu."
     eyebrow="Administrasi · Master Data"
     entity="Mata Pelajaran"
+    import-type="mapel"
+    import-label="Mapel"
     add-label="Tambah Mapel"
     :rows="rows"
     :columns="columns"

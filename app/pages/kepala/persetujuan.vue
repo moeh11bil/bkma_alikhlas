@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { nextId } from '~/composables/useData'
 
-definePageMeta({ roles: ['kepala', 'admin'] })
+definePageMeta({ roles: ['kepala'] })
 
 const data = useData()
 const { user } = useAuth()

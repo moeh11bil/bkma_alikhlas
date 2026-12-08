@@ -10,7 +10,15 @@ const { user, role, logout } = useAuth()
 const data = useData()
 
 const groups = computed(() =>
-  navGroups.filter((group) => !group.roles || (role.value && group.roles.includes(role.value)))
+  navGroups
+    .filter((group) => !group.roles || (role.value && group.roles.includes(role.value)))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !item.roles || (role.value && item.roles.includes(role.value))
+      ),
+    }))
+    .filter((group) => group.items.length > 0)
 )
 
 const myProfile = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
@@ -19,6 +27,23 @@ const overall = computed(() => {
   if (!c) return null
   return Math.round((c.bk1 + c.bk2 + c.bk3 + c.bk4) / 4)
 })
+
+const semesterLabel = computed(() => {
+  const pengaturan = data.value.pengaturan
+  return pengaturan ? `${pengaturan.semester} ${pengaturan.tahunAjaran}` : ''
+})
+
+function groupProgress(label: string) {
+  const c = myProfile.value?.completeness
+  if (!c) return null
+  const map: Record<string, number> = {
+    'Buku Kerja 1': c.bk1,
+    'Buku Kerja 2': c.bk2,
+    'Buku Kerja 3': c.bk3,
+    'Buku Kerja 4': c.bk4,
+  }
+  return map[label] ?? null
+}
 
 const toneClass: Record<string, string> = {
   amber: 'bg-amber-500/20 text-amber-300',
@@ -68,7 +93,7 @@ function signOut() {
 
     <div class="mx-4 mt-4 rounded-xl border border-white/10 bg-white/5 p-3">
       <p class="text-[10px] uppercase tracking-[0.12em] text-emerald-300/80">Tahun Ajaran</p>
-      <p class="mt-0.5 text-xs font-semibold">Ganjil 2026/2027</p>
+      <p class="mt-0.5 text-xs font-semibold">{{ semesterLabel }}</p>
       <div v-if="overall !== null" class="mt-2 flex items-center gap-2">
         <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-black/20">
           <div class="h-full rounded-full bg-emerald-300" :style="{ width: `${overall}%` }" />
@@ -95,11 +120,11 @@ function signOut() {
           >
             <span>{{ group.label }}</span>
             <span
-              v-if="typeof group.progress === 'number'"
+              v-if="groupProgress(group.label) !== null"
               class="rounded px-1.5 py-0.5 text-[9px] font-bold"
               :class="toneClass[group.tone || 'emerald']"
             >
-              {{ group.progress }}%
+              {{ groupProgress(group.label) }}%
             </span>
           </div>
           <NuxtLink

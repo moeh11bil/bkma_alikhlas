@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 
@@ -8,8 +9,8 @@ const toast = useToast()
 const rows = computed(() =>
   data.value.remedial.map((item) => ({
     ...item,
-    nama: data.value.siswa.find((student) => student.id === item.siswaId)?.nama ?? '—',
-    nis: data.value.siswa.find((student) => student.id === item.siswaId)?.nis ?? '—',
+    nama: data.value.siswa.find((student) => student.id === item.siswaId)?.nama ?? '-',
+    nis: data.value.siswa.find((student) => student.id === item.siswaId)?.nis ?? '-',
   }))
 )
 

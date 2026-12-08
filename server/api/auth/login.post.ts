@@ -25,6 +25,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Email atau kata sandi salah.' })
   }
 
+  if (user.status !== 'AKTIF') {
+    throw createError({ statusCode: 403, statusMessage: 'Akun Anda tidak aktif. Hubungi admin madrasah.' })
+  }
+
   // upgrade plaintext legacy password
   if (!user.password.startsWith('scrypt:')) {
     await prisma.user.update({ where: { id: user.id }, data: { password: hashPassword(password) } })

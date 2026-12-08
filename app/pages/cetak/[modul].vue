@@ -8,14 +8,21 @@ definePageMeta({ layout: 'print', roles: ['guru', 'wali_kelas', 'kepala', 'admin
 
 const route = useRoute()
 const data = useData()
-const { user } = useAuth()
+const { user, role } = useAuth()
 const toast = useToast()
+
+const isKepala = computed(() => role.value === 'kepala')
+const isAdmin = computed(() => role.value === 'admin')
+const canSelectGuru = computed(() => isKepala.value || isAdmin.value)
+const selfGuruId = computed(() => user.value?.guruId ?? null)
 
 const slug = computed(() => String(route.params.modul || ''))
 const definition = computed(() => findPrintDefinition(slug.value))
 
 const guruId = ref(
-  Number(route.query.guruId) || user.value?.guruId || data.value.guru[0]?.id || 1
+  canSelectGuru.value
+    ? Number(route.query.guruId) || data.value.guru[0]?.id || 1
+    : selfGuruId.value || data.value.guru[0]?.id || 1
 )
 const semester = ref(String(route.query.semester || data.value.pengaturan.semester))
 
@@ -24,15 +31,15 @@ const guru = computed(
 )
 
 const kelas = ref(
-  String(
-    route.query.kelas ||
-      guru.value?.kelas[0] ||
-      data.value.kelas[0]?.nama ||
-      ''
-  )
+  canSelectGuru.value
+    ? String(route.query.kelas || guru.value?.kelas[0] || data.value.kelas[0]?.nama || '')
+    : String(guru.value?.kelas[0] || data.value.kelas[0]?.nama || '')
 )
 
 const kelasOptions = computed(() => {
+  if (!canSelectGuru.value) {
+    return guru.value?.kelas?.length ? [...guru.value.kelas] : data.value.kelas.map((item) => item.nama)
+  }
   const names = data.value.kelas.map((item) => item.nama)
   for (const name of guru.value?.kelas ?? []) {
     if (!names.includes(name)) names.push(name)
@@ -126,7 +133,7 @@ async function printDoc() {
   try {
     await Promise.all([
       $fetch('/api/audit-ttd', { method:'POST', body:{ modul, aksi:'Cetak PDF' } }).catch(() => null),
-      $fetch('/api/pdf-log', { method:'POST', body:{ modul: definition.value.label, guru: guruNama, ukuran, status:'Berhasil' } }).catch(() => null),
+      $fetch('/api/pdf-log', { method:'POST', body:{ modul: definition.value.label, ukuran, status:'Berhasil' } }).catch(() => null),
     ])
   } catch {}
   if (user.value) {
@@ -194,7 +201,7 @@ useHead(() => ({
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[52rem]">
             <div>
               <label for="preview-guru" class="visually-hidden">Guru</label>
-              <select id="preview-guru" v-model.number="guruId" class="form-select py-1.5 text-xs">
+              <select id="preview-guru" v-model.number="guruId" class="form-select py-1.5 text-xs" :disabled="!canSelectGuru">
                 <option v-for="item in data.guru" :key="item.id" :value="item.id">{{ item.nama }}</option>
               </select>
             </div>
