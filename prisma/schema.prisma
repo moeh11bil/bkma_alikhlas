@@ -1,0 +1,416 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GURU
+  WALI_KELAS
+  KEPALA
+  ADMIN
+}
+
+enum UserStatus {
+  AKTIF
+  NONAKTIF
+}
+
+enum Gender {
+  L
+  P
+}
+
+enum StatusUmum {
+  AKTIF
+  NONAKTIF
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  email        String       @unique
+  password     String
+  nama         String
+  role         Role
+  status       UserStatus   @default(AKTIF)
+  avatar       String?
+  nip          String?
+  jabatan      String?
+  lastLogin    DateTime?
+  guruId       Int?         @unique
+  guru         Guru?        @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  ttd          TandaTangan?
+  auditLogs    TtdAudit[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([role])
+}
+
+model Guru {
+  id            Int           @id @default(autoincrement())
+  nama          String
+  nip           String?       @unique
+  email         String?       @unique
+  mapel         String
+  mapelId       Int?
+  mapelRef      Mapel?        @relation(fields: [mapelId], references: [id], onDelete: SetNull)
+  status        StatusUmum    @default(AKTIF)
+  kelasAjar     Json?
+  completeness  Json?
+  user          User?
+  waliKelas     Kelas[]       @relation("WaliKelas")
+  jurnal        Jurnal[]
+  jadwal        Jadwal[]
+  rpp           Rpp[]
+  evaluasiDiri  EvaluasiDiri?
+  tindakLanjut  TindakLanjut[]
+  agendaKelas   AgendaKelas[]
+  persetujuan   Persetujuan[]
+  pdfLogs       PdfLog[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([mapelId])
+}
+
+model TandaTangan {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gambarUrl String   @db.LongText
+  nip       String?
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model Mapel {
+  id       Int     @id @default(autoincrement())
+  kode     String  @unique
+  nama     String
+  kelompok String
+  jam      Int     @default(2)
+  guruId   Int?
+  guru     Guru[]
+  nilai    Nilai[]
+}
+
+model Kelas {
+  id        Int      @id @default(autoincrement())
+  nama      String   @unique
+  tingkat   String
+  wali      String?
+  waliId    Int?
+  waliGuru  Guru?    @relation("WaliKelas", fields: [waliId], references: [id], onDelete: SetNull)
+  jumlah    Int      @default(0)
+  ruang     String?
+  siswa     Siswa[]
+  nilai     Nilai[]
+  kehadiran KehadiranSiswa[]
+
+  @@index([waliId])
+}
+
+model Siswa {
+  id        Int      @id @default(autoincrement())
+  nis       String   @unique
+  nisn      String?  @unique
+  nama      String
+  kelasId   Int
+  kelas     Kelas    @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  gender    Gender
+  status    StatusUmum @default(AKTIF)
+  telepon   String?
+  nilai     Nilai[]
+  kehadiran KehadiranSiswa[]
+  remedial  Remedial[]
+
+  @@index([kelasId])
+}
+
+model Jurnal {
+  id       Int      @id @default(autoincrement())
+  guruId   Int
+  guru     Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  tanggal  DateTime
+  kelas    String
+  mapel    String
+  materi   String
+  metode   String?
+  hadir    Int      @default(0)
+  total    Int      @default(0)
+  catatan  String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([guruId, tanggal])
+}
+
+model Jadwal {
+  id      Int    @id @default(autoincrement())
+  guruId  Int
+  guru    Guru   @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  hari    String
+  jam     String
+  kelas   String
+  mapel   String
+  ruang   String?
+
+  @@index([guruId])
+}
+
+model Analisis {
+  id         Int    @id @default(autoincrement())
+  mapel      String
+  kelas      String
+  semester   String
+  kd         String
+  kompetensi String @db.Text
+  indikator  String @db.Text
+  status     String
+}
+
+model Silabus {
+  id        Int    @id @default(autoincrement())
+  mapel     String
+  kelas     String
+  semester  String
+  kd        String
+  materi    String @db.Text
+  kegiatan  String @db.Text
+  penilaian String
+  alokasi   Int
+  status    String
+}
+
+model Rpp {
+  id        Int      @id @default(autoincrement())
+  guruId    Int
+  guru      Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  kelas     String
+  mapel     String
+  pertemuan Int
+  materi    String
+  file      String?
+  tanggal   DateTime?
+  status    String
+
+  @@index([guruId])
+}
+
+model Kkm {
+  id           Int    @id @default(autoincrement())
+  mapel        String
+  kelas        String
+  kkm          Int
+  kompleksitas Int
+  dayaDukung   Int
+  intake       Int
+}
+
+model KaldikEvent {
+  id      Int      @id @default(autoincrement())
+  tanggal DateTime
+  judul   String
+  jenis   String
+}
+
+model AlokasiWaktu {
+  id         Int    @id @default(autoincrement())
+  bulan      String
+  minggu     Int
+  efektif    Int
+  jp         Int
+  keterangan String?
+}
+
+model Prota {
+  id       Int    @id @default(autoincrement())
+  semester String
+  materi   String
+  alokasi  Int
+  status   String
+}
+
+model Promes {
+  id        Int    @id @default(autoincrement())
+  semester  String
+  minggu    String
+  materi    String
+  jp        Int
+  penilaian String
+}
+
+model KodeEtik {
+  id        Int      @id @default(autoincrement())
+  judul     String
+  deskripsi String   @db.Text
+  file      String?
+  jenis     String?
+  updatedAt DateTime?
+  status    String
+}
+
+model Nilai {
+  id      Int   @id @default(autoincrement())
+  siswaId Int
+  siswa   Siswa @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  kelasId Int
+  kelas   Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  mapelId Int
+  mapel   Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+  tugas   Int
+  uts     Int
+  uas     Int
+
+  @@unique([siswaId, mapelId])
+  @@index([kelasId, mapelId])
+}
+
+model KehadiranSiswa {
+  id      Int   @id @default(autoincrement())
+  siswaId Int   @unique
+  siswa   Siswa @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  kelasId Int
+  kelas   Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  hadir   Int   @default(0)
+  sakit   Int   @default(0)
+  izin    Int   @default(0)
+  alpa    Int   @default(0)
+}
+
+model ButirSoal {
+  id        Int    @id @default(autoincrement())
+  no        Int
+  mapel     String
+  kelas     String
+  indikator String @db.Text
+  tingkat   String
+  dayaBeda  String
+  validitas String
+  benar     Int
+  total     Int
+}
+
+model Remedial {
+  id         Int      @id @default(autoincrement())
+  siswaId    Int
+  siswa      Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  mapel      String
+  kelas      String
+  jenis      String
+  nilaiAwal  Int
+  nilaiAkhir Int
+  status     String
+  tanggal    DateTime
+}
+
+model DayaSerap {
+  id     Int    @id @default(autoincrement())
+  mapel  String
+  kelas  String
+  materi String
+  persen Int
+  tuntas Int
+  total  Int
+}
+
+model EvaluasiDiri {
+  id         Int      @id @default(autoincrement())
+  guruId     Int      @unique
+  guru       Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  periode    String
+  skor       Json
+  refleksi   String   @db.Text
+  kekuatan   String   @db.Text
+  kelemahan  String   @db.Text
+  rencana    String   @db.Text
+  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+}
+
+model TindakLanjut {
+  id               Int      @id @default(autoincrement())
+  guruId           Int?
+  guru             Guru?    @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  program          String
+  sasaran          String
+  penanggungJawab  String
+  target           DateTime
+  status           String
+  progres          Int      @default(0)
+}
+
+model AgendaKelas {
+  id              Int      @id @default(autoincrement())
+  tanggal         DateTime
+  kelas           String
+  kegiatan        String
+  catatan         String?  @db.Text
+  penanggungJawab String
+  guruId          Int?
+  guru            Guru?    @relation(fields: [guruId], references: [id], onDelete: SetNull)
+}
+
+model Persetujuan {
+  id       Int      @id @default(autoincrement())
+  guruId   Int
+  guru     Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  mapel    String
+  modul    String
+  periode  String
+  diajukan DateTime @default(now())
+  status   String
+  catatan  String?  @db.Text
+}
+
+model KonfigurasiCetak {
+  id        Int     @id @default(autoincrement())
+  modul     String  @unique
+  label     String
+  pihak     Json
+  orientasi String  @default("portrait")
+  kertas    String  @default("A4")
+  aktif     Boolean @default(true)
+}
+
+model Pengaturan {
+  id           Int      @id @default(1)
+  namaMadrasah String
+  namaSingkat  String
+  alamat       String
+  kontak       String
+  website      String
+  npsn         String
+  logo         String
+  kepala       String
+  nipKepala    String
+  semester     String
+  tahunAjaran  String
+  tempatCetak  String
+  kaldikAwal   DateTime?
+  kaldikAkhir  DateTime?
+}
+
+model TtdAudit {
+  id     Int      @id @default(autoincrement())
+  userId Int?
+  user   User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  nama   String
+  waktu  DateTime @default(now())
+  modul  String
+  aksi   String
+}
+
+model PdfLog {
+  id     Int      @id @default(autoincrement())
+  modul  String
+  guru   String
+  guruId Int?
+  guruRef Guru?   @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  waktu  DateTime @default(now())
+  ukuran String
+  status String
+}

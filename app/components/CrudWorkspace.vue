@@ -1,0 +1,598 @@
+<script setup lang="ts">
+import { computed, reactive, ref, watch } from 'vue'
+import { formatDate } from '~/utils/format'
+import { nextId } from '~/composables/useData'
+
+export interface CrudColumn {
+  key: string
+  label: string
+  align?: 'left' | 'right' | 'center'
+  kind?: 'text' | 'badge' | 'progress' | 'sub' | 'mono' | 'number' | 'date'
+  subKey?: string
+  width?: string
+  display?: (row: Record<string, any>) => string | number
+  badge?: (row: Record<string, any>) => string
+  tone?: (row: Record<string, any>) => 'emerald' | 'amber' | 'rose' | 'violet' | 'blue'
+}
+
+export interface CrudField {
+  key: string
+  label: string
+  type?: 'text' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'checkbox' | 'password'
+  options?: Array<{ value: string | number; label: string }>
+  required?: boolean
+  placeholder?: string
+  hint?: string
+  span?: 1 | 2
+  min?: number
+  max?: number
+  step?: number
+}
+
+export interface CrudFilter {
+  key: string
+  label: string
+  options: Array<{ value: string | number; label: string }>
+}
+
+export interface CrudStat {
+  label: string
+  value: string | number
+  icon?: string
+  tone?: 'emerald' | 'amber' | 'violet' | 'blue' | 'rose' | 'slate'
+  hint?: string
+  progress?: number
+}
+
+const props = withDefaults(
+  defineProps<{
+    rows: Record<string, any>[]
+    columns: CrudColumn[]
+    fields?: CrudField[]
+    filters?: CrudFilter[]
+    stats?: CrudStat[]
+    title: string
+    subtitle?: string
+    eyebrow?: string
+    entity?: string
+    searchKeys?: string[]
+    searchPlaceholder?: string
+    addLabel?: string
+    printTo?: string
+    printLabel?: string
+    canAdd?: boolean
+    canEdit?: boolean
+    canDelete?: boolean
+    initial?: Record<string, any>
+    pageSize?: number
+    emptyTitle?: string
+    emptyDescription?: string
+    formDescription?: string
+    modalSize?: 'md' | 'lg' | 'xl'
+    idKey?: string
+    persistTable?: string
+    extra?: Record<string, any>
+  }>(),
+  {
+    entity: 'Data',
+    searchKeys: () => ['nama'],
+    searchPlaceholder: 'Cari data…',
+    addLabel: 'Tambah',
+    printLabel: 'Cetak PDF',
+    canAdd: true,
+    canEdit: true,
+    canDelete: true,
+    initial: () => ({}),
+    pageSize: 0,
+    emptyTitle: 'Belum ada data',
+    emptyDescription: 'Tambahkan data baru untuk mulai mengisi tabel ini.',
+    modalSize: 'lg',
+    idKey: 'id',
+    extra: () => ({}),
+  }
+)
+
+const emit = defineEmits<{
+  (event: 'save', payload: Record<string, any>, row: Record<string, any> | null): void
+  (event: 'delete', row: Record<string, any>): void
+  (event: 'row-click', row: Record<string, any>): void
+}>()
+
+const toast = useToast()
+const { ask } = useConfirm()
+const { crud } = useApi()
+
+const search = ref('')
+const filterState = reactive<Record<string, string | number>>({})
+const page = ref(1)
+const open = ref(false)
+const editing = ref<Record<string, any> | null>(null)
+const draft = reactive<Record<string, any>>({})
+const formRef = ref<HTMLFormElement | null>(null)
+
+for (const filter of props.filters ?? []) filterState[filter.key] = ''
+
+const hasFilters = computed(
+  () =>
+    !!search.value ||
+    Object.values(filterState).some((value) => value !== '' && value !== null && value !== undefined)
+)
+
+const filtered = computed(() => {
+  const term = search.value.trim().toLowerCase()
+  return props.rows.filter((row) => {
+    if (term) {
+      const haystack = props.searchKeys
+        .map((key) => String(row[key] ?? ''))
+        .join(' ')
+        .toLowerCase()
+      if (!haystack.includes(term)) return false
+    }
+    for (const filter of props.filters ?? []) {
+      const value = filterState[filter.key]
+      if (value !== '' && value !== null && value !== undefined && String(row[filter.key]) !== String(value)) {
+        return false
+      }
+    }
+    return true
+  })
+})
+
+const pageCount = computed(() =>
+  props.pageSize > 0 ? Math.max(1, Math.ceil(filtered.value.length / props.pageSize)) : 1
+)
+
+const visibleRows = computed(() => {
+  if (!props.pageSize) return filtered.value
+  const start = (page.value - 1) * props.pageSize
+  return filtered.value.slice(start, start + props.pageSize)
+})
+
+watch([search, filterState, () => props.rows], () => {
+  page.value = 1
+})
+
+watch(pageCount, (count) => {
+  if (page.value > count) page.value = count
+})
+
+function resetFilters() {
+  search.value = ''
+  for (const key of Object.keys(filterState)) filterState[key] = ''
+}
+
+function defaults() {
+  const value: Record<string, any> = {}
+  for (const field of props.fields ?? []) {
+    value[field.key] = props.initial[field.key] ?? (field.type === 'number' ? 0 : field.type === 'checkbox' ? false : '')
+  }
+  return value
+}
+
+function openAdd() {
+  editing.value = null
+  const base = defaults()
+  Object.keys(draft).forEach((key) => delete draft[key])
+  Object.assign(draft, base)
+  open.value = true
+}
+
+function openEdit(row: Record<string, any>) {
+  editing.value = row
+  const value: Record<string, any> = {}
+  for (const field of props.fields ?? []) {
+    const raw = row[field.key]
+    value[field.key] = raw === undefined || raw === null ? '' : raw
+  }
+  Object.keys(draft).forEach((key) => delete draft[key])
+  Object.assign(draft, value)
+  open.value = true
+}
+
+async function submit() {
+  if (formRef.value && !formRef.value.checkValidity()) {
+    formRef.value.reportValidity()
+    return
+  }
+  const payload: Record<string, any> = { ...(props.extra || {}) }
+  for (const field of props.fields ?? []) payload[field.key] = draft[field.key]
+  if (props.persistTable) {
+    try {
+      if (editing.value) {
+        await crud(props.persistTable, 'update', payload, Number(editing.value[props.idKey]))
+        Object.assign(editing.value, payload)
+        toast.success(`${props.entity} diperbarui`, 'Perubahan tersimpan.')
+      } else {
+        const res = await crud(props.persistTable, 'create', payload)
+        const created = res?.row || { ...payload, [props.idKey]: nextId(props.rows as any) }
+        props.rows.unshift(created)
+        toast.success(`${props.entity} ditambahkan`, 'Data tersimpan.')
+      }
+      open.value = false
+      return
+    } catch (e: any) {
+      toast.error('Gagal menyimpan', e?.data?.statusMessage || 'Periksa koneksi server.')
+      return
+    }
+  }
+  emit('save', payload, editing.value)
+  open.value = false
+}
+
+async function remove(row: Record<string, any>) {
+  const name = row.nama || row.judul || row.materi || row.program || row.modul || row.label || 'data ini'
+  const confirmed = await ask({
+    title: `Hapus ${props.entity.toLowerCase()}?`,
+    message: `“${String(name)}” akan dihapus dari daftar. Tindakan ini tidak dapat dibatalkan.`,
+    confirmLabel: 'Hapus',
+    cancelLabel: 'Batal',
+    tone: 'danger',
+  })
+  if (!confirmed) return
+  if (props.persistTable) {
+    try {
+      await crud(props.persistTable, 'delete', {}, Number(row[props.idKey]))
+      const idx = props.rows.findIndex((item) => item[props.idKey] === row[props.idKey])
+      if (idx >= 0) props.rows.splice(idx, 1)
+      toast.success(`${props.entity} dihapus`, 'Perubahan tersimpan.')
+      return
+    } catch (e: any) {
+      toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
+      return
+    }
+  }
+  emit('delete', row)
+  toast.success(`${props.entity} dihapus`, 'Perubahan tersimpan otomatis.')
+}
+
+function cellText(column: CrudColumn, row: Record<string, any>) {
+  if (column.display) return column.display(row)
+  const value = row[column.key]
+  if (column.kind === 'date') return formatDate(String(value))
+  return value ?? '-'
+}
+
+function badgeValue(column: CrudColumn, row: Record<string, any>) {
+  return column.badge ? column.badge(row) : String(row[column.key] ?? '-')
+}
+
+function progressTone(column: CrudColumn, row: Record<string, any>) {
+  if (column.tone) return column.tone(row)
+  const value = Number(row[column.key] ?? 0)
+  return value >= 80 ? 'emerald' : value >= 60 ? 'amber' : 'rose'
+}
+</script>
+
+<template>
+  <div class="space-y-5">
+    <PageHeader :title="title" :subtitle="subtitle" :eyebrow="eyebrow">
+      <template #actions>
+        <slot name="actions" />
+        <NuxtLink v-if="printTo" :to="printTo" class="btn btn-outline">
+          <AppIcon name="printer" class="h-4 w-4" /> {{ printLabel }}
+        </NuxtLink>
+        <button v-if="canAdd && fields?.length" type="button" class="btn btn-primary" @click="openAdd">
+          <AppIcon name="plus" class="h-4 w-4" /> {{ addLabel }}
+        </button>
+      </template>
+    </PageHeader>
+
+    <slot name="before" />
+
+    <div v-if="stats?.length" class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <StatCard
+        v-for="(stat, index) in stats"
+        :key="stat.label"
+        :label="stat.label"
+        :value="stat.value"
+        :icon="stat.icon"
+        :tone="stat.tone"
+        :hint="stat.hint"
+        :progress="stat.progress"
+        :class="['fade-in', `delay-${Math.min(index + 1, 4)}`]"
+      />
+    </div>
+
+    <slot name="between" />
+
+    <section class="card min-w-0 overflow-hidden">
+      <div class="space-y-3 border-b border-slate-100 p-4">
+        <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+          <div class="relative min-w-0 flex-1">
+            <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-400">
+              <AppIcon name="search" class="h-4 w-4" />
+            </span>
+            <label class="visually-hidden" for="crud-search">Cari data</label>
+            <input
+              id="crud-search"
+              v-model="search"
+              type="search"
+              class="form-input pl-9"
+              :placeholder="searchPlaceholder"
+            />
+          </div>
+
+          <div
+            v-if="filters?.length"
+            class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
+          >
+            <div v-for="filter in filters" :key="filter.key" class="min-w-0">
+              <label class="visually-hidden" :for="`filter-${filter.key}`">{{ filter.label }}</label>
+              <select
+                :id="`filter-${filter.key}`"
+                v-model="filterState[filter.key]"
+                class="form-select py-1.5 text-xs sm:w-auto"
+              >
+                <option value="">{{ filter.label }}</option>
+                <option v-for="option in filter.options" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
+            <button
+              v-if="hasFilters"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              @click="resetFilters"
+            >
+              <AppIcon name="undo-2" class="h-3.5 w-3.5" /> Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>
+            Menampilkan <strong class="text-slate-600">{{ filtered.length }}</strong> dari
+            {{ rows.length }} data
+          </span>
+          <slot name="table-actions" />
+        </div>
+      </div>
+
+      <EmptyState
+        v-if="!filtered.length"
+        :title="hasFilters ? 'Tidak ada hasil' : emptyTitle"
+        :description="
+          hasFilters
+            ? 'Coba ubah kata kunci atau filter yang dipilih.'
+            : emptyDescription
+        "
+        icon="search"
+      >
+        <template #action>
+          <button v-if="hasFilters" type="button" class="btn btn-outline btn-sm" @click="resetFilters">
+            <AppIcon name="undo-2" class="h-3.5 w-3.5" /> Reset filter
+          </button>
+          <button
+            v-else-if="canAdd && fields?.length"
+            type="button"
+            class="btn btn-primary btn-sm"
+            @click="openAdd"
+          >
+            <AppIcon name="plus" class="h-3.5 w-3.5" /> {{ addLabel }}
+          </button>
+        </template>
+      </EmptyState>
+
+      <div v-else class="table-wrap">
+        <table class="data-table">
+          <caption class="visually-hidden">
+            {{ title }}
+          </caption>
+          <thead>
+            <tr>
+              <th
+                v-for="column in columns"
+                :key="column.key"
+                scope="col"
+                :style="column.width ? { width: column.width } : undefined"
+                :class="{
+                  'text-right': column.align === 'right',
+                  'text-center': column.align === 'center',
+                }"
+              >
+                {{ column.label }}
+              </th>
+              <th
+                v-if="canEdit || canDelete || $slots['row-actions']"
+                scope="col"
+                class="text-right"
+              >
+                Aksi
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in visibleRows"
+              :key="row[idKey]"
+              :class="{ 'cursor-pointer': $attrs.onRowClick }"
+              @click="$attrs.onRowClick ? emit('row-click', row) : undefined"
+            >
+              <td
+                v-for="(column, index) in columns"
+                :key="column.key"
+                :data-label="index === 0 ? '' : column.label"
+                :class="{
+                  'num': column.align === 'right',
+                  'text-center': column.align === 'center',
+                }"
+              >
+                <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
+                  <StatusBadge
+                    v-if="column.kind === 'badge'"
+                    :status="badgeValue(column, row)"
+                  />
+                  <div
+                    v-else-if="column.kind === 'progress'"
+                    class="flex items-center justify-end gap-2"
+                  >
+                    <ProgressBar
+                      :value="Number(row[column.key] ?? 0)"
+                      :tone="progressTone(column, row)"
+                      size="sm"
+                      class="max-w-[100px]"
+                      :label="column.label"
+                    />
+                    <span class="w-9 text-right text-xs font-semibold tabular-nums text-slate-600">
+                      {{ row[column.key] }}%
+                    </span>
+                  </div>
+                  <div v-else-if="column.kind === 'sub'" class="min-w-0">
+                    <p class="break-words font-medium text-slate-700">{{ cellText(column, row) }}</p>
+                    <p v-if="column.subKey" class="break-words text-[10px] leading-snug text-slate-400">
+                      {{ row[column.subKey] }}
+                    </p>
+                  </div>
+                  <span
+                    v-else-if="column.kind === 'mono'"
+                    class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600"
+                  >
+                    {{ cellText(column, row) }}
+                  </span>
+                  <span
+                    v-else
+                    :class="{
+                      'tabular-nums': column.kind === 'number' || column.align === 'right',
+                      'font-medium text-slate-700': index === 0,
+                    }"
+                  >
+                    {{ cellText(column, row) }}
+                  </span>
+                </slot>
+              </td>
+
+              <td v-if="canEdit || canDelete || $slots['row-actions']" class="cell-actions" data-label="Aksi">
+                <div class="flex items-center justify-end gap-1">
+                  <slot name="row-actions" :row="row" />
+                  <button
+                    v-if="canEdit && fields?.length"
+                    type="button"
+                    class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700"
+                    title="Ubah"
+                    aria-label="Ubah data"
+                    @click.stop="openEdit(row)"
+                  >
+                    <AppIcon name="pencil" class="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    v-if="canDelete"
+                    type="button"
+                    class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                    title="Hapus"
+                    aria-label="Hapus data"
+                    @click.stop="remove(row)"
+                  >
+                    <AppIcon name="trash-2" class="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        v-if="pageSize > 0 && filtered.length > pageSize"
+        class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-3"
+      >
+        <p class="text-[11px] text-slate-500">
+          Halaman {{ page }} dari {{ pageCount }}
+        </p>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="page <= 1"
+            @click="page -= 1"
+          >
+            Sebelumnya
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="page >= pageCount"
+            @click="page += 1"
+          >
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <slot name="after" />
+
+    <AppDialog
+      v-model="open"
+      :title="editing ? `Ubah ${entity}` : `Tambah ${entity}`"
+      :description="formDescription"
+      :size="modalSize"
+    >
+      <form id="crud-form" ref="formRef" class="grid gap-4 sm:grid-cols-2" @submit.prevent="submit">
+        <div
+          v-for="field in fields"
+          :key="field.key"
+          :class="field.span === 2 || field.type === 'textarea' ? 'sm:col-span-2' : ''"
+        >
+          <label v-if="field.type !== 'checkbox'" :for="`field-${field.key}`" class="form-label">
+            {{ field.label }}
+            <span v-if="field.required" class="text-rose-500">*</span>
+          </label>
+
+          <select
+            v-if="field.type === 'select'"
+            :id="`field-${field.key}`"
+            v-model="draft[field.key]"
+            class="form-select"
+            :required="field.required"
+          >
+            <option value="" disabled>Pilih {{ field.label.toLowerCase() }}</option>
+            <option v-for="option in field.options" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+
+          <textarea
+            v-else-if="field.type === 'textarea'"
+            :id="`field-${field.key}`"
+            v-model="draft[field.key]"
+            class="form-textarea"
+            :required="field.required"
+            :placeholder="field.placeholder"
+            rows="3"
+          />
+
+          <label
+            v-else-if="field.type === 'checkbox'"
+            class="flex cursor-pointer items-center gap-2 pt-5 text-xs text-slate-600"
+          >
+            <input v-model="draft[field.key]" type="checkbox" class="form-check" />
+            {{ field.label }}
+          </label>
+
+          <input
+            v-else
+            :id="`field-${field.key}`"
+            v-model="draft[field.key]"
+            :type="field.type || 'text'"
+            class="form-input"
+            :required="field.required"
+            :placeholder="field.placeholder"
+            :min="field.min"
+            :max="field.max"
+            :step="field.step"
+          />
+          <p v-if="field.hint" class="form-hint">{{ field.hint }}</p>
+        </div>
+        <slot name="form-extra" :draft="draft" />
+      </form>
+
+      <template #footer>
+        <button type="button" class="btn btn-ghost" @click="open = false">Batal</button>
+        <button type="submit" form="crud-form" class="btn btn-primary">
+          <AppIcon name="save" class="h-4 w-4" /> Simpan
+        </button>
+      </template>
+    </AppDialog>
+  </div>
+</template>
