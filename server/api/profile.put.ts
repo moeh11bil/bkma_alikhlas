@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   const data: any = {}
   if (body.nama) data.nama = body.nama
   if (body.email) data.email = body.email.toLowerCase()
-  if (body.nip !== undefined) data.nip = body.nip
+  if (body.nip !== undefined) data.nip = String(body.nip || '').trim() || null
   if (body.jabatan !== undefined) data.jabatan = body.jabatan
 
   if (body.newPassword) {
@@ -30,7 +30,18 @@ export default defineEventHandler(async (event) => {
 
   // sync guru basic fields
   if (updated.guruId) {
-    await prisma.guru.update({ where: { id: updated.guruId }, data: { nama: updated.nama, email: updated.email, nip: updated.nip || undefined } }).catch(() => {})
+    const guruData: any = {
+      nama: updated.nama,
+      email: updated.email,
+      nip: updated.nip || null,
+    }
+    if (body.nuptk !== undefined) guruData.nuptk = String(body.nuptk || '').trim() || null
+    await prisma.guru.update({ where: { id: updated.guruId }, data: guruData }).catch(() => {})
+    const fresh = await prisma.user.findUnique({
+      where: { id: updated.id },
+      include: { guru: true, ttd: true },
+    })
+    return { user: serializeUser(fresh) }
   }
 
   return { user: serializeUser(updated) }

@@ -57,6 +57,10 @@ function normalizePayload(table: string, payload: any) {
     }
   }
   if (table === 'guru') {
+    for (const key of ['nip', 'nuptk']) {
+      if (key in p && (p[key] === '' || p[key] === null)) p[key] = null
+      if (typeof p[key] === 'string') p[key] = p[key].trim() || null
+    }
     if (typeof p.kelasText === 'string') {
       p.kelasAjar = p.kelasText.split(',').map((s: string) => s.trim()).filter(Boolean)
       delete p.kelasText

@@ -47,9 +47,14 @@ function getKelas(data: SeedData, options: PrintOptions) {
 
 function baseIdentity(data: SeedData, options: PrintOptions, withKelas = true) {
   const guru = getGuru(data, options)
+  const identitas = guru?.nip
+    ? { label: 'NIP', value: guru.nip }
+    : guru?.nuptk
+      ? { label: 'NUPTK', value: guru.nuptk }
+      : { label: 'NIP / NUPTK', value: '-' }
   const identity = [
     { label: 'Nama Guru', value: guru?.nama ?? '-' },
-    { label: 'NIP', value: guru?.nip ?? '-' },
+    identitas,
     { label: 'Mata Pelajaran', value: guru?.mapel ?? '-' },
   ]
   if (withKelas) identity.push({ label: 'Kelas', value: options.kelas || '-' })

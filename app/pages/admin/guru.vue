@@ -35,7 +35,8 @@ const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: ite
 
 const fields = computed(() => [
   { key: 'nama', label: 'Nama Lengkap & Gelar', type: 'text' as const, required: true, span: 2 as const, placeholder: 'Contoh: Siti Aminah, S.Pd' },
-  { key: 'nip', label: 'NIP', type: 'text' as const, required: true, placeholder: '18 digit NIP' },
+  { key: 'nip', label: 'NIP', type: 'text' as const, placeholder: '18 digit NIP (opsional)' },
+  { key: 'nuptk', label: 'NUPTK', type: 'text' as const, placeholder: '16 digit NUPTK (opsional)' },
   { key: 'email', label: 'Email', type: 'email' as const, required: true, placeholder: 'nama@alikhlas.sch.id' },
   { key: 'mapel', label: 'Mata Pelajaran', type: 'select' as const, required: true, options: mapelOptions.value },
   { key: 'status', label: 'Status Kepegawaian', type: 'select' as const, required: true, options: [
@@ -60,7 +61,8 @@ async function save(payload: Record<string, any>, row: Record<string, any> | nul
   const kelasAjar = data.value.kelas.map((item) => item.nama).filter((nama) => selected.includes(nama))
   const patch: any = {
     nama: payload.nama,
-    nip: payload.nip,
+    nip: payload.nip || '',
+    nuptk: payload.nuptk || '',
     email: payload.email,
     mapel: payload.mapel,
     mapelId: mapel?.id ?? null,
@@ -115,8 +117,8 @@ async function remove(row: Record<string, any>) {
       ] },
       { key: 'mapel', label: 'Semua Mapel', options: mapelOptions },
     ]"
-    :search-keys="['nama', 'nip', 'email', 'mapel', 'kelasText']"
-    search-placeholder="Cari nama guru, NIP, atau mapel…"
+    :search-keys="['nama', 'nip', 'nuptk', 'email', 'mapel', 'kelasText']"
+    search-placeholder="Cari nama guru, NIP/NUPTK, atau mapel…"
     :initial="{ status: 'Aktif', kelas: [] }"
     form-description="Data guru digunakan pada seluruh dokumen buku kerja dan blok tanda tangan cetak."
     :page-size="8"
@@ -132,7 +134,7 @@ async function remove(row: Record<string, any>) {
           <div>
             <p class="text-sm font-semibold text-slate-800">Sumber tunggal data guru</p>
             <p class="mt-1 text-[11px] leading-relaxed text-slate-500">
-              Perubahan nama, NIP, dan mapel di sini otomatis dipakai pada kop identitas dokumen,
+              Perubahan nama, NIP/NUPTK, dan mapel di sini otomatis dipakai pada kop identitas dokumen,
               daftar nilai, jurnal, dan blok tanda tangan. Pastikan penulisan gelar konsisten.
             </p>
           </div>
@@ -156,7 +158,9 @@ async function remove(row: Record<string, any>) {
         </span>
         <div class="min-w-0">
           <p class="truncate font-medium text-slate-700">{{ row.nama }}</p>
-          <p class="truncate text-[10px] text-slate-600">NIP {{ row.nip }}</p>
+          <p class="truncate text-[10px] text-slate-600">
+            {{ row.nip ? `NIP ${row.nip}` : row.nuptk ? `NUPTK ${row.nuptk}` : 'NIP/NUPTK belum diisi' }}
+          </p>
         </div>
       </div>
     </template>

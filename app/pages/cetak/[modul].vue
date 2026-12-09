@@ -99,6 +99,7 @@ const waliTtd = computed(() => resolveTtd(waliUser.value, kelasInfo.value?.wali)
 const kepalaTtd = computed(() => resolveTtd(kepalaUser.value, kepalaUser.value?.nama ?? data.value.pengaturan.kepala))
 const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value.pengaturan.kepala)
 const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value.pengaturan.nipKepala)
+const kepalaNuptk = computed(() => (kepalaUser.value as any)?.nuptk ?? '')
 
 const tanggal = computed(() => formatDate(new Date()))
 
@@ -364,12 +365,15 @@ useHead(() => ({
           :kelas="kelas"
           :guru-nama="guru?.nama"
           :guru-nip="guru?.nip"
+          :guru-nuptk="guru?.nuptk"
           :guru-ttd="guruTtd"
           :wali-nama="kelasInfo?.wali"
           :wali-nip="waliGuru?.nip"
+          :wali-nuptk="waliGuru?.nuptk"
           :wali-ttd="waliTtd"
           :kepala-nama="kepalaNama"
           :kepala-nip="kepalaNip"
+          :kepala-nuptk="kepalaNuptk"
           :kepala-ttd="kepalaTtd"
         />
 

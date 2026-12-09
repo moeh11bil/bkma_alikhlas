@@ -23,7 +23,16 @@ const profile = reactive({
   nama: user.value?.nama ?? '',
   email: user.value?.email ?? '',
   nip: user.value?.nip ?? '',
+  nuptk: (user.value as any)?.nuptk ?? '',
   jabatan: user.value?.jabatan ?? '',
+})
+
+const nomorIdentitas = computed(() => {
+  const nip = user.value?.nip?.trim()
+  const nuptk = String((user.value as any)?.nuptk ?? '').trim()
+  if (nip) return { label: 'NIP', value: nip }
+  if (nuptk) return { label: 'NUPTK', value: nuptk }
+  return { label: 'NIP / NUPTK', value: '-' }
 })
 
 function nowText() {
@@ -53,6 +62,7 @@ async function saveProfile() {
       nama: profile.nama.trim(),
       email: profile.email.trim(),
       nip: profile.nip.trim(),
+      nuptk: profile.nuptk.trim(),
       jabatan: profile.jabatan.trim(),
       avatar: initials(profile.nama),
     })
@@ -217,7 +227,7 @@ const myKelas = computed(() =>
     <div class="grid gap-4 xl:grid-cols-[1fr_1.9fr]">
       <div class="space-y-4">
         <section class="card min-w-0 overflow-hidden">
-          <div class="relative bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-700 px-5 pb-10 pt-6 text-white">
+          <div class="relative bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-700 px-5 pb-6 pt-6 text-white">
             <div class="absolute inset-0 opacity-30" aria-hidden="true">
               <div class="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-300/40 blur-2xl" />
               <div class="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-emerald-200/30 blur-2xl" />
@@ -235,7 +245,7 @@ const myKelas = computed(() =>
               </div>
             </div>
           </div>
-          <div class="-mt-5 px-5 pb-5">
+          <div class="mt-3 px-5 pb-5">
             <div class="rounded-xl border border-slate-100 bg-white p-3.5 shadow-sm">
               <dl class="space-y-2.5 text-[11px]">
                 <div class="flex items-start justify-between gap-3">
@@ -243,8 +253,8 @@ const myKelas = computed(() =>
                   <dd class="break-words text-right font-medium text-slate-700 [overflow-wrap:anywhere]">{{ user?.email }}</dd>
                 </div>
                 <div class="flex items-start justify-between gap-3">
-                  <dt class="shrink-0 text-slate-600">NIP</dt>
-                  <dd class="font-mono text-right text-slate-700">{{ user?.nip || '-' }}</dd>
+                  <dt class="shrink-0 text-slate-600">{{ nomorIdentitas.label }}</dt>
+                  <dd class="font-mono text-right text-slate-700">{{ nomorIdentitas.value }}</dd>
                 </div>
                 <div class="flex items-start justify-between gap-3">
                   <dt class="shrink-0 text-slate-600">Guru Tertaut</dt>
@@ -302,13 +312,17 @@ const myKelas = computed(() =>
               <input id="profil-nama" v-model="profile.nama" class="form-input" required />
               <p class="form-hint">Nama ini tercetak pada blok tanda tangan dokumen.</p>
             </div>
-            <div>
+            <div class="sm:col-span-2">
               <label for="profil-email" class="form-label">Email</label>
               <input id="profil-email" v-model="profile.email" type="email" class="form-input" required />
             </div>
-            <div>
+            <div :class="user?.guruId ? '' : 'sm:col-span-2'">
               <label for="profil-nip" class="form-label">NIP</label>
-              <input id="profil-nip" v-model="profile.nip" class="form-input" />
+              <input id="profil-nip" v-model="profile.nip" class="form-input" placeholder="Opsional" />
+            </div>
+            <div v-if="user?.guruId">
+              <label for="profil-nuptk" class="form-label">NUPTK</label>
+              <input id="profil-nuptk" v-model="profile.nuptk" class="form-input" placeholder="Opsional" />
             </div>
             <div class="sm:col-span-2">
               <label for="profil-jabatan" class="form-label">Jabatan</label>

@@ -101,7 +101,9 @@ function approve(id: number) {
           >
             <template #cell-nama="{ row }">
               <p class="font-medium text-slate-700">{{ row.nama }}</p>
-              <p class="text-[10px] text-slate-600">NIP {{ row.nip }}</p>
+              <p class="text-[10px] text-slate-600">
+                {{ row.nip ? `NIP ${row.nip}` : row.nuptk ? `NUPTK ${row.nuptk}` : 'NIP/NUPTK belum diisi' }}
+              </p>
             </template>
             <template #cell-total="{ value }">
               <div class="flex items-center justify-end gap-2">

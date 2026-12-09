@@ -177,7 +177,7 @@ export default defineEventHandler(async (event) => {
       mapel: mapel.map(m => ({ id: m.id, kode: m.kode, nama: m.nama, kelompok: m.kelompok, jam: m.jam, guruId: m.guruId })),
       kelas: kelas.map(k => ({ id: k.id, nama: k.nama, tingkat: k.tingkat, wali: k.wali || '', waliId: k.waliId, jumlah: k.jumlah, ruang: k.ruang || '' })),
       siswa: visSiswa.map(s => ({ id: s.id, nis: s.nis, nisn: s.nisn || '', nama: s.nama, kelasId: s.kelasId, gender: s.gender, status: s.status === 'AKTIF' ? 'Aktif' : 'Nonaktif', telepon: s.telepon || '' })),
-      guru: guru.map(g => ({ id: g.id, nama: g.nama, nip: g.nip || '', email: g.email || '', mapel: g.mapel, mapelId: g.mapelId || 0, kelas: Array.isArray(g.kelasAjar) ? g.kelasAjar : [], status: g.status === 'AKTIF' ? 'Aktif' : 'Cuti', completeness: (g.completeness as any) || { bk1: 0, bk2: 0, bk3: 0, bk4: 0 } })),
+      guru: guru.map(g => ({ id: g.id, nama: g.nama, nip: g.nip || '', nuptk: g.nuptk || '', email: g.email || '', mapel: g.mapel, mapelId: g.mapelId || 0, kelas: Array.isArray(g.kelasAjar) ? g.kelasAjar : [], status: g.status === 'AKTIF' ? 'Aktif' : 'Cuti', completeness: (g.completeness as any) || { bk1: 0, bk2: 0, bk3: 0, bk4: 0 } })),
       users: visUsers.map(u => {
         const base = serializeUser(u)
         const waliKelas = kelas.find(k => k.waliId === u.guruId)?.nama

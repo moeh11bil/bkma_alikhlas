@@ -19,6 +19,7 @@ const kepalaUser = computed(
 )
 const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value.pengaturan.kepala)
 const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value.pengaturan.nipKepala)
+const kepalaNuptk = computed(() => (kepalaUser.value as any)?.nuptk ?? '')
 
 async function saveKop() {
   try {
@@ -283,14 +284,16 @@ async function removeConfig(config: Record<string, any>) {
               <div class="min-w-0">
                 <p class="form-label">Kepala Madrasah</p>
                 <p class="text-sm font-semibold text-slate-800">{{ kepalaNama }}</p>
-                <p class="mt-0.5 text-[11px] text-slate-600">NIP. {{ kepalaNip || '-' }}</p>
+                <p class="mt-0.5 text-[11px] text-slate-600">
+                  {{ kepalaNip ? `NIP. ${kepalaNip}` : kepalaNuptk ? `NUPTK. ${kepalaNuptk}` : 'NIP/NUPTK. -' }}
+                </p>
               </div>
               <NuxtLink to="/admin/akun" class="btn btn-outline btn-sm shrink-0">
                 <AppIcon name="users" class="h-3.5 w-3.5" /> Kelola Akun
               </NuxtLink>
             </div>
             <p class="form-hint">
-              Nama dan NIP kepala madrasah diambil otomatis dari akun dengan peran Kepala Madrasah.
+              Nama dan NIP/NUPTK kepala madrasah diambil otomatis dari akun dengan peran Kepala Madrasah.
             </p>
           </div>
           <div>

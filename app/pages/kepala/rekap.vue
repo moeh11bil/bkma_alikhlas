@@ -46,7 +46,7 @@ const filtered = computed(() => {
   const term = search.value.trim().toLowerCase()
   return rows.value.filter((row) => {
     if (term) {
-      const haystack = `${row.nama} ${row.mapel} ${row.nip} ${row.kelas.join(' ')}`.toLowerCase()
+      const haystack = `${row.nama} ${row.mapel} ${row.nip} ${row.nuptk} ${row.kelas.join(' ')}`.toLowerCase()
       if (!haystack.includes(term)) return false
     }
     if (statusFilter.value && row.status !== statusFilter.value) return false
@@ -159,7 +159,7 @@ async function remind(row: Record<string, any>) {
             <AppIcon name="search" class="h-4 w-4" />
           </span>
           <label class="visually-hidden" for="rekap-search">Cari guru</label>
-          <input id="rekap-search" v-model="search" type="search" class="form-input pl-9" placeholder="Cari nama guru, mapel, atau NIP…" />
+          <input id="rekap-search" v-model="search" type="search" class="form-input pl-9" placeholder="Cari nama guru, mapel, NIP/NUPTK…" />
         </div>
         <select v-model="statusFilter" class="form-select py-1.5 text-xs lg:w-52" aria-label="Filter status">
           <option value="">Semua Status</option>
@@ -194,7 +194,9 @@ async function remind(row: Record<string, any>) {
                   </span>
                   <div class="min-w-0">
                     <p class="truncate font-medium text-slate-700">{{ row.nama }}</p>
-                    <p class="truncate text-[10px] text-slate-600">NIP {{ row.nip }}</p>
+                    <p class="truncate text-[10px] text-slate-600">
+                      {{ row.nip ? `NIP ${row.nip}` : row.nuptk ? `NUPTK ${row.nuptk}` : 'NIP/NUPTK belum diisi' }}
+                    </p>
                   </div>
                 </div>
               </td>
@@ -241,8 +243,8 @@ async function remind(row: Record<string, any>) {
       <div v-if="selected" class="space-y-4">
         <div class="grid gap-3 sm:grid-cols-3">
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-[10px] text-slate-600">NIP</p>
-            <p class="text-xs font-semibold text-slate-700">{{ selected.nip }}</p>
+            <p class="text-[10px] text-slate-600">{{ selected.nip ? 'NIP' : selected.nuptk ? 'NUPTK' : 'NIP / NUPTK' }}</p>
+            <p class="text-xs font-semibold text-slate-700">{{ selected.nip || selected.nuptk || '-' }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
             <p class="text-[10px] text-slate-600">Email</p>

@@ -9,8 +9,8 @@ export default defineEventHandler(async (event) => {
 
   await prisma.tandaTangan.upsert({
     where: { userId: user.id },
-    update: { gambarUrl: body.gambarUrl, nip: user.nip || user.guru?.nip || null },
-    create: { userId: user.id, gambarUrl: body.gambarUrl, nip: user.nip || user.guru?.nip || null },
+    update: { gambarUrl: body.gambarUrl, nip: user.nip || user.guru?.nip || user.guru?.nuptk || null },
+    create: { userId: user.id, gambarUrl: body.gambarUrl, nip: user.nip || user.guru?.nip || user.guru?.nuptk || null },
   })
 
   await prisma.ttdAudit.create({

@@ -8,17 +8,26 @@ const props = withDefaults(
     tempat?: string
     guruNama?: string
     guruNip?: string
+    guruNuptk?: string
     guruTtd?: string | null
     kepalaNama?: string
     kepalaNip?: string
+    kepalaNuptk?: string
     kepalaTtd?: string | null
     waliNama?: string
     waliNip?: string
+    waliNuptk?: string
     waliTtd?: string | null
     kelas?: string
   }>(),
   { tempat: 'Cibinong' }
 )
+
+function idLine(nip?: string, nuptk?: string) {
+  if (nip) return `NIP. ${nip}`
+  if (nuptk) return `NUPTK. ${nuptk}`
+  return 'NIP/NUPTK. .........................'
+}
 
 const showKepala = computed(() => props.pihak.includes('KEPALA_MADRASAH'))
 const showGuru = computed(() => props.pihak.includes('GURU') && !!props.guruNama)
@@ -40,7 +49,7 @@ const columns = computed(() => [showKepala.value, showWali.value, showGuru.value
           <img v-if="kepalaTtd" :src="kepalaTtd" :alt="`Tanda tangan ${kepalaNama}`" />
         </div>
         <p class="print-signature-name">{{ kepalaNama }}</p>
-        <p class="text-[9.5pt]">NIP. {{ kepalaNip || '.........................' }}</p>
+        <p class="text-[9.5pt]">{{ idLine(kepalaNip, kepalaNuptk) }}</p>
       </div>
 
       <div v-if="showWali">
@@ -50,7 +59,7 @@ const columns = computed(() => [showKepala.value, showWali.value, showGuru.value
           <img v-if="waliTtd" :src="waliTtd" :alt="`Tanda tangan ${waliNama}`" />
         </div>
         <p class="print-signature-name">{{ waliNama }}</p>
-        <p class="text-[9.5pt]">NIP. {{ waliNip || '.........................' }}</p>
+        <p class="text-[9.5pt]">{{ idLine(waliNip, waliNuptk) }}</p>
       </div>
 
       <div v-if="showGuru">
@@ -60,7 +69,7 @@ const columns = computed(() => [showKepala.value, showWali.value, showGuru.value
           <img v-if="guruTtd" :src="guruTtd" :alt="`Tanda tangan ${guruNama}`" />
         </div>
         <p class="print-signature-name">{{ guruNama }}</p>
-        <p class="text-[9.5pt]">NIP. {{ guruNip || '.........................' }}</p>
+        <p class="text-[9.5pt]">{{ idLine(guruNip, guruNuptk) }}</p>
       </div>
     </div>
   </div>

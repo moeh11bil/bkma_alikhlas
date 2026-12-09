@@ -33,36 +33,38 @@ export const SHEET_DEFS: Record<SheetName, SheetDef> = {
     aliases: {
       nama: ['nama', 'nama kelas', 'kelas'],
       tingkat: ['tingkat'],
-      wali: ['wali', 'wali kelas', 'nama wali', 'nip wali'],
+      wali: ['wali', 'wali kelas', 'nama wali', 'nip wali', 'nuptk wali'],
       ruang: ['ruang', 'ruang kelas'],
     },
     widths: [22, 10, 32, 14],
     notes: [
       'Nama kelas wajib unik, contoh: X IPA 1.',
       'Tingkat: X, XI, atau XII.',
-      'Wali Kelas diisi NIP atau nama guru yang sudah ada di sheet Guru.',
+      'Wali Kelas diisi NIP/NUPTK atau nama guru yang sudah ada di sheet Guru.',
       'Jika nama kelas sudah ada, data kelas akan diperbarui.',
     ],
   },
   guru: {
     label: 'Guru',
-    columns: ['Nama Guru', 'NIP', 'Email', 'Mata Pelajaran', 'Status', 'Kelas Ajar'],
+    columns: ['Nama Guru', 'NIP', 'NUPTK', 'Email', 'Mata Pelajaran', 'Status', 'Kelas Ajar'],
     aliases: {
       nama: ['nama', 'nama guru', 'guru'],
       nip: ['nip'],
+      nuptk: ['nuptk'],
       email: ['email'],
       mapel: ['mapel', 'mata pelajaran', 'nama mapel', 'kode mapel'],
       status: ['status', 'status kepegawaian'],
       kelasAjar: ['kelas ajar', 'kelas yang diajar', 'kelas'],
     },
-    widths: [30, 22, 30, 26, 12, 28],
+    widths: [30, 22, 22, 30, 26, 12, 28],
     notes: [
       'Nama guru dan mata pelajaran wajib diisi.',
       'Mata Pelajaran harus cocok dengan kode/nama di sheet Mapel.',
-      'NIP dan Email wajib unik bila diisi.',
+      'NIP dan NUPTK opsional, tidak wajib keduanya. Bila diisi harus unik.',
+      'Email wajib unik bila diisi.',
       'Kelas Ajar dipisahkan koma, contoh: X IPA 1, XI IPA 2.',
       'Status: Aktif atau Nonaktif.',
-      'Jika NIP (atau Email) sudah ada, data guru akan diperbarui.',
+      'Jika NIP, NUPTK, atau Email sudah ada, data guru akan diperbarui.',
     ],
   },
   siswa: {
@@ -164,7 +166,7 @@ function applySheetValidation(ws: ExcelJS.Worksheet, name: SheetName) {
   }
 
   if (name === 'guru') {
-    ws.dataValidations.add('E2:E5000', {
+    ws.dataValidations.add('F2:F5000', {
       type: 'list',
       allowBlank: false,
       showErrorMessage: true,

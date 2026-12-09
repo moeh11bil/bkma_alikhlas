@@ -55,6 +55,7 @@ interface GuruInput {
   row: number
   nama: string
   nip: string
+  nuptk: string
   email: string
   mapel: string
   status: 'AKTIF' | 'NONAKTIF'
@@ -149,12 +150,14 @@ export default defineEventHandler(async (event) => {
   const kelasByName = new Map<string, { id: number; nama: string }>()
   for (const kelas of kelasList) kelasByName.set(normalizeKey(kelas.nama), kelas)
 
-  const guruByNip = new Map<string, { id: number; nama: string; nip: string | null; email: string | null }>()
-  const guruByEmail = new Map<string, { id: number; nama: string; nip: string | null; email: string | null }>()
-  const guruByName = new Map<string, Array<{ id: number; nama: string; nip: string | null; email: string | null }>>()
+  const guruByNip = new Map<string, { id: number; nama: string; nip: string | null; nuptk: string | null; email: string | null }>()
+  const guruByNuptk = new Map<string, { id: number; nama: string; nip: string | null; nuptk: string | null; email: string | null }>()
+  const guruByEmail = new Map<string, { id: number; nama: string; nip: string | null; nuptk: string | null; email: string | null }>()
+  const guruByName = new Map<string, Array<{ id: number; nama: string; nip: string | null; nuptk: string | null; email: string | null }>>()
   for (const guru of guruList) {
-    const entry = { id: guru.id, nama: guru.nama, nip: guru.nip, email: guru.email }
+    const entry = { id: guru.id, nama: guru.nama, nip: guru.nip, nuptk: guru.nuptk, email: guru.email }
     if (guru.nip) guruByNip.set(normalizeKey(guru.nip), entry)
+    if (guru.nuptk) guruByNuptk.set(normalizeKey(guru.nuptk), entry)
     if (guru.email) guruByEmail.set(guru.email.toLowerCase(), entry)
     const nameKey = normalizeKey(guru.nama)
     guruByName.set(nameKey, [...(guruByName.get(nameKey) ?? []), entry])
@@ -247,6 +250,7 @@ export default defineEventHandler(async (event) => {
   const knownGuru = new Set<string>()
   for (const guru of guruList) {
     if (guru.nip) knownGuru.add(normalizeKey(guru.nip))
+    if (guru.nuptk) knownGuru.add(normalizeKey(guru.nuptk))
     if (guru.email) knownGuru.add(normalizeKey(guru.email))
     knownGuru.add(normalizeKey(guru.nama))
   }
@@ -254,11 +258,13 @@ export default defineEventHandler(async (event) => {
   // ---------- Guru ----------
   const guruInputs: GuruInput[] = []
   const seenNip = new Map<string, number>()
+  const seenNuptk = new Map<string, number>()
   const seenEmail = new Map<string, number>()
   const seenGuruName = new Map<string, number>()
   for (const item of tables.guru) {
     const nama = txt(item.values.nama)
     const nip = txt(item.values.nip)
+    const nuptk = txt(item.values.nuptk)
     const emailRaw = txt(item.values.email)
     const email = emailRaw.toLowerCase()
     const mapel = txt(item.values.mapel)
@@ -284,6 +290,12 @@ export default defineEventHandler(async (event) => {
       if (duplicateRow) addError('Guru', item.__row, `NIP duplikat dengan baris ${duplicateRow}.`)
       else seenNip.set(key, item.__row)
     }
+    if (nuptk) {
+      const key = normalizeKey(nuptk)
+      const duplicateRow = seenNuptk.get(key)
+      if (duplicateRow) addError('Guru', item.__row, `NUPTK duplikat dengan baris ${duplicateRow}.`)
+      else seenNuptk.set(key, item.__row)
+    }
     if (email) {
       const duplicateRow = seenEmail.get(email)
       if (duplicateRow) addError('Guru', item.__row, `Email duplikat dengan baris ${duplicateRow}.`)
@@ -297,6 +309,20 @@ export default defineEventHandler(async (event) => {
         addError('Guru', item.__row, 'NIP dan Email merujuk ke dua guru berbeda di database.')
       }
     }
+    if (nip && nuptk) {
+      const byNip = guruByNip.get(normalizeKey(nip))
+      const byNuptk = guruByNuptk.get(normalizeKey(nuptk))
+      if (byNip && byNuptk && byNip.id !== byNuptk.id) {
+        addError('Guru', item.__row, 'NIP dan NUPTK merujuk ke dua guru berbeda di database.')
+      }
+    }
+    if (nuptk && email) {
+      const byNuptk = guruByNuptk.get(normalizeKey(nuptk))
+      const byEmail = guruByEmail.get(email)
+      if (byNuptk && byEmail && byNuptk.id !== byEmail.id) {
+        addError('Guru', item.__row, 'NUPTK dan Email merujuk ke dua guru berbeda di database.')
+      }
+    }
 
     for (const kelas of kelasAjar) {
       if (!knownKelas.has(normalizeKey(kelas))) {
@@ -304,19 +330,20 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    if (!nip && !email && nama) {
+    if (!nip && !nuptk && !email && nama) {
       const key = normalizeKey(nama)
       const duplicateRow = seenGuruName.get(key)
       if (duplicateRow) {
-        addError('Guru', item.__row, `Guru tanpa NIP/Email tidak boleh duplikat (baris ${duplicateRow}).`)
+        addError('Guru', item.__row, `Guru tanpa NIP/NUPTK/Email tidak boleh duplikat (baris ${duplicateRow}).`)
       } else {
         seenGuruName.set(key, item.__row)
       }
     }
 
     if (nama && mapel && status) {
-      guruInputs.push({ row: item.__row, nama, nip, email, mapel, status, kelasAjar })
+      guruInputs.push({ row: item.__row, nama, nip, nuptk, email, mapel, status, kelasAjar })
       if (nip) knownGuru.add(normalizeKey(nip))
+      if (nuptk) knownGuru.add(normalizeKey(nuptk))
       if (email) knownGuru.add(normalizeKey(email))
       knownGuru.add(normalizeKey(nama))
     }
@@ -437,10 +464,12 @@ export default defineEventHandler(async (event) => {
         // Guru
         for (const item of guruInputs) {
           const nipKey = item.nip ? normalizeKey(item.nip) : ''
+          const nuptkKey = item.nuptk ? normalizeKey(item.nuptk) : ''
           const emailKey = item.email ? item.email.toLowerCase() : ''
           let existing = nipKey ? guruByNip.get(nipKey) : undefined
+          if (!existing && nuptkKey) existing = guruByNuptk.get(nuptkKey)
           if (!existing && emailKey) existing = guruByEmail.get(emailKey)
-          if (!existing && !nipKey && !emailKey) {
+          if (!existing && !nipKey && !nuptkKey && !emailKey) {
             const candidates = guruByName.get(normalizeKey(item.nama)) ?? []
             if (candidates.length === 1) existing = candidates[0]
           }
@@ -453,6 +482,7 @@ export default defineEventHandler(async (event) => {
             kelasAjar: item.kelasAjar,
           }
           if (item.nip) data.nip = item.nip
+          if (item.nuptk) data.nuptk = item.nuptk
           if (item.email) data.email = item.email
 
           let saved
@@ -469,8 +499,9 @@ export default defineEventHandler(async (event) => {
             summary.guru.created += 1
           }
 
-          const entry = { id: saved.id, nama: saved.nama, nip: saved.nip, email: saved.email }
+          const entry = { id: saved.id, nama: saved.nama, nip: saved.nip, nuptk: saved.nuptk, email: saved.email }
           if (entry.nip) guruByNip.set(normalizeKey(entry.nip), entry)
+          if (entry.nuptk) guruByNuptk.set(normalizeKey(entry.nuptk), entry)
           if (entry.email) guruByEmail.set(entry.email.toLowerCase(), entry)
           const nameKey = normalizeKey(entry.nama)
           const sameName = (guruByName.get(nameKey) ?? []).filter((g) => g.id !== entry.id)
@@ -481,7 +512,7 @@ export default defineEventHandler(async (event) => {
         for (const item of kelasInputs) {
           if (!item.wali) continue
           const key = normalizeKey(item.wali)
-          let wali = guruByNip.get(key) ?? guruByEmail.get(key.toLowerCase())
+          let wali = guruByNip.get(key) ?? guruByNuptk.get(key) ?? guruByEmail.get(key.toLowerCase())
           if (!wali) {
             const candidates = guruByName.get(key) ?? []
             if (candidates.length === 1) wali = candidates[0]

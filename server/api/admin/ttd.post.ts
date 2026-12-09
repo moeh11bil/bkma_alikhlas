@@ -29,7 +29,7 @@ export default defineEventHandler(async (event) => {
     if (gambarUrl.length < 20) {
       throw createError({ statusCode: 400, statusMessage: 'Tanda tangan tidak valid.' })
     }
-    const nip = target.nip || target.guru?.nip || null
+    const nip = target.nip || target.guru?.nip || target.guru?.nuptk || null
     await prisma.tandaTangan.upsert({
       where: { userId },
       update: { gambarUrl, nip },

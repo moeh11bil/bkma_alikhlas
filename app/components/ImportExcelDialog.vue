@@ -43,11 +43,12 @@ const notes: Record<ImportType, string[]> = {
   ],
   kelas: [
     'Kolom: Nama Kelas, Tingkat, Wali Kelas, Ruang.',
-    'Kunci unik: Nama Kelas. Wali dicocokkan dari NIP/nama guru yang sudah ada.',
+    'Kunci unik: Nama Kelas. Wali dicocokkan dari NIP/NUPTK/nama guru yang sudah ada.',
   ],
   guru: [
-    'Kolom: Nama Guru, NIP, Email, Mata Pelajaran, Status, Kelas Ajar.',
-    'Kunci unik: NIP atau Email. Mata pelajaran harus sudah ada di Data Mapel.',
+    'Kolom: Nama Guru, NIP, NUPTK, Email, Mata Pelajaran, Status, Kelas Ajar.',
+    'NIP dan NUPTK opsional. Kunci unik: NIP, NUPTK, atau Email.',
+    'Mata pelajaran harus sudah ada di Data Mapel.',
     'Kelas Ajar dipisahkan koma. Tanpa nomor HP.',
   ],
   siswa: [

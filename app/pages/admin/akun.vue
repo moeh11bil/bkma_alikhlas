@@ -95,7 +95,7 @@ async function save(payload: Record<string, any>, row: Record<string, any> | nul
 
 async function remove(row: Record<string, any>) {
   if (row.id === 1) {
-    toast.error('Tidak dapat menghapus akun utama', 'Akun demo guru utama dilindungi.')
+    toast.error('Tidak dapat menghapus akun utama', 'Akun guru utama dilindungi.')
     return
   }
   const confirmed = await ask({ title: 'Hapus akun?', message: `Akun ${row.nama} akan dihapus.`, confirmLabel: 'Hapus' })
@@ -285,7 +285,7 @@ async function importCsv() {
     if (!roleOptions.some((item) => item.value === role)) continue
     if (data.value.users.some((item) => item.email.toLowerCase() === email)) continue
     const nip = record.nip || record.nipeg || ''
-    const guru = data.value.guru.find((item) => item.nip === nip)
+    const guru = data.value.guru.find((item) => item.nip === nip || item.nuptk === nip)
     try {
       const res = await $fetch<any>('/api/admin/user', { method:'POST', body:{ action:'create', payload: { nama: record.nama, email, password: record.password, role, status:'Aktif', guruId: guru?.id ?? null, nip } } })
       if (res?.user) data.value.users.push(res.user)
@@ -335,35 +335,20 @@ async function importCsv() {
       </button>
     </template>
     <template #before>
-      <div class="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
-        <div class="card flex items-start gap-3 p-4">
-          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
-            <AppIcon name="shield-check" class="h-5 w-5" />
-          </div>
-          <div>
-            <p class="text-sm font-semibold text-slate-800">Empat peran, data terpisah</p>
-            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">
-              Guru mengelola buku kerja pribadi, wali kelas memegang pembinaan kelas, kepala madrasah
-              memantau dan menyetujui, admin mengelola master data. Pastikan tautan guru benar agar
-              data tidak tertukar.
-            </p>
-            <div class="mt-2 flex flex-wrap gap-1.5">
-              <span v-for="role in roleOptions" :key="role.value" class="badge badge-slate text-[10px]">{{ role.label }}</span>
-            </div>
-          </div>
+      <div class="card flex items-start gap-3 p-4">
+        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
+          <AppIcon name="shield-check" class="h-5 w-5" />
         </div>
-        <div class="card p-4">
-          <p class="text-xs font-semibold text-slate-800">Akun demo</p>
-          <ul class="mt-2 space-y-1.5 text-[11px] text-slate-500">
-            <li class="flex justify-between gap-2"><span>Guru</span><code class="text-slate-700">guru123</code></li>
-            <li class="flex justify-between gap-2"><span>Wali Kelas</span><code class="text-slate-700">wali123</code></li>
-            <li class="flex justify-between gap-2"><span>Kepala</span><code class="text-slate-700">kepala123</code></li>
-            <li class="flex justify-between gap-2"><span>Admin</span><code class="text-slate-700">admin123</code></li>
-          </ul>
-          <p class="mt-3 flex items-start gap-1.5 border-t border-slate-100 pt-2 text-[10px] leading-relaxed text-slate-600">
-            <AppIcon name="user-check" class="mt-0.5 h-3 w-3 shrink-0 text-emerald-700" />
-            <span>Gunakan ikon ini di kolom Aksi untuk masuk sebagai akun tersebut tanpa kata sandi.</span>
+        <div>
+          <p class="text-sm font-semibold text-slate-800">Empat peran, data terpisah</p>
+          <p class="mt-1 text-[11px] leading-relaxed text-slate-500">
+            Guru mengelola buku kerja pribadi, wali kelas memegang pembinaan kelas, kepala madrasah
+            memantau dan menyetujui, admin mengelola master data. Pastikan tautan guru benar agar
+            data tidak tertukar.
           </p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <span v-for="role in roleOptions" :key="role.value" class="badge badge-slate text-[10px]">{{ role.label }}</span>
+          </div>
         </div>
       </div>
     </template>
@@ -437,7 +422,7 @@ async function importCsv() {
       <AppDialog
         v-model="importOpen"
         title="Import Akun dari CSV"
-        description="Tambahkan banyak akun sekaligus. Kolom wajib: nama, email, password, role. Kolom opsional: nip."
+        description="Tambahkan banyak akun sekaligus. Kolom wajib: nama, email, password, role. Kolom opsional: nip (boleh diisi NUPTK)."
         size="lg"
       >
         <div class="space-y-3">
@@ -445,7 +430,7 @@ async function importCsv() {
             <p class="text-[11px] font-semibold text-slate-600">Format baris judul</p>
             <code class="mt-1 block overflow-x-auto text-[10px] text-slate-500">nama,email,password,role,nip</code>
             <p class="mt-1 text-[10px] text-slate-600">
-              Peran yang diterima: guru, wali_kelas, kepala, admin. NIP dipakai untuk menautkan akun ke data guru.
+              Peran yang diterima: guru, wali_kelas, kepala, admin. NIP atau NUPTK dipakai untuk menautkan akun ke data guru.
             </p>
           </div>
           <div>

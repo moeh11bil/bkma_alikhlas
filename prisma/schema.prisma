@@ -30,49 +30,50 @@ enum StatusUmum {
 }
 
 model User {
-  id           Int          @id @default(autoincrement())
-  email        String       @unique
-  password     String
-  nama         String
-  role         Role
-  status       UserStatus   @default(AKTIF)
-  avatar       String?
-  nip          String?
-  jabatan      String?
-  lastLogin    DateTime?
-  guruId       Int?         @unique
-  guru         Guru?        @relation(fields: [guruId], references: [id], onDelete: SetNull)
-  ttd          TandaTangan?
-  auditLogs    TtdAudit[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id        Int          @id @default(autoincrement())
+  email     String       @unique
+  password  String
+  nama      String
+  role      Role
+  status    UserStatus   @default(AKTIF)
+  avatar    String?
+  nip       String?
+  jabatan   String?
+  lastLogin DateTime?
+  guruId    Int?         @unique
+  guru      Guru?        @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  ttd       TandaTangan?
+  auditLogs TtdAudit[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
   @@index([role])
 }
 
 model Guru {
-  id            Int           @id @default(autoincrement())
-  nama          String
-  nip           String?       @unique
-  email         String?       @unique
-  mapel         String
-  mapelId       Int?
-  mapelRef      Mapel?        @relation(fields: [mapelId], references: [id], onDelete: SetNull)
-  status        StatusUmum    @default(AKTIF)
-  kelasAjar     Json?
-  completeness  Json?
-  user          User?
-  waliKelas     Kelas[]       @relation("WaliKelas")
-  jurnal        Jurnal[]
-  jadwal        Jadwal[]
-  rpp           Rpp[]
-  evaluasiDiri  EvaluasiDiri?
-  tindakLanjut  TindakLanjut[]
-  agendaKelas   AgendaKelas[]
-  persetujuan   Persetujuan[]
-  pdfLogs       PdfLog[]
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id           Int            @id @default(autoincrement())
+  nama         String
+  nip          String?        @unique
+  nuptk        String?        @unique
+  email        String?        @unique
+  mapel        String
+  mapelId      Int?
+  mapelRef     Mapel?         @relation(fields: [mapelId], references: [id], onDelete: SetNull)
+  status       StatusUmum     @default(AKTIF)
+  kelasAjar    Json?
+  completeness Json?
+  user         User?
+  waliKelas    Kelas[]        @relation("WaliKelas")
+  jurnal       Jurnal[]
+  jadwal       Jadwal[]
+  rpp          Rpp[]
+  evaluasiDiri EvaluasiDiri?
+  tindakLanjut TindakLanjut[]
+  agendaKelas  AgendaKelas[]
+  persetujuan  Persetujuan[]
+  pdfLogs      PdfLog[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
   @@index([mapelId])
 }
@@ -99,13 +100,13 @@ model Mapel {
 }
 
 model Kelas {
-  id        Int      @id @default(autoincrement())
-  nama      String   @unique
+  id        Int              @id @default(autoincrement())
+  nama      String           @unique
   tingkat   String
   wali      String?
   waliId    Int?
-  waliGuru  Guru?    @relation("WaliKelas", fields: [waliId], references: [id], onDelete: SetNull)
-  jumlah    Int      @default(0)
+  waliGuru  Guru?            @relation("WaliKelas", fields: [waliId], references: [id], onDelete: SetNull)
+  jumlah    Int              @default(0)
   ruang     String?
   siswa     Siswa[]
   nilai     Nilai[]
@@ -115,14 +116,14 @@ model Kelas {
 }
 
 model Siswa {
-  id        Int      @id @default(autoincrement())
-  nis       String   @unique
-  nisn      String?  @unique
+  id        Int              @id @default(autoincrement())
+  nis       String           @unique
+  nisn      String?          @unique
   nama      String
   kelasId   Int
-  kelas     Kelas    @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  kelas     Kelas            @relation(fields: [kelasId], references: [id], onDelete: Cascade)
   gender    Gender
-  status    StatusUmum @default(AKTIF)
+  status    StatusUmum       @default(AKTIF)
   telepon   String?
   nilai     Nilai[]
   kehadiran KehadiranSiswa[]
@@ -132,31 +133,31 @@ model Siswa {
 }
 
 model Jurnal {
-  id       Int      @id @default(autoincrement())
-  guruId   Int
-  guru     Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
-  tanggal  DateTime
-  kelas    String
-  mapel    String
-  materi   String
-  metode   String?
-  hadir    Int      @default(0)
-  total    Int      @default(0)
-  catatan  String?  @db.Text
+  id        Int      @id @default(autoincrement())
+  guruId    Int
+  guru      Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  tanggal   DateTime
+  kelas     String
+  mapel     String
+  materi    String
+  metode    String?
+  hadir     Int      @default(0)
+  total     Int      @default(0)
+  catatan   String?  @db.Text
   createdAt DateTime @default(now())
 
   @@index([guruId, tanggal])
 }
 
 model Jadwal {
-  id      Int    @id @default(autoincrement())
-  guruId  Int
-  guru    Guru   @relation(fields: [guruId], references: [id], onDelete: Cascade)
-  hari    String
-  jam     String
-  kelas   String
-  mapel   String
-  ruang   String?
+  id     Int     @id @default(autoincrement())
+  guruId Int
+  guru   Guru    @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  hari   String
+  jam    String
+  kelas  String
+  mapel  String
+  ruang  String?
 
   @@index([guruId])
 }
@@ -186,9 +187,9 @@ model Silabus {
 }
 
 model Rpp {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   guruId    Int
-  guru      Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  guru      Guru      @relation(fields: [guruId], references: [id], onDelete: Cascade)
   kelas     String
   mapel     String
   pertemuan Int
@@ -220,7 +221,7 @@ model KaldikEvent {
 }
 
 model AlokasiWaktu {
-  id         Int    @id @default(autoincrement())
+  id         Int     @id @default(autoincrement())
   bulan      String
   minggu     Int
   efektif    Int
@@ -252,9 +253,9 @@ model Promes {
 }
 
 model KodeEtik {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   judul     String
-  deskripsi String   @db.Text
+  deskripsi String    @db.Text
   file      String?
   jenis     String?
   updatedAt DateTime?
@@ -326,29 +327,29 @@ model DayaSerap {
 }
 
 model EvaluasiDiri {
-  id         Int      @id @default(autoincrement())
-  guruId     Int      @unique
-  guru       Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
-  periode    String
-  skor       Json
-  refleksi   String   @db.Text
-  kekuatan   String   @db.Text
-  kelemahan  String   @db.Text
-  rencana    String   @db.Text
-  updatedAt  DateTime @updatedAt
-  createdAt  DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  guruId    Int      @unique
+  guru      Guru     @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  periode   String
+  skor      Json
+  refleksi  String   @db.Text
+  kekuatan  String   @db.Text
+  kelemahan String   @db.Text
+  rencana   String   @db.Text
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
 }
 
 model TindakLanjut {
-  id               Int      @id @default(autoincrement())
-  guruId           Int?
-  guru             Guru?    @relation(fields: [guruId], references: [id], onDelete: SetNull)
-  program          String
-  sasaran          String
-  penanggungJawab  String
-  target           DateTime
-  status           String
-  progres          Int      @default(0)
+  id              Int      @id @default(autoincrement())
+  guruId          Int?
+  guru            Guru?    @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  program         String
+  sasaran         String
+  penanggungJawab String
+  target          DateTime
+  status          String
+  progres         Int      @default(0)
 }
 
 model AgendaKelas {
@@ -385,7 +386,7 @@ model KonfigurasiCetak {
 }
 
 model Pengaturan {
-  id           Int      @id @default(1)
+  id           Int       @id @default(1)
   namaMadrasah String
   namaSingkat  String
   alamat       String
@@ -415,12 +416,12 @@ model TtdAudit {
 }
 
 model PdfLog {
-  id     Int      @id @default(autoincrement())
-  modul  String
-  guru   String
-  guruId Int?
-  guruRef Guru?   @relation(fields: [guruId], references: [id], onDelete: SetNull)
-  waktu  DateTime @default(now())
-  ukuran String
-  status String
+  id      Int      @id @default(autoincrement())
+  modul   String
+  guru    String
+  guruId  Int?
+  guruRef Guru?    @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  waktu   DateTime @default(now())
+  ukuran  String
+  status  String
 }
