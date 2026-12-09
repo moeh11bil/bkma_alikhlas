@@ -25,7 +25,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Buku Kerja 1',
     tone: 'amber',
-    roles: ['guru', 'wali_kelas', 'kepala'],
+    roles: ['guru', 'wali_kelas'],
     items: [
       { label: 'Analisis SKL/KI/KD', to: '/buku-kerja/1/analisis', icon: 'list-checks' },
       { label: 'Silabus', to: '/buku-kerja/1/silabus', icon: 'file-text' },
@@ -36,7 +36,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Buku Kerja 2',
     tone: 'emerald',
-    roles: ['guru', 'wali_kelas', 'kepala'],
+    roles: ['guru', 'wali_kelas'],
     items: [
       { label: 'Kalender Pendidikan', to: '/buku-kerja/2/kalender', icon: 'calendar' },
       { label: 'Analisis Alokasi Waktu', to: '/buku-kerja/2/alokasi', icon: 'clock' },
@@ -49,7 +49,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Buku Kerja 3',
     tone: 'amber',
-    roles: ['guru', 'wali_kelas', 'kepala'],
+    roles: ['guru', 'wali_kelas'],
     items: [
       { label: 'Daftar Hadir', to: '/buku-kerja/3/kehadiran', icon: 'user-check' },
       { label: 'Daftar Nilai', to: '/buku-kerja/3/nilai', icon: 'clipboard-list' },
@@ -63,7 +63,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Buku Kerja 4',
     tone: 'rose',
-    roles: ['guru', 'wali_kelas', 'kepala'],
+    roles: ['guru', 'wali_kelas'],
     items: [
       { label: 'Evaluasi Diri', to: '/buku-kerja/4/evaluasi', icon: 'user-cog' },
       { label: 'Program Tindak Lanjut', to: '/buku-kerja/4/tindak-lanjut', icon: 'arrow-up-right' },

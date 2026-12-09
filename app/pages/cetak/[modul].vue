@@ -8,7 +8,7 @@ definePageMeta({ layout: 'print', roles: ['guru', 'wali_kelas', 'kepala', 'admin
 
 const route = useRoute()
 const data = useData()
-const { user, role } = useAuth()
+const { user, role, refreshData } = useAuth()
 const toast = useToast()
 
 const isKepala = computed(() => role.value === 'kepala')
@@ -74,6 +74,32 @@ const waliGuru = computed(() =>
 const waliUser = computed(() => data.value.users.find((item) => item.guruId === kelasInfo.value?.waliId))
 const kepalaUser = computed(() => data.value.users.find((item) => item.role === 'kepala'))
 
+// TTD dicari per pengguna. Nama dipakai sebagai cadangan jika akun belum tertaut,
+// sehingga TTD yang sudah diunggah tetap tampil pada nama yang benar.
+const ttdByName = computed(() => {
+  const map = new Map<string, string>()
+  for (const item of data.value.users) {
+    if (item.ttd) map.set(item.nama.trim().toLowerCase(), item.ttd)
+  }
+  return map
+})
+
+function resolveTtd(
+  row: { id?: number; ttd?: string | null; nama?: string } | undefined,
+  name?: string
+) {
+  if (row?.id && user.value?.id === row.id && user.value.ttd) return user.value.ttd
+  if (row?.ttd) return row.ttd
+  const key = (name || row?.nama || '').trim().toLowerCase()
+  return key ? ttdByName.value.get(key) ?? null : null
+}
+
+const guruTtd = computed(() => resolveTtd(guruUser.value, guru.value?.nama))
+const waliTtd = computed(() => resolveTtd(waliUser.value, kelasInfo.value?.wali))
+const kepalaTtd = computed(() => resolveTtd(kepalaUser.value, kepalaUser.value?.nama ?? data.value.pengaturan.kepala))
+const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value.pengaturan.kepala)
+const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value.pengaturan.nipKepala)
+
 const tanggal = computed(() => formatDate(new Date()))
 
 const pageStyle = computed(
@@ -105,6 +131,8 @@ onMounted(() => {
   styleEl.id = 'bkma-page-orientation'
   styleEl.textContent = pageStyle.value
   document.head.appendChild(styleEl)
+  // Pastikan TTD terbaru dari pengguna lain (guru/wali/kepala) ikut terbaca.
+  void refreshData()
 })
 
 watch(pageStyle, (value) => {
@@ -145,9 +173,9 @@ async function printDoc() {
 }
 
 const signatureReady = computed(() => ({
-  guru: !!guruUser.value?.ttd,
-  wali: !!waliUser.value?.ttd,
-  kepala: !!kepalaUser.value?.ttd,
+  guru: !!guruTtd.value,
+  wali: !!waliTtd.value,
+  kepala: !!kepalaTtd.value,
 }))
 
 useHead(() => ({
@@ -219,15 +247,15 @@ useHead(() => ({
               </select>
             </div>
             <div class="flex items-center justify-end gap-1.5 rounded-lg bg-white px-2 py-1 text-[10px] font-medium text-slate-500 shadow-sm">
-              <span class="inline-flex items-center gap-1" :class="signatureReady.guru ? 'text-emerald-600' : 'text-slate-400'">
+              <span class="inline-flex items-center gap-1" :class="signatureReady.guru ? 'text-emerald-700' : 'text-slate-600'">
                 <AppIcon name="signature" class="h-3 w-3" /> Guru
               </span>
-              <span class="text-slate-200">|</span>
-              <span class="inline-flex items-center gap-1" :class="signatureReady.wali ? 'text-emerald-600' : 'text-slate-400'">
+              <span class="text-slate-500">|</span>
+              <span class="inline-flex items-center gap-1" :class="signatureReady.wali ? 'text-emerald-700' : 'text-slate-600'">
                 Wali
               </span>
-              <span class="text-slate-200">|</span>
-              <span class="inline-flex items-center gap-1" :class="signatureReady.kepala ? 'text-emerald-600' : 'text-slate-400'">
+              <span class="text-slate-500">|</span>
+              <span class="inline-flex items-center gap-1" :class="signatureReady.kepala ? 'text-emerald-700' : 'text-slate-600'">
                 Kepala
               </span>
             </div>
@@ -336,16 +364,16 @@ useHead(() => ({
           :kelas="kelas"
           :guru-nama="guru?.nama"
           :guru-nip="guru?.nip"
-          :guru-ttd="guruUser?.ttd"
+          :guru-ttd="guruTtd"
           :wali-nama="kelasInfo?.wali"
           :wali-nip="waliGuru?.nip"
-          :wali-ttd="waliUser?.ttd"
-          :kepala-nama="data.pengaturan.kepala"
-          :kepala-nip="data.pengaturan.nipKepala"
-          :kepala-ttd="kepalaUser?.ttd"
+          :wali-ttd="waliTtd"
+          :kepala-nama="kepalaNama"
+          :kepala-nip="kepalaNip"
+          :kepala-ttd="kepalaTtd"
         />
 
-        <footer class="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 pt-1.5 text-[7.5pt] text-slate-400">
+        <footer class="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 pt-1.5 text-[7.5pt] text-slate-600">
           <span>Dicetak dari BKMA Al-Ikhlas · {{ tanggal }}</span>
           <span>{{ data.pengaturan.tahunAjaran }} · Semester {{ semester }}</span>
         </footer>

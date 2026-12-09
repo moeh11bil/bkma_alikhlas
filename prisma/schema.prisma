@@ -194,6 +194,8 @@ model Rpp {
   pertemuan Int
   materi    String
   file      String?
+  tipe      String?
+  ukuran    String?
   tanggal   DateTime?
   status    String
 
@@ -228,19 +230,25 @@ model AlokasiWaktu {
 
 model Prota {
   id       Int    @id @default(autoincrement())
+  mapel    String
   semester String
   materi   String
   alokasi  Int
   status   String
+
+  @@index([mapel])
 }
 
 model Promes {
   id        Int    @id @default(autoincrement())
+  mapel     String
   semester  String
   minggu    String
   materi    String
   jp        Int
   penilaian String
+
+  @@index([mapel])
 }
 
 model KodeEtik {
@@ -385,7 +393,9 @@ model Pengaturan {
   website      String
   npsn         String
   logo         String
+  // Deprecated: nama kepala diturunkan dari akun ber-role KEPALA.
   kepala       String
+  // Deprecated: NIP kepala diturunkan dari akun ber-role KEPALA.
   nipKepala    String
   semester     String
   tahunAjaran  String

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 
@@ -7,7 +7,8 @@ const data = useData()
 const { user, role } = useAuth()
 const toast = useToast()
 
-const myMapel = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId)?.mapel)
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myMapel = computed(() => myGuru.value?.mapel)
 
 const rows = computed(() => {
   const source =
@@ -28,8 +29,16 @@ const stats = computed(() => {
   ]
 })
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
-const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
+  return source.map((item) => ({ value: item.nama, label: item.nama }))
+})
+const mapelOptions = computed(() =>
+  myMapel.value
+    ? [{ value: myMapel.value, label: myMapel.value }]
+    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
+)
 
 const columns = [
   { key: 'kd', label: 'KD', kind: 'mono' as const, width: '7%' },
@@ -82,6 +91,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'silabus'"
+    :extra="{ mapel: myMapel }"
     title="Silabus"
     subtitle="Susun silabus berbasis kompetensi dengan kegiatan pembelajaran dan teknik penilaian."
     eyebrow="Buku Kerja 1 · Perencanaan"
@@ -98,7 +108,7 @@ async function remove(row: Record<string, any>) {
     ]"
     :search-keys="['kd', 'materi', 'kegiatan', 'penilaian', 'kelas']"
     search-placeholder="Cari materi atau kegiatan pembelajaran…"
-    :initial="{ mapel: myMapel || 'Matematika', kelas: 'X IPA 1', status: 'Draft', alokasi: 8 }"
+    :initial="{ mapel: myMapel, kelas: myGuru?.kelas?.[0] ?? '', status: 'Draft', alokasi: 8 }"
     form-description="Gunakan bahasa yang ringkas dan terukur agar mudah diturunkan menjadi modul ajar."
     @save="save"
     @delete="remove"
@@ -120,11 +130,11 @@ async function remove(row: Record<string, any>) {
           </div>
         </div>
         <div class="card flex items-center gap-3 p-4">
-          <div class="grid h-9 w-9 place-items-center rounded-lg bg-amber-50 text-amber-600">
+          <div class="grid h-9 w-9 place-items-center rounded-lg bg-amber-50 text-amber-700">
             <AppIcon name="clock" class="h-4 w-4" />
           </div>
           <div>
-            <p class="text-[10px] text-slate-400">Total jam pelajaran</p>
+            <p class="text-[10px] text-slate-600">Total jam pelajaran</p>
             <p class="text-sm font-bold text-slate-800">{{ stats[1].value }}</p>
           </div>
         </div>
@@ -132,7 +142,7 @@ async function remove(row: Record<string, any>) {
     </template>
     <template #cell-materi="{ row }">
       <p class="font-medium text-slate-700">{{ row.materi }}</p>
-      <p class="text-[10px] text-slate-400">{{ row.mapel }} · {{ row.kelas }}</p>
+      <p class="text-[10px] text-slate-600">{{ row.mapel }} · {{ row.kelas }}</p>
     </template>
     <template #cell-kegiatan="{ row }">
       <p class="max-w-md text-[11px] leading-relaxed text-slate-500">{{ row.kegiatan }}</p>

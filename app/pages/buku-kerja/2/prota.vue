@@ -1,12 +1,21 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 
 const data = useData()
+const { user } = useAuth()
 const toast = useToast()
 
-const rows = computed(() => data.value.prota.map((item) => ({ ...item })))
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myMapel = computed(() => myGuru.value?.mapel ?? '')
+
+const rows = computed(() => {
+  const source = myMapel.value
+    ? data.value.prota.filter((item) => item.mapel === myMapel.value)
+    : data.value.prota
+  return source.map((item) => ({ ...item }))
+})
 const totals = computed(() => ({
   ganjil: rows.value.filter((item) => item.semester === 'Ganjil').reduce((sum, item) => sum + Number(item.alokasi), 0),
   genap: rows.value.filter((item) => item.semester === 'Genap').reduce((sum, item) => sum + Number(item.alokasi), 0),
@@ -20,6 +29,7 @@ const stats = computed(() => [
 ])
 
 const columns = [
+  { key: 'mapel', label: 'Mata Pelajaran' },
   { key: 'semester', label: 'Semester', kind: 'badge' as const },
   { key: 'materi', label: 'Materi Pokok' },
   { key: 'alokasi', label: 'Alokasi', align: 'right' as const, kind: 'number' as const, display: (row: Record<string, any>) => `${row.alokasi} JP` },
@@ -63,6 +73,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'prota'"
+    :extra="{ mapel: myMapel }"
     title="Program Tahunan"
     subtitle="Rencanakan distribusi materi dan alokasi waktu untuk satu tahun ajaran."
     eyebrow="Buku Kerja 2 · Administrasi"
@@ -74,7 +85,7 @@ async function remove(row: Record<string, any>) {
     :fields="fields"
     :stats="stats"
     :filters="[{ key: 'semester', label: 'Semester', options: [{ value: 'Ganjil', label: 'Ganjil' }, { value: 'Genap', label: 'Genap' }] }]"
-    :search-keys="['materi', 'semester']"
+    :search-keys="['materi', 'semester', 'mapel']"
     search-placeholder="Cari materi pokok…"
     :initial="{ semester: 'Ganjil', alokasi: 16, status: 'Draft' }"
     @save="save"
@@ -88,7 +99,7 @@ async function remove(row: Record<string, any>) {
             <span class="font-bold text-emerald-700">{{ totals.ganjil }} JP</span>
           </div>
           <ProgressBar class="mt-2" :value="Math.min(100, Math.round((totals.ganjil / 40) * 100))" tone="emerald" size="sm" label="Alokasi ganjil" />
-          <p class="mt-1.5 text-[10px] text-slate-400">{{ rows.filter((item) => item.semester === 'Ganjil').length }} materi terencana</p>
+          <p class="mt-1.5 text-[10px] text-slate-600">{{ rows.filter((item) => item.semester === 'Ganjil').length }} materi terencana</p>
         </div>
         <div class="card p-4">
           <div class="flex items-center justify-between text-xs">
@@ -96,7 +107,7 @@ async function remove(row: Record<string, any>) {
             <span class="font-bold text-violet-700">{{ totals.genap }} JP</span>
           </div>
           <ProgressBar class="mt-2" :value="Math.min(100, Math.round((totals.genap / 40) * 100))" tone="violet" size="sm" label="Alokasi genap" />
-          <p class="mt-1.5 text-[10px] text-slate-400">{{ rows.filter((item) => item.semester === 'Genap').length }} materi terencana</p>
+          <p class="mt-1.5 text-[10px] text-slate-600">{{ rows.filter((item) => item.semester === 'Genap').length }} materi terencana</p>
         </div>
       </div>
     </template>

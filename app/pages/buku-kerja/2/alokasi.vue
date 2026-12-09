@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { percent } from '~/utils/format'
@@ -96,7 +96,7 @@ async function remove(row: Record<string, any>) {
           <div v-for="item in rows" :key="item.id">
             <div class="mb-1 flex items-center justify-between text-[11px]">
               <span class="font-medium text-slate-600">{{ item.bulan }}</span>
-              <span class="text-slate-400">{{ item.efektif }}/{{ item.minggu }} minggu · {{ item.jp }} JP</span>
+              <span class="text-slate-600">{{ item.efektif }}/{{ item.minggu }} minggu · {{ item.jp }} JP</span>
             </div>
             <ProgressBar :value="percent(item.efektif, item.minggu)" :tone="item.efektif === item.minggu ? 'emerald' : 'amber'" size="sm" :label="item.bulan" />
           </div>
@@ -116,11 +116,11 @@ async function remove(row: Record<string, any>) {
           :key="item.label"
           class="card flex items-center gap-2.5 p-3.5"
         >
-          <div class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+          <div class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
             <AppIcon :name="item.icon" class="h-4 w-4" />
           </div>
           <div>
-            <p class="text-[10px] text-slate-400">{{ item.label }}</p>
+            <p class="text-[10px] text-slate-600">{{ item.label }}</p>
             <p class="text-sm font-bold text-slate-800">{{ item.value }}</p>
           </div>
         </div>

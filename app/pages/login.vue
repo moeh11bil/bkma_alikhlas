@@ -58,11 +58,11 @@ async function submit() {
 
       <div class="relative flex items-center gap-3">
         <div class="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur">
-          <img src="/logo.svg" alt="" class="h-8 w-8" width="32" height="32" />
+          <img :src="'/api/logo'" alt="" class="h-8 w-8 object-contain" width="32" height="32" />
         </div>
         <div>
           <p class="text-sm font-bold tracking-tight">BKMA Al-Ikhlas</p>
-          <p class="text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-300">
+          <p class="text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-100">
             Buku Kerja Madrasah
           </p>
         </div>
@@ -76,7 +76,7 @@ async function submit() {
         <h1 class="break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
           Satu tempat untuk seluruh administrasi mengajar Anda.
         </h1>
-        <p class="mt-4 text-sm leading-relaxed text-emerald-100/90">
+        <p class="mt-4 text-sm leading-relaxed text-emerald-100">
           Lengkapi Buku Kerja 1–4, pantau kelengkapan, dan hasilkan laporan PDF
           bertanda tangan sesuai format MA Al-Ikhlas.
         </p>
@@ -84,17 +84,17 @@ async function submit() {
         <ul class="mt-8 space-y-4">
           <li v-for="feature in features" :key="feature.title" class="flex gap-3">
             <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15">
-              <AppIcon :name="feature.icon" class="h-4 w-4 text-emerald-200" />
+              <AppIcon :name="feature.icon" class="h-4 w-4 text-emerald-100" />
             </div>
             <div>
               <p class="text-sm font-semibold">{{ feature.title }}</p>
-              <p class="mt-0.5 text-xs leading-relaxed text-emerald-100/80">{{ feature.text }}</p>
+              <p class="mt-0.5 text-xs leading-relaxed text-emerald-100">{{ feature.text }}</p>
             </div>
           </li>
         </ul>
       </div>
 
-      <div class="relative flex items-center justify-between border-t border-white/10 pt-5 text-[11px] text-emerald-200/80">
+      <div class="relative flex items-center justify-between border-t border-white/10 pt-5 text-[11px] text-emerald-100">
         <span>© 2026 MA Al-Ikhlas</span>
         <span class="flex items-center gap-1.5">
           <AppIcon name="shield-check" class="h-3.5 w-3.5" /> Data dipisahkan per akun guru
@@ -107,7 +107,7 @@ async function submit() {
       <div class="mx-auto w-full max-w-md">
         <div class="mb-8 flex items-center gap-3 lg:hidden">
           <div class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-700">
-            <img src="/logo.svg" alt="" class="h-7 w-7" width="28" height="28" />
+            <img :src="'/api/logo'" alt="" class="h-7 w-7 object-contain" width="28" height="28" />
           </div>
           <div>
             <p class="text-sm font-bold text-slate-900">BKMA Al-Ikhlas</p>
@@ -126,9 +126,9 @@ async function submit() {
 
         <form class="mt-7 space-y-4" novalidate @submit.prevent="submit">
           <div>
-            <label for="email" class="form-label">Email madrasah <span class="text-rose-500">*</span></label>
+            <label for="email" class="form-label">Email madrasah <span class="text-rose-700">*</span></label>
             <div class="relative">
-              <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-slate-400">
+              <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-slate-600">
                 <AppIcon name="mail" class="h-4 w-4" />
               </span>
               <input
@@ -148,7 +148,7 @@ async function submit() {
 
           <div>
             <div class="flex items-center justify-between">
-              <label for="password" class="form-label">Kata sandi <span class="text-rose-500">*</span></label>
+              <label for="password" class="form-label">Kata sandi <span class="text-rose-700">*</span></label>
               <button
                 type="button"
                 class="mb-1 text-[11px] font-medium text-emerald-700 hover:underline"
@@ -158,7 +158,7 @@ async function submit() {
               </button>
             </div>
             <div class="relative">
-              <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-slate-400">
+              <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-slate-600">
                 <AppIcon name="lock" class="h-4 w-4" />
               </span>
               <input
@@ -173,7 +173,7 @@ async function submit() {
               />
               <button
                 type="button"
-                class="absolute inset-y-0 right-0 grid w-10 place-items-center text-slate-400 hover:text-slate-600"
+                class="absolute inset-y-0 right-0 grid w-10 place-items-center text-slate-600 hover:text-slate-900"
                 :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
                 :aria-pressed="showPassword"
                 @click="showPassword = !showPassword"
@@ -199,7 +199,7 @@ async function submit() {
           </button>
         </form>
 
-        <p class="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
+        <p class="mt-6 text-center text-[11px] leading-relaxed text-slate-600">
           Akses dashboard hanya tersedia setelah masuk.
         </p>
       </div>

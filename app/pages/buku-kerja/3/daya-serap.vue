@@ -1,17 +1,23 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { percent } from '~/utils/format'
 
 const data = useData()
+const { user } = useAuth()
 const toast = useToast()
 
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myMapel = computed(() => myGuru.value?.mapel)
+
 const rows = computed(() =>
-  data.value.dayaSerap.map((item) => ({
-    ...item,
-    kriteria: item.persen >= 80 ? 'Sangat baik' : item.persen >= 70 ? 'Baik' : item.persen >= 60 ? 'Cukup' : 'Perlu perbaikan',
-  }))
+  data.value.dayaSerap
+    .filter((item) => !myMapel.value || item.mapel === myMapel.value)
+    .map((item) => ({
+      ...item,
+      kriteria: item.persen >= 80 ? 'Sangat baik' : item.persen >= 70 ? 'Baik' : item.persen >= 60 ? 'Cukup' : 'Perlu perbaikan',
+    }))
 )
 
 const stats = computed(() => {
@@ -25,8 +31,16 @@ const stats = computed(() => {
   ]
 })
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
-const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
+  return source.map((item) => ({ value: item.nama, label: item.nama }))
+})
+const mapelOptions = computed(() =>
+  myMapel.value
+    ? [{ value: myMapel.value, label: myMapel.value }]
+    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
+)
 
 const columns = [
   { key: 'materi', label: 'Materi Pokok', kind: 'sub' as const, subKey: 'mapel' },
@@ -76,6 +90,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'dayaSerap'"
+    :extra="{ mapel: myMapel }"
     title="Daya Serap Siswa"
     subtitle="Ukur tingkat penguasaan materi untuk menentukan prioritas pendampingan."
     eyebrow="Buku Kerja 3 · Penilaian"
@@ -92,7 +107,7 @@ async function remove(row: Record<string, any>) {
     ]"
     :search-keys="['materi', 'mapel', 'kelas']"
     search-placeholder="Cari materi pokok…"
-    :initial="{ mapel: 'Matematika', kelas: 'X IPA 1', tuntas: 26, total: 34, persen: 76 }"
+    :initial="{ mapel: myMapel, kelas: myGuru?.kelas?.[0] ?? '', tuntas: 26, total: 34, persen: 76 }"
     @save="save"
     @delete="remove"
   >
@@ -118,7 +133,7 @@ async function remove(row: Record<string, any>) {
     </template>
     <template #cell-materi="{ row }">
       <p class="font-medium text-slate-700">{{ row.materi }}</p>
-      <p class="text-[10px] text-slate-400">{{ row.mapel }} · {{ row.kelas }}</p>
+      <p class="text-[10px] text-slate-600">{{ row.mapel }} · {{ row.kelas }}</p>
     </template>
     <template #cell-tuntas="{ row }">
       <span class="tabular-nums text-slate-600">{{ row.tuntas }}/{{ row.total }}</span>

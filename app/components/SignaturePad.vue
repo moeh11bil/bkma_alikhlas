@@ -158,7 +158,7 @@ defineExpose({ clear })
         <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
           <AppIcon name="pen-tool" class="h-3 w-3" /> Gambar langsung
         </span>
-        <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-500">
+        <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600">
           <AppIcon name="upload" class="h-3 w-3" /> atau unggah PNG
         </span>
       </div>
@@ -204,7 +204,7 @@ defineExpose({ clear })
       />
       <p
         v-if="!dirty"
-        class="pointer-events-none absolute inset-0 grid place-items-center text-xs text-slate-300"
+        class="pointer-events-none absolute inset-0 grid place-items-center text-xs text-slate-500"
       >
         Tanda tangan di sini menggunakan mouse, trackpad, atau layar sentuh
       </p>

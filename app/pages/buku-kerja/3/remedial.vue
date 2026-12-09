@@ -1,17 +1,27 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 
 const data = useData()
+const { user } = useAuth()
 const toast = useToast()
 
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myMapel = computed(() => myGuru.value?.mapel)
+const myKelasIds = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  return data.value.kelas.filter((item) => owned.includes(item.nama)).map((item) => item.id)
+})
+
 const rows = computed(() =>
-  data.value.remedial.map((item) => ({
-    ...item,
-    nama: data.value.siswa.find((student) => student.id === item.siswaId)?.nama ?? '-',
-    nis: data.value.siswa.find((student) => student.id === item.siswaId)?.nis ?? '-',
-  }))
+  data.value.remedial
+    .filter((item) => !myMapel.value || item.mapel === myMapel.value)
+    .map((item) => ({
+      ...item,
+      nama: data.value.siswa.find((student) => student.id === item.siswaId)?.nama ?? '-',
+      nis: data.value.siswa.find((student) => student.id === item.siswaId)?.nis ?? '-',
+    }))
 )
 
 const stats = computed(() => [
@@ -21,9 +31,20 @@ const stats = computed(() => [
   { label: 'Rata-rata Kenaikan', value: rows.value.length ? Math.round(rows.value.reduce((sum, item) => sum + (item.nilaiAkhir - item.nilaiAwal), 0) / rows.value.length) : 0, icon: 'trending-up', tone: 'violet' as const, hint: 'poin' },
 ])
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
-const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: item.nama, label: item.nama })))
-const siswaOptions = computed(() => data.value.siswa.map((item) => ({ value: item.id, label: `${item.nama} · ${data.value.kelas.find((k) => k.id === item.kelasId)?.nama ?? ''}` })))
+const kelasOptions = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
+  return source.map((item) => ({ value: item.nama, label: item.nama }))
+})
+const mapelOptions = computed(() =>
+  myMapel.value
+    ? [{ value: myMapel.value, label: myMapel.value }]
+    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
+)
+const siswaOptions = computed(() => {
+  const source = myKelasIds.value.length ? data.value.siswa.filter((item) => myKelasIds.value.includes(item.kelasId)) : data.value.siswa
+  return source.map((item) => ({ value: item.id, label: `${item.nama} · ${data.value.kelas.find((k) => k.id === item.kelasId)?.nama ?? ''}` }))
+})
 
 const columns = [
   { key: 'nama', label: 'Nama Siswa', kind: 'sub' as const, subKey: 'nis' },
@@ -76,6 +97,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'remedial'"
+    :extra="{ mapel: myMapel }"
     title="Remedial & Pengayaan"
     subtitle="Catat program perbaikan dan penguatan nilai siswa setelah asesmen."
     eyebrow="Buku Kerja 3 · Penilaian"
@@ -93,7 +115,7 @@ async function remove(row: Record<string, any>) {
     ]"
     :search-keys="['nama', 'nis', 'mapel', 'kelas']"
     search-placeholder="Cari siswa atau mata pelajaran…"
-    :initial="{ jenis: 'Remedial', status: 'Belum tuntas', mapel: 'Matematika', kelas: 'X IPA 1', nilaiAwal: 65, nilaiAkhir: 75, tanggal: new Date().toISOString().slice(0, 10) }"
+    :initial="{ jenis: 'Remedial', status: 'Belum tuntas', mapel: myMapel, kelas: myGuru?.kelas?.[0] ?? '', nilaiAwal: 65, nilaiAkhir: 75, tanggal: new Date().toISOString().slice(0, 10) }"
     form-description="Nilai akhir remedial menggantikan nilai awal apabila telah mencapai KKM."
     @save="save"
     @delete="remove"
@@ -101,7 +123,7 @@ async function remove(row: Record<string, any>) {
     <template #before>
       <div class="grid gap-3 sm:grid-cols-2">
         <div class="card flex items-start gap-3 p-4">
-          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-600">
+          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-700">
             <AppIcon name="rotate-ccw" class="h-4 w-4" />
           </div>
           <div>
@@ -110,7 +132,7 @@ async function remove(row: Record<string, any>) {
           </div>
         </div>
         <div class="card flex items-start gap-3 p-4">
-          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
             <AppIcon name="star" class="h-4 w-4" />
           </div>
           <div>
@@ -122,16 +144,16 @@ async function remove(row: Record<string, any>) {
     </template>
     <template #cell-nama="{ row }">
       <p class="font-medium text-slate-700">{{ row.nama }}</p>
-      <p class="text-[10px] text-slate-400">{{ row.nis }} · {{ row.kelas }}</p>
+      <p class="text-[10px] text-slate-600">{{ row.nis }} · {{ row.kelas }}</p>
     </template>
     <template #cell-nilaiAwal="{ value }">
       <span class="tabular-nums text-slate-500">{{ value }}</span>
     </template>
     <template #cell-nilaiAkhir="{ row }">
-      <span class="font-semibold" :class="row.nilaiAkhir >= row.nilaiAwal ? 'text-emerald-700' : 'text-rose-600'">
+      <span class="font-semibold" :class="row.nilaiAkhir >= row.nilaiAwal ? 'text-emerald-700' : 'text-rose-700'">
         {{ row.nilaiAkhir }}
       </span>
-      <span class="ml-1 text-[10px] text-slate-400">({{ row.nilaiAkhir - row.nilaiAwal > 0 ? '+' : '' }}{{ row.nilaiAkhir - row.nilaiAwal }})</span>
+      <span class="ml-1 text-[10px] text-slate-600">({{ row.nilaiAkhir - row.nilaiAwal > 0 ? '+' : '' }}{{ row.nilaiAkhir - row.nilaiAwal }})</span>
     </template>
   </CrudWorkspace>
 </template>

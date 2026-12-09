@@ -335,7 +335,7 @@ export const printDefinitions: PrintDefinition[] = [
     configKey: 'PROTA',
     build: (data, options) => {
       const guru = getGuru(data, options)
-      const rows = data.prota
+      const rows = data.prota.filter((item) => !guru?.mapel || item.mapel === guru.mapel)
       return {
         title: 'PROGRAM TAHUNAN',
         subtitle: `${guru?.mapel ?? ''} · Tahun Ajaran ${data.pengaturan.tahunAjaran}`,
@@ -372,7 +372,9 @@ export const printDefinitions: PrintDefinition[] = [
     configKey: 'PROMES',
     build: (data, options) => {
       const guru = getGuru(data, options)
-      const rows = data.promes.filter((item) => item.semester === options.semester)
+      const rows = data.promes.filter(
+        (item) => item.semester === options.semester && (!guru?.mapel || item.mapel === guru.mapel)
+      )
       return {
         title: 'PROGRAM SEMESTER',
         subtitle: `${guru?.mapel ?? ''} · Semester ${options.semester} · ${data.pengaturan.tahunAjaran}`,

@@ -61,14 +61,14 @@ const roleLabel: Record<string, string> = {
               :to="link.to"
               class="group flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-emerald-300 hover:bg-emerald-50/40"
             >
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white">
                 <AppIcon :name="link.icon" class="h-4 w-4" />
               </span>
               <span class="min-w-0">
                 <span class="block break-words text-xs font-semibold leading-snug text-slate-800">{{ link.label }}</span>
-                <span class="block break-words text-[10px] leading-snug text-slate-400">{{ link.detail }}</span>
+                <span class="block break-words text-[10px] leading-snug text-slate-600">{{ link.detail }}</span>
               </span>
-              <AppIcon name="chevron-right" class="ml-auto h-3.5 w-3.5 shrink-0 text-slate-300" />
+              <AppIcon name="chevron-right" class="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500" />
             </NuxtLink>
           </div>
         </SectionCard>
@@ -91,12 +91,12 @@ const roleLabel: Record<string, string> = {
           >
             <template #cell-nama="{ row }">
               <div class="flex items-center gap-2">
-                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-600">
                   {{ row.avatar }}
                 </span>
                 <div class="min-w-0">
                   <p class="break-words font-medium text-slate-700">{{ row.nama }}</p>
-                  <p class="break-words text-[10px] text-slate-400">{{ row.email }}</p>
+                  <p class="break-words text-[10px] text-slate-600">{{ row.email }}</p>
                 </div>
               </div>
             </template>
@@ -115,25 +115,25 @@ const roleLabel: Record<string, string> = {
           <ul class="space-y-3">
             <li class="flex items-center justify-between gap-3">
               <span class="flex items-center gap-2 text-xs text-slate-600">
-                <AppIcon name="signature" class="h-4 w-4 text-slate-400" /> TTD elektronik terunggah
+                <AppIcon name="signature" class="h-4 w-4 text-slate-600" /> TTD elektronik terunggah
               </span>
               <span class="text-xs font-semibold text-slate-800">{{ ttdLengkap }}/{{ data.users.length }}</span>
             </li>
             <li class="flex items-center justify-between gap-3">
               <span class="flex items-center gap-2 text-xs text-slate-600">
-                <AppIcon name="file-check-2" class="h-4 w-4 text-slate-400" /> Modul buku kerja
+                <AppIcon name="file-check-2" class="h-4 w-4 text-slate-600" /> Modul buku kerja
               </span>
               <span class="text-xs font-semibold text-slate-800">19 modul</span>
             </li>
             <li class="flex items-center justify-between gap-3">
               <span class="flex items-center gap-2 text-xs text-slate-600">
-                <AppIcon name="database" class="h-4 w-4 text-slate-400" /> Basis data
+                <AppIcon name="database" class="h-4 w-4 text-slate-600" /> Basis data
               </span>
               <span class="badge badge-green">MySQL siap</span>
             </li>
             <li class="flex items-center justify-between gap-3">
               <span class="flex items-center gap-2 text-xs text-slate-600">
-                <AppIcon name="printer" class="h-4 w-4 text-slate-400" /> Format cetak
+                <AppIcon name="printer" class="h-4 w-4 text-slate-600" /> Format cetak
               </span>
               <span class="badge badge-green">{{ aktifTemplate }} aktif</span>
             </li>

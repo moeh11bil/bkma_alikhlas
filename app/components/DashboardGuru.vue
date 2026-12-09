@@ -71,9 +71,10 @@ const todayJadwal = computed(() =>
     (item) => item.guruId === user.value?.guruId && item.hari === todayName.value
   )
 )
-const jadwalTampil = computed(() =>
-  todayJadwal.value.length ? todayJadwal.value : data.value.jadwal.slice(0, 3)
-)
+const jadwalTampil = computed(() => {
+  if (todayJadwal.value.length) return todayJadwal.value
+  return data.value.jadwal.filter((item) => item.guruId === user.value?.guruId).slice(0, 3)
+})
 
 const quickActions = [
   { label: 'Jurnal Mengajar', detail: 'Tambah entri baru', to: '/buku-kerja/2/jurnal', icon: 'notebook-pen' },
@@ -120,9 +121,9 @@ const lowModules = computed(() => {
       </div>
       <div class="min-w-0 flex-1">
         <p class="text-xs font-semibold leading-snug text-amber-900 break-words">{{ lowModules[0].title }}</p>
-        <p class="text-[11px] leading-snug text-amber-700/90 break-words">{{ lowModules[0].detail }}</p>
+        <p class="text-[11px] leading-snug text-amber-700 break-words">{{ lowModules[0].detail }}</p>
       </div>
-      <NuxtLink :to="lowModules[0].to" class="btn btn-sm shrink-0 bg-amber-600 text-white hover:bg-amber-700">
+      <NuxtLink :to="lowModules[0].to" class="btn btn-sm shrink-0 bg-amber-700 text-white hover:bg-amber-800">
         Lengkapi <AppIcon name="arrow-right" class="h-3.5 w-3.5" />
       </NuxtLink>
     </div>
@@ -130,8 +131,8 @@ const lowModules = computed(() => {
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <StatCard label="Kelengkapan Buku Kerja" :value="`${overall}%`" icon="trending-up" :progress="overall" hint="dari 4 buku kerja" class="fade-in delay-1" />
       <StatCard label="Jurnal Bulan Ini" :value="jurnalSaya.length" icon="notebook-pen" tone="blue" hint="entri tersimpan" class="fade-in delay-2">
-        <p class="mt-2 flex items-center gap-1 text-[11px] text-slate-400">
-          <AppIcon name="check-circle-2" class="h-3 w-3 text-emerald-500" /> Siap direkap
+        <p class="mt-2 flex items-center gap-1 text-[11px] text-slate-600">
+          <AppIcon name="check-circle-2" class="h-3 w-3 text-emerald-700" /> Siap direkap
         </p>
       </StatCard>
       <StatCard label="Tanda Tangan" :value="ttdAktif ? 'Terunggah' : 'Belum'" :icon="ttdAktif ? 'signature' : 'pen-tool'" tone="violet" class="fade-in delay-3">
@@ -151,9 +152,9 @@ const lowModules = computed(() => {
               <div
                 class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xs font-bold"
                 :class="{
-                  'bg-amber-50 text-amber-600': book.tone === 'amber',
-                  'bg-emerald-50 text-emerald-600': book.tone === 'emerald',
-                  'bg-rose-50 text-rose-600': book.tone === 'rose',
+                  'bg-amber-50 text-amber-700': book.tone === 'amber',
+                  'bg-emerald-50 text-emerald-700': book.tone === 'emerald',
+                  'bg-rose-50 text-rose-700': book.tone === 'rose',
                 }"
               >
                 {{ book.code }}
@@ -191,11 +192,11 @@ const lowModules = computed(() => {
                 <p class="break-words text-xs font-semibold text-slate-700">
                   {{ item.mapel }} · {{ item.kelas }}
                 </p>
-                <p class="text-[10px] text-slate-400">{{ item.hari }} · Ruang {{ item.ruang }}</p>
+                <p class="text-[10px] text-slate-600">{{ item.hari }} · Ruang {{ item.ruang }}</p>
               </div>
               <span class="badge badge-green">Terjadwal</span>
             </div>
-            <p v-if="!jadwalTampil.length" class="py-4 text-center text-xs text-slate-400">
+            <p v-if="!jadwalTampil.length" class="py-4 text-center text-xs text-slate-600">
               Tidak ada jadwal mengajar.
             </p>
           </div>
@@ -211,32 +212,32 @@ const lowModules = computed(() => {
               :to="action.to"
               class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/50 hover:shadow-sm"
             >
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-600 group-hover:text-white">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition group-hover:bg-emerald-700 group-hover:text-white">
                 <AppIcon :name="action.icon" class="h-4 w-4" />
               </span>
               <span class="min-w-0">
                 <span class="block break-words text-xs font-semibold leading-snug text-slate-800">{{ action.label }}</span>
-                <span class="block break-words text-[10px] leading-snug text-slate-400">{{ action.detail }}</span>
+                <span class="block break-words text-[10px] leading-snug text-slate-600">{{ action.detail }}</span>
               </span>
-              <AppIcon name="arrow-right" class="ml-auto h-3.5 w-3.5 shrink-0 text-slate-300 group-hover:text-emerald-600" />
+              <AppIcon name="arrow-right" class="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500 group-hover:text-emerald-700" />
             </NuxtLink>
           </div>
         </SectionCard>
 
         <SectionCard title="Aktivitas Terakhir" icon="history">
           <template #actions>
-            <span class="text-[10px] text-slate-400">7 hari terakhir</span>
+            <span class="text-[10px] text-slate-600">7 hari terakhir</span>
           </template>
           <ul class="space-y-3.5">
-            <li v-if="!data.kegiatanTerbaru.length" class="text-[11px] leading-relaxed text-slate-400">
+            <li v-if="!data.kegiatanTerbaru.length" class="text-[11px] leading-relaxed text-slate-600">
               Belum ada aktivitas tercatat di database.
             </li>
             <li v-for="activity in data.kegiatanTerbaru" :key="activity.id" class="flex items-start gap-3">
               <div
                 class="grid h-8 w-8 shrink-0 place-items-center rounded-lg"
                 :class="{
-                  'bg-emerald-50 text-emerald-600': activity.tone === 'emerald',
-                  'bg-amber-50 text-amber-600': activity.tone === 'amber',
+                  'bg-emerald-50 text-emerald-700': activity.tone === 'emerald',
+                  'bg-amber-50 text-amber-700': activity.tone === 'amber',
                   'bg-violet-50 text-violet-600': activity.tone === 'violet',
                   'bg-blue-50 text-blue-600': activity.tone === 'blue',
                 }"
@@ -245,8 +246,8 @@ const lowModules = computed(() => {
               </div>
               <div class="min-w-0 flex-1">
                 <p class="text-xs font-medium leading-snug text-slate-700">{{ activity.judul }}</p>
-                <p class="mt-0.5 break-words text-[10px] leading-snug text-slate-400">{{ activity.detail }}</p>
-                <p class="mt-0.5 text-[10px] text-slate-400">{{ formatDateTime(activity.waktu) }}</p>
+                <p class="mt-0.5 break-words text-[10px] leading-snug text-slate-600">{{ activity.detail }}</p>
+                <p class="mt-0.5 text-[10px] text-slate-600">{{ formatDateTime(activity.waktu) }}</p>
               </div>
             </li>
           </ul>
@@ -254,7 +255,7 @@ const lowModules = computed(() => {
 
         <div class="card p-4">
           <div class="flex items-start gap-2.5">
-            <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
               <AppIcon name="check-circle-2" class="h-4 w-4" />
             </div>
             <div>

@@ -17,11 +17,11 @@ const props = withDefaults(
 )
 
 const tones: Record<Tone, { icon: string; bar: string; text: string }> = {
-  emerald: { icon: 'bg-emerald-50 text-emerald-600', bar: 'from-emerald-400 to-emerald-600', text: 'text-emerald-700' },
-  amber: { icon: 'bg-amber-50 text-amber-600', bar: 'from-amber-400 to-amber-500', text: 'text-amber-700' },
+  emerald: { icon: 'bg-emerald-50 text-emerald-700', bar: 'from-emerald-400 to-emerald-700', text: 'text-emerald-700' },
+  amber: { icon: 'bg-amber-50 text-amber-700', bar: 'from-amber-400 to-amber-500', text: 'text-amber-700' },
   violet: { icon: 'bg-violet-50 text-violet-600', bar: 'from-violet-400 to-violet-600', text: 'text-violet-700' },
   blue: { icon: 'bg-blue-50 text-blue-600', bar: 'from-blue-400 to-blue-600', text: 'text-blue-700' },
-  rose: { icon: 'bg-rose-50 text-rose-600', bar: 'from-rose-400 to-rose-500', text: 'text-rose-700' },
+  rose: { icon: 'bg-rose-50 text-rose-700', bar: 'from-rose-400 to-rose-500', text: 'text-rose-700' },
   slate: { icon: 'bg-slate-100 text-slate-600', bar: 'from-slate-400 to-slate-500', text: 'text-slate-700' },
 }
 
@@ -61,6 +61,6 @@ const style = computed(() => tones[props.tone])
         :style="{ width: `${Math.max(0, Math.min(100, progress))}%` }"
       />
     </div>
-    <p v-if="hint" class="mt-2 break-words text-[11px] leading-snug text-slate-400">{{ hint }}</p>
+    <p v-if="hint" class="mt-2 break-words text-[11px] leading-snug text-slate-600">{{ hint }}</p>
   </div>
 </template>

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { formatDate } from '~/utils/format'
 
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 
 const data = useData()
 const { user, role } = useAuth()
@@ -128,7 +128,7 @@ async function remove(row: Record<string, any>) {
           </div>
         </div>
         <div class="card p-4">
-          <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Evaluasi terkait</p>
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Evaluasi terkait</p>
           <p class="mt-1 text-xs font-semibold text-slate-800">{{ data.evaluasi?.periode || 'Belum ada evaluasi' }}</p>
           <p class="mt-0.5 text-[11px] text-slate-500">Diperbarui {{ data.evaluasi?.updatedAt || '—' }}</p>
           <NuxtLink to="/buku-kerja/4/evaluasi" class="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">
@@ -140,7 +140,7 @@ async function remove(row: Record<string, any>) {
 
     <template #cell-program="{ row }">
       <p class="max-w-sm font-medium leading-snug text-slate-700">{{ row.program }}</p>
-      <p class="mt-0.5 text-[10px] text-slate-400">{{ row.sasaran }}</p>
+      <p class="mt-0.5 text-[10px] text-slate-600">{{ row.sasaran }}</p>
     </template>
     <template #cell-target="{ row }">
       <span class="text-xs text-slate-500">{{ formatDate(row.target) }}</span>

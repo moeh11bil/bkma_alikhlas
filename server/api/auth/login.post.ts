@@ -1,5 +1,5 @@
 import { prisma } from '../../utils/prisma'
-import { clearAuthSession, setSession } from '../../utils/auth'
+import { clearImpersonation, setSession } from '../../utils/auth'
 import { hashPassword, verifyPassword } from '../../utils/password'
 import { serializeUser } from '../../utils/serialize'
 
@@ -36,6 +36,7 @@ export default defineEventHandler(async (event) => {
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLogin: new Date() } })
   const fresh = await prisma.user.findUnique({ where: { id: user.id }, include: { guru: true, ttd: true } })
+  clearImpersonation(event)
   setSession(event, user.id)
   return { user: serializeUser(fresh) }
 })

@@ -167,15 +167,15 @@ function downloadCsv() {
             :class="index === 0 ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-100 bg-slate-50/60'"
           >
             <div class="flex items-center justify-between">
-              <span class="grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold" :class="index === 0 ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 shadow-sm'">
+              <span class="grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold" :class="index === 0 ? 'bg-emerald-700 text-white' : 'bg-white text-slate-600 shadow-sm'">
                 {{ index + 1 }}
               </span>
               <span class="text-lg font-bold text-slate-800">{{ student.rata }}</span>
             </div>
             <p class="mt-2 truncate text-xs font-semibold text-slate-700">{{ student.nama }}</p>
-            <p class="mt-0.5 text-[10px] text-slate-400">{{ student.nis }} · Kehadiran {{ student.kehadiran }}%</p>
+            <p class="mt-0.5 text-[10px] text-slate-600">{{ student.nis }} · Kehadiran {{ student.kehadiran }}%</p>
           </div>
-          <p v-if="!top.length" class="col-span-3 text-xs text-slate-400">Belum ada data nilai pada kelas ini.</p>
+          <p v-if="!top.length" class="col-span-3 text-xs text-slate-600">Belum ada data nilai pada kelas ini.</p>
         </div>
       </SectionCard>
 
@@ -184,7 +184,7 @@ function downloadCsv() {
           <div v-for="band in distribution" :key="band.label">
             <div class="mb-1 flex items-center justify-between text-[11px]">
               <span class="font-medium text-slate-600">{{ band.label }}</span>
-              <span class="text-slate-400">{{ band.count }} siswa</span>
+              <span class="text-slate-600">{{ band.count }} siswa</span>
             </div>
             <div class="h-2 overflow-hidden rounded-full bg-slate-100">
               <div class="h-full rounded-full" :class="band.tone" :style="{ width: `${percent(band.count, rows.length)}%` }" />
@@ -200,7 +200,7 @@ function downloadCsv() {
           <p class="truncate text-xs font-semibold text-slate-700">{{ subject.nama }}</p>
           <div class="mt-2 flex items-end justify-between gap-2">
             <p class="text-xl font-bold text-slate-900">{{ subject.average }}</p>
-            <span class="text-[10px] text-slate-400">{{ subject.count }} nilai</span>
+            <span class="text-[10px] text-slate-600">{{ subject.count }} nilai</span>
           </div>
           <ProgressBar class="mt-2" :value="subject.average" :tone="subject.average >= 80 ? 'emerald' : subject.average >= 70 ? 'amber' : 'rose'" size="sm" :label="subject.nama" />
         </div>
@@ -211,7 +211,7 @@ function downloadCsv() {
     <section class="card overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <p class="text-sm font-semibold text-slate-900">Peringkat Kelas - {{ selectedKelas }}</p>
-        <span class="text-[11px] text-slate-400">{{ rows.length }} siswa</span>
+        <span class="text-[11px] text-slate-600">{{ rows.length }} siswa</span>
       </div>
       <DataTable
         :columns="[
@@ -226,19 +226,19 @@ function downloadCsv() {
         caption="Peringkat kelas"
       >
         <template #cell-ranking="{ value }">
-          <span class="inline-grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold" :class="Number(value) <= 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'">
+          <span class="inline-grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold" :class="Number(value) <= 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'">
             {{ value }}
           </span>
         </template>
         <template #cell-nama="{ row }">
           <p class="font-medium text-slate-700">{{ row.nama }}</p>
-          <p class="text-[10px] text-slate-400">{{ row.mapelCount }} mata pelajaran dinilai</p>
+          <p class="text-[10px] text-slate-600">{{ row.mapelCount }} mata pelajaran dinilai</p>
         </template>
         <template #cell-nis="{ value }">
           <span class="font-mono text-[11px] text-slate-500">{{ value }}</span>
         </template>
         <template #cell-rata="{ value }">
-          <span class="font-bold" :class="Number(value) >= 80 ? 'text-emerald-700' : Number(value) >= 70 ? 'text-amber-600' : 'text-rose-600'">{{ value }}</span>
+          <span class="font-bold" :class="Number(value) >= 80 ? 'text-emerald-700' : Number(value) >= 70 ? 'text-amber-700' : 'text-rose-700'">{{ value }}</span>
         </template>
         <template #cell-predikat="{ value }">
           <span class="badge" :class="value === 'A' ? 'badge-green' : value === 'B' ? 'badge-blue' : value === 'C' ? 'badge-amber' : 'badge-rose'">{{ value }}</span>

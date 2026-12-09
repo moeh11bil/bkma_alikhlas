@@ -9,6 +9,7 @@ definePageMeta({ roles: ['admin'] })
 const data = useData()
 const toast = useToast()
 const { ask } = useConfirm()
+const { user: currentUser, impersonate, syncUser } = useAuth()
 
 const roleOptions = (Object.keys(roleLabels) as Role[]).map((value) => ({
   value,
@@ -141,10 +142,98 @@ async function resetPassword(row: Record<string, any>) {
   }
 }
 
+const ttdOpen = ref(false)
+const ttdTarget = ref<Record<string, any> | null>(null)
+const ttdPending = ref<string | null>(null)
+const ttdBusy = ref(false)
+
+function openTtd(row: Record<string, any>) {
+  ttdTarget.value = row
+  ttdPending.value = null
+  ttdOpen.value = true
+}
+
+function onTtdChange(value: string | null) {
+  ttdPending.value = value
+}
+
+async function saveTtd() {
+  if (!ttdTarget.value || !ttdPending.value) {
+    toast.info('Belum ada tanda tangan', 'Gambar atau unggah TTD terlebih dahulu.')
+    return
+  }
+  ttdBusy.value = true
+  try {
+    const res = await $fetch<any>('/api/admin/ttd', {
+      method: 'POST',
+      body: { userId: ttdTarget.value.id, gambarUrl: ttdPending.value },
+    })
+    if (res?.user) syncUser(res.user)
+    toast.success(
+      'TTD tersimpan',
+      `Tanda tangan ${ttdTarget.value.nama} akan dipakai pada dokumen cetak berikutnya.`
+    )
+    ttdOpen.value = false
+  } catch (e: any) {
+    toast.error('Gagal menyimpan TTD', e?.data?.statusMessage || 'Periksa koneksi server.')
+  } finally {
+    ttdBusy.value = false
+  }
+}
+
+async function removeTtd() {
+  if (!ttdTarget.value) return
+  const confirmed = await ask({
+    title: 'Hapus tanda tangan?',
+    message: `TTD milik ${ttdTarget.value.nama} akan dihapus dari seluruh dokumen cetak.`,
+    confirmLabel: 'Hapus TTD',
+  })
+  if (!confirmed) return
+  ttdBusy.value = true
+  try {
+    const res = await $fetch<any>('/api/admin/ttd', {
+      method: 'POST',
+      body: { userId: ttdTarget.value.id, gambarUrl: null },
+    })
+    if (res?.user) syncUser(res.user)
+    ttdOpen.value = false
+    toast.success('TTD dihapus', `Tanda tangan ${ttdTarget.value.nama} telah dihapus.`)
+  } catch (e: any) {
+    toast.error('Gagal menghapus TTD', e?.data?.statusMessage || 'Periksa koneksi server.')
+  } finally {
+    ttdBusy.value = false
+  }
+}
+
 const importOpen = ref(false)
 const csvText = ref('')
 const csvError = ref('')
 const csvImported = ref(0)
+
+async function impersonateAccount(row: Record<string, any>) {
+  if (row.id === currentUser.value?.id) {
+    toast.error('Tidak dapat masuk ke akun sendiri', 'Gunakan akun admin lain atau akun pengguna yang dituju.')
+    return
+  }
+  if (row.status !== 'Aktif') {
+    toast.error('Akun tidak aktif', 'Aktifkan akun terlebih dahulu sebelum masuk ke dalamnya.')
+    return
+  }
+  const confirmed = await ask({
+    title: 'Masuk sebagai akun ini?',
+    message: `Anda akan masuk sebagai ${row.nama} (${row.roleLabel}) tanpa kata sandi. Sesi admin tetap tersimpan dan dapat dilanjutkan lewat tombol “Kembali ke akun admin”.`,
+    confirmLabel: 'Masuk Sekarang',
+    tone: 'primary',
+  })
+  if (!confirmed) return
+
+  const target = await impersonate(row.id)
+  if (target) {
+    toast.success('Berhasil masuk ke akun lain', `Sekarang Anda masuk sebagai ${target.nama}.`)
+  } else {
+    toast.error('Gagal masuk ke akun', 'Periksa koneksi server atau status akun tujuan.')
+  }
+}
 
 const csvSample = `nama,email,password,role,nipeg
 Ahmad Fauzi,ahmad.fauzi@alikhlas.sch.id,guru123,guru,199003052015021002
@@ -248,7 +337,7 @@ async function importCsv() {
     <template #before>
       <div class="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
         <div class="card flex items-start gap-3 p-4">
-          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
+          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
             <AppIcon name="shield-check" class="h-5 w-5" />
           </div>
           <div>
@@ -271,18 +360,22 @@ async function importCsv() {
             <li class="flex justify-between gap-2"><span>Kepala</span><code class="text-slate-700">kepala123</code></li>
             <li class="flex justify-between gap-2"><span>Admin</span><code class="text-slate-700">admin123</code></li>
           </ul>
+          <p class="mt-3 flex items-start gap-1.5 border-t border-slate-100 pt-2 text-[10px] leading-relaxed text-slate-600">
+            <AppIcon name="user-check" class="mt-0.5 h-3 w-3 shrink-0 text-emerald-700" />
+            <span>Gunakan ikon ini di kolom Aksi untuk masuk sebagai akun tersebut tanpa kata sandi.</span>
+          </p>
         </div>
       </div>
     </template>
 
     <template #cell-nama="{ row }">
       <div class="flex items-center gap-2.5">
-        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-[10px] font-bold text-white">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-700 to-emerald-800 text-[10px] font-bold text-white">
           {{ row.avatar }}
         </span>
         <div class="min-w-0">
           <p class="truncate font-medium text-slate-700">{{ row.nama }}</p>
-          <p class="truncate text-[10px] text-slate-400">{{ row.email }}</p>
+          <p class="truncate text-[10px] text-slate-600">{{ row.email }}</p>
         </div>
       </div>
     </template>
@@ -293,8 +386,8 @@ async function importCsv() {
     </template>
     <template #cell-guruNama="{ row }">
       <p class="text-[11px] text-slate-600">{{ row.guruNama }}</p>
-      <p v-if="row.ttd" class="text-[10px] text-emerald-600">TTD tersedia</p>
-      <p v-else class="text-[10px] text-slate-400">TTD belum ada</p>
+      <p v-if="row.ttd" class="text-[10px] text-emerald-700">TTD tersedia</p>
+      <p v-else class="text-[10px] text-slate-600">TTD belum ada</p>
     </template>
     <template #cell-lastLogin="{ value }">
       <span class="font-mono text-[10px] text-slate-500">{{ value }}</span>
@@ -302,7 +395,27 @@ async function importCsv() {
     <template #row-actions="{ row }">
       <button
         type="button"
-        class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+        class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-violet-50 hover:text-violet-700"
+        title="Atur tanda tangan"
+        aria-label="Atur tanda tangan pengguna"
+        @click.stop="openTtd(row)"
+      >
+        <AppIcon name="signature" class="h-3.5 w-3.5" />
+      </button>
+      <button
+        v-if="row.id !== currentUser?.id"
+        type="button"
+        class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-900"
+        title="Masuk sebagai akun ini"
+        aria-label="Masuk sebagai akun ini"
+        :disabled="row.status !== 'Aktif'"
+        @click.stop="impersonateAccount(row)"
+      >
+        <AppIcon name="user-check" class="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-blue-50 hover:text-blue-600"
         title="Reset kata sandi"
         aria-label="Reset kata sandi"
         @click.stop="resetPassword(row)"
@@ -311,7 +424,7 @@ async function importCsv() {
       </button>
       <button
         type="button"
-        class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-amber-50 hover:text-amber-600"
+        class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-amber-50 hover:text-amber-700"
         :title="row.status === 'Aktif' ? 'Nonaktifkan akun' : 'Aktifkan akun'"
         :aria-label="row.status === 'Aktif' ? 'Nonaktifkan akun' : 'Aktifkan akun'"
         @click.stop="toggleStatus(row)"
@@ -331,7 +444,7 @@ async function importCsv() {
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
             <p class="text-[11px] font-semibold text-slate-600">Format baris judul</p>
             <code class="mt-1 block overflow-x-auto text-[10px] text-slate-500">nama,email,password,role,nip</code>
-            <p class="mt-1 text-[10px] text-slate-400">
+            <p class="mt-1 text-[10px] text-slate-600">
               Peran yang diterima: guru, wali_kelas, kepala, admin. NIP dipakai untuk menautkan akun ke data guru.
             </p>
           </div>
@@ -359,6 +472,57 @@ async function importCsv() {
           <button type="button" class="btn btn-ghost" @click="importOpen = false">Batal</button>
           <button type="button" class="btn btn-primary" @click="importCsv">
             <AppIcon name="upload-cloud" class="h-4 w-4" /> Import Akun
+          </button>
+        </template>
+      </AppDialog>
+
+      <AppDialog
+        v-model="ttdOpen"
+        title="Atur Tanda Tangan Pengguna"
+        :description="ttdTarget ? `${ttdTarget.nama} · ${ttdTarget.roleLabel}` : ''"
+        size="lg"
+      >
+        <div class="space-y-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-700">{{ ttdTarget?.nama }}</p>
+                <p class="text-[10px] text-slate-600">{{ ttdTarget?.email }}</p>
+              </div>
+              <StatusBadge :status="ttdTarget?.ttd ? 'Aktif' : 'Kosong'" />
+            </div>
+            <img
+              v-if="ttdTarget?.ttd"
+              :src="ttdTarget.ttd"
+              alt="Tanda tangan tersimpan"
+              class="mx-auto mt-2 h-20 max-w-full object-contain"
+            />
+            <p v-else class="mt-2 text-[11px] text-slate-600">
+              Belum ada TTD tersimpan. Gambar atau unggah tanda tangan di bawah.
+            </p>
+          </div>
+
+          <SignaturePad :key="ttdTarget?.id" :height="170" @change="onTtdChange" />
+
+          <p class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-700">
+            <AppIcon name="info" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            TTD ini akan dipakai khusus untuk nama <strong>{{ ttdTarget?.nama }}</strong> pada dokumen cetak.
+            TTD pengguna lain tidak berubah.
+          </p>
+        </div>
+        <template #footer>
+          <button type="button" class="btn btn-ghost" @click="ttdOpen = false">Batal</button>
+          <button
+            v-if="ttdTarget?.ttd"
+            type="button"
+            class="btn btn-danger"
+            :disabled="ttdBusy"
+            @click="removeTtd"
+          >
+            <AppIcon name="trash-2" class="h-4 w-4" /> Hapus TTD
+          </button>
+          <button type="button" class="btn btn-primary" :disabled="!ttdPending || ttdBusy" @click="saveTtd">
+            <AppIcon name="save" class="h-4 w-4" /> {{ ttdBusy ? 'Menyimpan…' : 'Simpan TTD' }}
           </button>
         </template>
       </AppDialog>

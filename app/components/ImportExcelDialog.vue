@@ -162,7 +162,7 @@ async function runImport() {
         <a :href="templateUrl" class="btn btn-outline btn-sm">
           <AppIcon name="file-down" class="h-4 w-4" /> Unduh Template {{ label }}
         </a>
-        <span class="text-[11px] text-slate-400">Format .xlsx · maks. 8 MB</span>
+        <span class="text-[11px] text-slate-600">Format .xlsx · maks. 8 MB</span>
       </div>
 
       <ul class="space-y-1 rounded-xl bg-slate-50 px-3 py-2.5">
@@ -186,20 +186,20 @@ async function runImport() {
         @dragleave.prevent="dragging = false"
         @drop.prevent="onDrop"
       >
-        <div class="mx-auto grid h-10 w-10 place-items-center rounded-full bg-white text-emerald-600 shadow-sm ring-1 ring-slate-200">
+        <div class="mx-auto grid h-10 w-10 place-items-center rounded-full bg-white text-emerald-700 shadow-sm ring-1 ring-slate-200">
           <AppIcon name="file-spreadsheet" class="h-5 w-5" />
         </div>
         <p class="mt-2.5 text-xs font-semibold text-slate-700">Tarik file .xlsx ke sini, atau klik untuk memilih</p>
-        <p class="mt-1 text-[11px] text-slate-400">Satu sheet: {{ label }}</p>
+        <p class="mt-1 text-[11px] text-slate-600">Satu sheet: {{ label }}</p>
       </div>
 
       <div v-if="file" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
-        <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+        <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
           <AppIcon name="file-spreadsheet" class="h-4 w-4" />
         </div>
         <div class="min-w-0 flex-1">
           <p class="truncate text-xs font-semibold text-slate-800">{{ file.name }}</p>
-          <p class="text-[10px] text-slate-400">{{ formatSize(file.size) }}</p>
+          <p class="text-[10px] text-slate-600">{{ formatSize(file.size) }}</p>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" :disabled="importing" @click="resetFile">Ganti</button>
       </div>

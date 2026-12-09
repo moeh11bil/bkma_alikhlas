@@ -138,12 +138,12 @@ async function remove(row: Record<string, any>) {
 
     <template #cell-nama="{ row }">
       <p class="font-medium text-slate-700">{{ row.nama }}</p>
-      <p class="text-[10px] text-slate-400">{{ row.kelompok }} · {{ row.jam }} JP / minggu</p>
+      <p class="text-[10px] text-slate-600">{{ row.kelompok }} · {{ row.jam }} JP / minggu</p>
     </template>
     <template #cell-guruNama="{ row }">
       <div class="min-w-0">
         <p class="truncate text-xs font-medium text-slate-700">{{ row.guruNama }}</p>
-        <p class="text-[10px] text-slate-400">{{ row.kelasCount }} kelas diajar</p>
+        <p class="text-[10px] text-slate-600">{{ row.kelasCount }} kelas diajar</p>
       </div>
     </template>
   </CrudWorkspace>

@@ -7,7 +7,7 @@ import { roleLabels } from '~/utils/navigation'
 definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala', 'admin'] })
 
 const data = useData()
-const { user, role, updateUser } = useAuth()
+const { user, role, updateUser, syncUser } = useAuth()
 const toast = useToast()
 const { ask } = useConfirm()
 
@@ -79,6 +79,7 @@ async function saveSignature() {
   try {
     const res = await $fetch<any>('/api/ttd', { method: 'PUT', body: { gambarUrl: pendingTtd.value } })
     if (res?.user) user.value = res.user
+    if (res?.user) syncUser(res.user)
     // audit dicatat server
     toast.success('Tanda tangan tersimpan', 'TTD akan disisipkan otomatis pada seluruh dokumen cetak.')
     pendingTtd.value = null
@@ -99,6 +100,7 @@ async function removeSignature() {
   try {
     const res = await $fetch<any>('/api/ttd', { method: 'DELETE' })
     if (res?.user) user.value = res.user
+    if (res?.user) syncUser(res.user)
     // audit dicatat server
     pendingTtd.value = null
     signatureTouched.value = false
@@ -215,7 +217,7 @@ const myKelas = computed(() =>
     <div class="grid gap-4 xl:grid-cols-[1fr_1.9fr]">
       <div class="space-y-4">
         <section class="card min-w-0 overflow-hidden">
-          <div class="relative bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-600 px-5 pb-10 pt-6 text-white">
+          <div class="relative bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-700 px-5 pb-10 pt-6 text-white">
             <div class="absolute inset-0 opacity-30" aria-hidden="true">
               <div class="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-300/40 blur-2xl" />
               <div class="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-emerald-200/30 blur-2xl" />
@@ -226,7 +228,7 @@ const myKelas = computed(() =>
               </span>
               <div class="min-w-0">
                 <p class="break-words text-base font-bold leading-snug">{{ user?.nama }}</p>
-                <p class="mt-0.5 text-[11px] text-emerald-100/85">{{ user?.jabatan }}</p>
+                <p class="mt-0.5 text-[11px] text-emerald-100">{{ user?.jabatan }}</p>
                 <span class="mt-1.5 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-semibold ring-1 ring-white/20">
                   <AppIcon name="badge-check" class="h-3 w-3" /> {{ role ? roleLabels[role] : '' }}
                 </span>
@@ -237,23 +239,23 @@ const myKelas = computed(() =>
             <div class="rounded-xl border border-slate-100 bg-white p-3.5 shadow-sm">
               <dl class="space-y-2.5 text-[11px]">
                 <div class="flex items-start justify-between gap-3">
-                  <dt class="shrink-0 text-slate-400">Email</dt>
+                  <dt class="shrink-0 text-slate-600">Email</dt>
                   <dd class="break-words text-right font-medium text-slate-700 [overflow-wrap:anywhere]">{{ user?.email }}</dd>
                 </div>
                 <div class="flex items-start justify-between gap-3">
-                  <dt class="shrink-0 text-slate-400">NIP</dt>
+                  <dt class="shrink-0 text-slate-600">NIP</dt>
                   <dd class="font-mono text-right text-slate-700">{{ user?.nip || '-' }}</dd>
                 </div>
                 <div class="flex items-start justify-between gap-3">
-                  <dt class="shrink-0 text-slate-400">Guru Tertaut</dt>
+                  <dt class="shrink-0 text-slate-600">Guru Tertaut</dt>
                   <dd class="text-right font-medium text-slate-700">{{ linkedGuru?.nama ?? 'Tidak tertaut' }}</dd>
                 </div>
                 <div class="flex items-start justify-between gap-3">
-                  <dt class="shrink-0 text-slate-400">Kelas Binaan</dt>
+                  <dt class="shrink-0 text-slate-600">Kelas Binaan</dt>
                   <dd class="text-right font-medium text-slate-700">{{ myKelas.length ? myKelas.join(', ') : '-' }}</dd>
                 </div>
                 <div class="flex items-start justify-between gap-3">
-                  <dt class="shrink-0 text-slate-400">Status</dt>
+                  <dt class="shrink-0 text-slate-600">Status</dt>
                   <dd><StatusBadge :status="user?.status ?? 'Aktif'" /></dd>
                 </div>
               </dl>
@@ -269,11 +271,11 @@ const myKelas = computed(() =>
               alt="Tanda tangan tersimpan"
               class="mx-auto h-20 max-w-full object-contain"
             />
-            <div v-else class="grid h-20 place-items-center text-center text-[11px] text-slate-400">
+            <div v-else class="grid h-20 place-items-center text-center text-[11px] text-slate-600">
               Belum ada tanda tangan tersimpan
             </div>
           </div>
-          <p class="mt-2 text-center text-[10px] text-slate-400">
+          <p class="mt-2 text-center text-[10px] text-slate-600">
             Diperbarui {{ user?.ttdUpdatedAt || '-' }}
           </p>
           <div class="mt-3 grid grid-cols-2 gap-2">
@@ -290,7 +292,7 @@ const myKelas = computed(() =>
       <div class="space-y-4">
         <div class="card flex flex-wrap items-center justify-between gap-2 p-3">
           <AppTabs v-model="active" :tabs="tabs" label="Bagian profil" />
-          <span class="hidden text-[11px] text-slate-400 sm:block">Akun #{{ user?.id }} / {{ user?.email }}</span>
+          <span class="hidden text-[11px] text-slate-600 sm:block">Akun #{{ user?.id }} / {{ user?.email }}</span>
         </div>
 
         <SectionCard v-if="active === 'profil'" title="Identitas Akun" subtitle="Perubahan berlaku pada dokumen dan tampilan aplikasi" icon="user">
@@ -332,17 +334,17 @@ const myKelas = computed(() =>
         <SectionCard v-else-if="active === 'ttd'" title="Tanda Tangan Elektronik" subtitle="Gambar langsung atau unggah berkas PNG transparan" icon="pen-tool">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5">
             <div class="flex items-center gap-2 text-[11px]">
-              <AppIcon name="signature" class="h-4 w-4 text-emerald-600" />
+              <AppIcon name="signature" class="h-4 w-4 text-emerald-700" />
               <span class="text-slate-600">TTD saat ini:</span>
               <StatusBadge :status="user?.ttd ? 'Aktif' : 'Kosong'" />
             </div>
-            <button v-if="user?.ttd" type="button" class="btn btn-ghost btn-sm text-rose-600" @click="removeSignature">
+            <button v-if="user?.ttd" type="button" class="btn btn-ghost btn-sm text-rose-700" @click="removeSignature">
               <AppIcon name="trash-2" class="h-3.5 w-3.5" /> Hapus TTD
             </button>
           </div>
 
           <div v-if="user?.ttd" class="mb-3 rounded-xl border border-slate-200 bg-white p-3">
-            <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Tersimpan</p>
+            <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">Tersimpan</p>
             <img :src="user.ttd" alt="Tanda tangan tersimpan" class="mx-auto h-24 max-w-full object-contain" />
           </div>
 
@@ -422,12 +424,12 @@ const myKelas = computed(() =>
                   <td data-label="Aksi"><StatusBadge :status="item.aksi === 'Hapus TTD' ? 'Revisi' : item.aksi === 'Cetak PDF' ? 'Berhasil' : 'Valid'" /><span class="ml-1.5 text-[11px] text-slate-500">{{ item.aksi }}</span></td>
                 </tr>
                 <tr v-if="!auditRows.length">
-                  <td colspan="4" class="py-8 text-center text-xs text-slate-400">Belum ada aktivitas tanda tangan.</td>
+                  <td colspan="4" class="py-8 text-center text-xs text-slate-600">Belum ada aktivitas tanda tangan.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p class="mt-3 text-[10px] leading-relaxed text-slate-400">
+          <p class="mt-3 text-[10px] leading-relaxed text-slate-600">
             Jejak audit mencatat pembaruan TTD, persetujuan kepala madrasah, dan pencetakan PDF.
             Data ini tidak dapat diubah dari antarmuka pengguna.
           </p>

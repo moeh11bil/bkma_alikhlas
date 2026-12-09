@@ -101,7 +101,7 @@ function approve(id: number) {
           >
             <template #cell-nama="{ row }">
               <p class="font-medium text-slate-700">{{ row.nama }}</p>
-              <p class="text-[10px] text-slate-400">NIP {{ row.nip }}</p>
+              <p class="text-[10px] text-slate-600">NIP {{ row.nip }}</p>
             </template>
             <template #cell-total="{ value }">
               <div class="flex items-center justify-end gap-2">
@@ -131,18 +131,18 @@ function approve(id: number) {
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <p class="break-words text-xs font-semibold leading-snug text-slate-700">{{ item.guru }}</p>
-                  <p class="mt-0.5 break-words text-[10px] leading-snug text-slate-400">{{ item.modul }}</p>
+                  <p class="mt-0.5 break-words text-[10px] leading-snug text-slate-600">{{ item.modul }}</p>
                 </div>
                 <StatusBadge :status="item.status" />
               </div>
               <div class="mt-2 flex items-center justify-between">
-                <span class="text-[10px] text-slate-400">{{ formatDateTime(item.diajukan) }}</span>
+                <span class="text-[10px] text-slate-600">{{ formatDateTime(item.diajukan) }}</span>
                 <button type="button" class="btn btn-primary btn-sm" @click="approve(item.id)">
                   <AppIcon name="check" class="h-3 w-3" /> Setujui
                 </button>
               </div>
             </div>
-            <p v-if="!menunggu.length" class="py-4 text-center text-xs text-slate-400">
+            <p v-if="!menunggu.length" class="py-4 text-center text-xs text-slate-600">
               Semua pengajuan sudah ditinjau.
             </p>
           </div>
@@ -151,11 +151,11 @@ function approve(id: number) {
         <div class="card min-w-0 overflow-hidden bg-gradient-to-br from-emerald-700 to-emerald-900 p-5 text-white">
           <div class="flex items-start gap-3">
             <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20">
-              <AppIcon name="file-archive" class="h-5 w-5 text-emerald-200" />
+              <AppIcon name="file-archive" class="h-5 w-5 text-emerald-100" />
             </div>
             <div>
               <p class="text-sm font-semibold">Cetak rekap semua guru</p>
-              <p class="mt-1 text-[11px] leading-relaxed text-emerald-100/85">
+              <p class="mt-1 text-[11px] leading-relaxed text-emerald-100">
                 Hasilkan satu PDF gabungan atau ZIP berisi PDF per guru, lengkap dengan TTD kepala madrasah.
               </p>
             </div>
@@ -167,7 +167,7 @@ function approve(id: number) {
 
         <div class="card p-4">
           <div class="flex items-start gap-2.5">
-            <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-600">
+            <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-700">
               <AppIcon name="shield-check" class="h-4 w-4" />
             </div>
             <div>

@@ -136,7 +136,7 @@ async function remind(row: Record<string, any>) {
 
       <div class="card flex flex-col justify-center gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-start gap-3">
-          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
+          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
             <AppIcon name="clipboard-check" class="h-5 w-5" />
           </div>
           <div>
@@ -155,7 +155,7 @@ async function remind(row: Record<string, any>) {
     <section class="card overflow-hidden">
       <div class="flex flex-col gap-2.5 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
         <div class="relative min-w-0 flex-1">
-          <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-400">
+          <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-600">
             <AppIcon name="search" class="h-4 w-4" />
           </span>
           <label class="visually-hidden" for="rekap-search">Cari guru</label>
@@ -194,22 +194,22 @@ async function remind(row: Record<string, any>) {
                   </span>
                   <div class="min-w-0">
                     <p class="truncate font-medium text-slate-700">{{ row.nama }}</p>
-                    <p class="truncate text-[10px] text-slate-400">NIP {{ row.nip }}</p>
+                    <p class="truncate text-[10px] text-slate-600">NIP {{ row.nip }}</p>
                   </div>
                 </div>
               </td>
               <td data-label="Mapel"><span class="badge badge-slate">{{ row.mapel }}</span></td>
               <td data-label="BK1" class="text-center">
-                <span class="text-xs font-semibold" :class="row.completeness.bk1 >= 80 ? 'text-emerald-700' : row.completeness.bk1 >= 60 ? 'text-amber-600' : 'text-rose-600'">{{ row.completeness.bk1 }}%</span>
+                <span class="text-xs font-semibold" :class="row.completeness.bk1 >= 80 ? 'text-emerald-700' : row.completeness.bk1 >= 60 ? 'text-amber-700' : 'text-rose-700'">{{ row.completeness.bk1 }}%</span>
               </td>
               <td data-label="BK2" class="text-center">
-                <span class="text-xs font-semibold" :class="row.completeness.bk2 >= 80 ? 'text-emerald-700' : row.completeness.bk2 >= 60 ? 'text-amber-600' : 'text-rose-600'">{{ row.completeness.bk2 }}%</span>
+                <span class="text-xs font-semibold" :class="row.completeness.bk2 >= 80 ? 'text-emerald-700' : row.completeness.bk2 >= 60 ? 'text-amber-700' : 'text-rose-700'">{{ row.completeness.bk2 }}%</span>
               </td>
               <td data-label="BK3" class="text-center">
-                <span class="text-xs font-semibold" :class="row.completeness.bk3 >= 80 ? 'text-emerald-700' : row.completeness.bk3 >= 60 ? 'text-amber-600' : 'text-rose-600'">{{ row.completeness.bk3 }}%</span>
+                <span class="text-xs font-semibold" :class="row.completeness.bk3 >= 80 ? 'text-emerald-700' : row.completeness.bk3 >= 60 ? 'text-amber-700' : 'text-rose-700'">{{ row.completeness.bk3 }}%</span>
               </td>
               <td data-label="BK4" class="text-center">
-                <span class="text-xs font-semibold" :class="row.completeness.bk4 >= 80 ? 'text-emerald-700' : row.completeness.bk4 >= 60 ? 'text-amber-600' : 'text-rose-600'">{{ row.completeness.bk4 }}%</span>
+                <span class="text-xs font-semibold" :class="row.completeness.bk4 >= 80 ? 'text-emerald-700' : row.completeness.bk4 >= 60 ? 'text-amber-700' : 'text-rose-700'">{{ row.completeness.bk4 }}%</span>
               </td>
               <td data-label="Total" class="text-center">
                 <span class="text-sm font-bold text-slate-800">{{ row.total }}%</span>
@@ -219,10 +219,10 @@ async function remind(row: Record<string, any>) {
               </td>
               <td data-label="Aksi" class="cell-actions text-right">
                 <div class="flex items-center justify-end gap-1">
-                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700" title="Lihat detail" aria-label="Lihat detail" @click="openDetail(row)">
+                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700" title="Lihat detail" aria-label="Lihat detail" @click="openDetail(row)">
                     <AppIcon name="eye" class="h-3.5 w-3.5" />
                   </button>
-                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-amber-50 hover:text-amber-600" title="Kirim pengingat" aria-label="Kirim pengingat" @click="remind(row)">
+                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-amber-50 hover:text-amber-700" title="Kirim pengingat" aria-label="Kirim pengingat" @click="remind(row)">
                     <AppIcon name="bell" class="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -241,15 +241,15 @@ async function remind(row: Record<string, any>) {
       <div v-if="selected" class="space-y-4">
         <div class="grid gap-3 sm:grid-cols-3">
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-[10px] text-slate-400">NIP</p>
+            <p class="text-[10px] text-slate-600">NIP</p>
             <p class="text-xs font-semibold text-slate-700">{{ selected.nip }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-[10px] text-slate-400">Email</p>
+            <p class="text-[10px] text-slate-600">Email</p>
             <p class="truncate text-xs font-semibold text-slate-700">{{ selected.email }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-[10px] text-slate-400">Status</p>
+            <p class="text-[10px] text-slate-600">Status</p>
             <StatusBadge :status="selected.status" />
           </div>
         </div>

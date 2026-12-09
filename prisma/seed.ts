@@ -104,7 +104,7 @@ async function main() {
   for (const j of data.jadwal) await prisma.jadwal.create({ data: { id: j.id, guruId: j.guruId, hari: j.hari, jam: j.jam, kelas: j.kelas, mapel: j.mapel, ruang: j.ruang } })
   for (const a of data.analisis) await prisma.analisis.create({ data: a as any })
   for (const s of data.silabus) await prisma.silabus.create({ data: s as any })
-  for (const r of data.rpp) await prisma.rpp.create({ data: { id: r.id, guruId: r.guruId, kelas: r.kelas, mapel: r.mapel, pertemuan: r.pertemuan, materi: r.materi, file: r.file || null, tanggal: r.tanggal ? new Date(r.tanggal) : null, status: r.status } })
+  for (const r of data.rpp) await prisma.rpp.create({ data: { id: r.id, guruId: r.guruId, kelas: r.kelas, mapel: r.mapel, pertemuan: r.pertemuan, materi: r.materi, file: r.file || null, tipe: r.tipe || null, ukuran: r.ukuran || null, tanggal: r.tanggal ? new Date(r.tanggal) : null, status: r.status } })
   for (const k of data.kkm) await prisma.kkm.create({ data: k as any })
   for (const e of data.kaldik.events) await prisma.kaldikEvent.create({ data: { id: e.id, tanggal: new Date(e.tanggal), judul: e.judul, jenis: e.jenis } })
   for (const a of data.alokasi) await prisma.alokasiWaktu.create({ data: a as any })

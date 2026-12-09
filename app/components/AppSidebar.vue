@@ -33,6 +33,8 @@ const semesterLabel = computed(() => {
   return pengaturan ? `${pengaturan.semester} ${pengaturan.tahunAjaran}` : ''
 })
 
+const brandLogo = computed(() => data.value.pengaturan?.logo || '/logo.svg')
+
 function groupProgress(label: string) {
   const c = myProfile.value?.completeness
   if (!c) return null
@@ -46,10 +48,10 @@ function groupProgress(label: string) {
 }
 
 const toneClass: Record<string, string> = {
-  amber: 'bg-amber-500/20 text-amber-300',
-  emerald: 'bg-emerald-500/20 text-emerald-300',
-  rose: 'bg-rose-500/20 text-rose-300',
-  violet: 'bg-violet-500/20 text-violet-300',
+  amber: 'bg-amber-500/20 text-amber-100',
+  emerald: 'bg-emerald-500/20 text-emerald-100',
+  rose: 'bg-rose-500/20 text-rose-100',
+  violet: 'bg-violet-500/20 text-violet-100',
 }
 
 function isActive(path: string) {
@@ -72,18 +74,18 @@ function signOut() {
       <div
         class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20 backdrop-blur"
       >
-        <img src="/logo.svg" alt="" class="h-7 w-7" width="28" height="28" />
+        <img :src="brandLogo" alt="" class="h-7 w-7 object-contain" width="28" height="28" />
       </div>
       <div class="min-w-0 flex-1">
         <h1 class="truncate text-sm font-bold leading-tight tracking-tight">BKMA Al-Ikhlas</h1>
-        <p class="text-[10px] font-medium uppercase tracking-wide text-emerald-300">
+        <p class="text-[10px] font-medium uppercase tracking-wide text-emerald-100">
           Buku Kerja Guru
         </p>
       </div>
       <button
         v-if="mobile"
         type="button"
-        class="-mr-1 grid h-8 w-8 place-items-center rounded-lg text-emerald-200 transition hover:bg-white/10 hover:text-white"
+        class="-mr-1 grid h-8 w-8 place-items-center rounded-lg text-emerald-100 transition hover:bg-white/10 hover:text-white"
         aria-label="Tutup menu navigasi"
         @click="emit('close')"
       >
@@ -92,13 +94,13 @@ function signOut() {
     </div>
 
     <div class="mx-4 mt-4 rounded-xl border border-white/10 bg-white/5 p-3">
-      <p class="text-[10px] uppercase tracking-[0.12em] text-emerald-300/80">Tahun Ajaran</p>
+      <p class="text-[10px] uppercase tracking-[0.12em] text-emerald-100">Tahun Ajaran</p>
       <p class="mt-0.5 text-xs font-semibold">{{ semesterLabel }}</p>
       <div v-if="overall !== null" class="mt-2 flex items-center gap-2">
         <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-black/20">
           <div class="h-full rounded-full bg-emerald-300" :style="{ width: `${overall}%` }" />
         </div>
-        <span class="text-[10px] font-semibold text-emerald-200">{{ overall }}%</span>
+        <span class="text-[10px] font-semibold text-emerald-100">{{ overall }}%</span>
       </div>
     </div>
 
@@ -116,7 +118,7 @@ function signOut() {
       <template v-for="group in groups" :key="group.label">
         <div class="pt-3">
           <div
-            class="flex items-center justify-between px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-400/80"
+            class="flex items-center justify-between px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-100"
           >
             <span>{{ group.label }}</span>
             <span
@@ -144,19 +146,19 @@ function signOut() {
 
     <div class="m-3 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/10 p-2.5 backdrop-blur">
       <div
-        class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-300 to-emerald-500 text-[11px] font-bold text-emerald-900 ring-2 ring-white/20"
+        class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-300 to-emerald-400 text-[11px] font-bold text-emerald-950 ring-2 ring-white/20"
       >
         {{ user?.avatar || 'BK' }}
       </div>
       <div class="min-w-0 flex-1">
         <p class="truncate text-[11px] font-semibold">{{ user?.nama || 'Pengguna' }}</p>
-        <p class="truncate text-[10px] text-emerald-300">
+        <p class="truncate text-[10px] text-emerald-100">
           {{ role ? roleLabels[role] : '—' }}
         </p>
       </div>
       <button
         type="button"
-        class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-emerald-300 transition hover:bg-white/10 hover:text-white"
+        class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-emerald-100 transition hover:bg-white/10 hover:text-white"
         title="Keluar"
         aria-label="Keluar dari akun"
         @click="signOut"

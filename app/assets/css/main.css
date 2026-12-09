@@ -84,7 +84,7 @@ body {
   border-radius: 0.6rem;
   font-size: 0.82rem;
   font-weight: 500;
-  color: #a7f3d0;
+  color: #d1fae5;
   transition: background-color 0.2s, color 0.2s;
   cursor: pointer;
 }
@@ -117,7 +117,7 @@ body {
   padding: 0.4rem 0.8rem 0.4rem 2.35rem;
   border-radius: 0.45rem;
   font-size: 0.78rem;
-  color: #6ee7b7;
+  color: #d1fae5;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }
@@ -133,7 +133,7 @@ body {
 
 /* ---------- Cards ---------- */
 .card {
-  background: rgba(255, 255, 255, 0.92);
+  background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(226, 232, 240, 0.85);
   border-radius: 1rem;
@@ -174,12 +174,12 @@ body {
   cursor: not-allowed;
 }
 .btn-primary {
-  background: #059669;
+  background: #047857;
   color: #fff;
   box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.4);
 }
 .btn-primary:hover:not(:disabled) {
-  background: #047857;
+  background: #065f46;
   transform: translateY(-1px);
 }
 .btn-secondary {
@@ -277,7 +277,7 @@ body {
   .form-hint {
     margin-top: 0.3rem;
     font-size: 0.7rem;
-    color: #64748b;
+    color: #475569;
   }
   .form-error {
     margin-top: 0.3rem;
@@ -313,7 +313,7 @@ body {
 }
 .badge-amber {
   background: #fef3c7;
-  color: #b45309;
+  color: #92400e;
 }
 .badge-rose {
   background: #ffe4e6;
@@ -447,7 +447,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
-  color: #64748b;
+  color: #475569;
   border: 1px solid transparent;
   white-space: normal;
   line-height: 1.25;
@@ -456,7 +456,7 @@ body {
   background: #f1f5f9;
 }
 .tab-pill[aria-selected='true'] {
-  background: #059669;
+  background: #047857;
   color: #fff;
   box-shadow: 0 3px 8px -3px rgba(5, 150, 105, 0.5);
 }

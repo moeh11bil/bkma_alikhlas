@@ -1,12 +1,21 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 
 const data = useData()
+const { user } = useAuth()
 const toast = useToast()
 
-const rows = computed(() => data.value.promes.map((item) => ({ ...item })))
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myMapel = computed(() => myGuru.value?.mapel ?? '')
+
+const rows = computed(() => {
+  const source = myMapel.value
+    ? data.value.promes.filter((item) => item.mapel === myMapel.value)
+    : data.value.promes
+  return source.map((item) => ({ ...item }))
+})
 
 const stats = computed(() => [
   { label: 'Baris Program', value: rows.value.length, icon: 'calendar-days', tone: 'emerald' as const },
@@ -16,6 +25,7 @@ const stats = computed(() => [
 ])
 
 const columns = [
+  { key: 'mapel', label: 'Mata Pelajaran' },
   { key: 'semester', label: 'Semester', kind: 'badge' as const },
   { key: 'minggu', label: 'Minggu Ke-', align: 'center' as const },
   { key: 'materi', label: 'Materi Pokok' },
@@ -63,6 +73,7 @@ const weeks = Array.from({ length: 18 }, (_, index) => index + 1)
 <template>
   <CrudWorkspace
     :persist-table="'promes'"
+    :extra="{ mapel: myMapel }"
     title="Program Semester"
     subtitle="Petakan materi ke minggu pelaksanaan beserta rencana penilaian."
     eyebrow="Buku Kerja 2 · Administrasi"
@@ -74,7 +85,7 @@ const weeks = Array.from({ length: 18 }, (_, index) => index + 1)
     :fields="fields"
     :stats="stats"
     :filters="[{ key: 'semester', label: 'Semester', options: [{ value: 'Ganjil', label: 'Ganjil' }, { value: 'Genap', label: 'Genap' }] }]"
-    :search-keys="['materi', 'penilaian', 'minggu']"
+    :search-keys="['materi', 'penilaian', 'minggu', 'mapel']"
     search-placeholder="Cari materi atau rencana penilaian…"
     :initial="{ semester: 'Ganjil', jp: 4, minggu: '1–2' }"
     @save="save"
@@ -92,7 +103,7 @@ const weeks = Array.from({ length: 18 }, (_, index) => index + 1)
         <div class="scroll-thin overflow-x-auto p-4">
           <div class="flex min-w-[42rem] gap-1.5">
             <div v-for="week in weeks" :key="week" class="flex-1">
-              <div class="rounded-t-md bg-slate-100 py-1 text-center text-[10px] font-semibold text-slate-500">{{ week }}</div>
+              <div class="rounded-t-md bg-slate-100 py-1 text-center text-[10px] font-semibold text-slate-600">{{ week }}</div>
               <div class="mt-1 space-y-1">
                 <div
                   v-for="item in rows.filter((row) => row.minggu === String(week) || row.minggu === `${week - 1}–${week}`)"

@@ -127,7 +127,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
 
     <div class="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
       <div class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
           <AppIcon name="user-check" class="h-5 w-5" />
         </div>
         <div class="min-w-0 flex-1">
@@ -142,9 +142,9 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
       </div>
       <div class="card flex items-center justify-between gap-3 p-4">
         <div>
-          <p class="text-[10px] text-slate-400">Wali Kelas</p>
+          <p class="text-[10px] text-slate-600">Wali Kelas</p>
           <p class="text-xs font-semibold text-slate-800">{{ kelasInfo?.wali }}</p>
-          <p class="mt-0.5 text-[10px] text-slate-400">{{ kelasInfo?.ruang }} · {{ rows.length }} siswa</p>
+          <p class="mt-0.5 text-[10px] text-slate-600">{{ kelasInfo?.ruang }} · {{ rows.length }} siswa</p>
         </div>
         <span class="badge badge-green">{{ totalSesi }} sesi</span>
       </div>
@@ -163,7 +163,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
           <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[10px] font-bold text-amber-700">{{ row.persen }}%</span>
           <div class="min-w-0 flex-1">
             <p class="truncate text-xs font-semibold text-slate-700">{{ row.nama }}</p>
-            <p class="text-[10px] text-slate-400">{{ row.tidakHadir }} kali tidak hadir</p>
+            <p class="text-[10px] text-slate-600">{{ row.tidakHadir }} kali tidak hadir</p>
           </div>
         </div>
       </div>
@@ -172,7 +172,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
     <section class="card overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <p class="text-sm font-semibold text-slate-900">Daftar Kehadiran - {{ selectedKelas }}</p>
-        <span class="text-[11px] text-slate-400">Diurutkan dari ketidakhadiran tertinggi</span>
+        <span class="text-[11px] text-slate-600">Diurutkan dari ketidakhadiran tertinggi</span>
       </div>
       <DataTable
         :columns="[
@@ -190,7 +190,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
       >
         <template #cell-nama="{ row }">
           <div class="flex items-center gap-2">
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500">{{ row.gender }}</span>
+            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-600">{{ row.gender }}</span>
             <span class="font-medium text-slate-700">{{ row.nama }}</span>
           </div>
         </template>
@@ -206,7 +206,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
           <button v-if="!isKepala" type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
             <AppIcon name="pencil" class="h-3.5 w-3.5" /> Ubah
           </button>
-          <span v-else class="text-xs text-slate-400">—</span>
+          <span v-else class="text-xs text-slate-600">—</span>
         </template>
       </DataTable>
     </section>
@@ -229,7 +229,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
           <label class="form-label" for="wali-alpa">Alpa</label>
           <input id="wali-alpa" v-model.number="form.alpa" type="number" min="0" class="form-input" required />
         </div>
-        <p class="col-span-2 text-[11px] text-slate-400">
+        <p class="col-span-2 text-[11px] text-slate-600">
           Total sesi: {{ form.hadir + form.sakit + form.izin + form.alpa }}. Pastikan total sesuai dengan jumlah pertemuan.
         </p>
       </form>

@@ -156,7 +156,7 @@ async function remove(row: Record<string, any>) {
         </span>
         <div class="min-w-0">
           <p class="truncate font-medium text-slate-700">{{ row.nama }}</p>
-          <p class="truncate text-[10px] text-slate-400">NIP {{ row.nip }}</p>
+          <p class="truncate text-[10px] text-slate-600">NIP {{ row.nip }}</p>
         </div>
       </div>
     </template>
@@ -165,7 +165,7 @@ async function remove(row: Record<string, any>) {
         <span v-for="kelas in row.kelas" :key="kelas" class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
           {{ kelas }}
         </span>
-        <span v-if="!row.kelas.length" class="text-[11px] text-slate-400">-</span>
+        <span v-if="!row.kelas.length" class="text-[11px] text-slate-600">-</span>
       </div>
     </template>
   </CrudWorkspace>

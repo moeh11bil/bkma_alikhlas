@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed, ref } from 'vue'
 import { computeFinal, percent } from '~/utils/format'
 
@@ -7,8 +7,8 @@ const data = useData()
 const { user, role } = useAuth()
 
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? 'X IPA 1')
-const selectedMapel = ref(String(myGuru.value?.mapelId ?? 1))
+const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? '')
+const selectedMapel = ref(myGuru.value?.mapelId ? String(myGuru.value.mapelId) : '')
 
 const kelasOptions = computed(() => {
   if (role.value === 'kepala') {
@@ -145,7 +145,7 @@ const printLink = computed(() => {
           <div v-for="band in distribution" :key="band.label">
             <div class="mb-1 flex items-center justify-between text-[11px]">
               <span class="font-medium text-slate-600">{{ band.label }}</span>
-              <span class="text-slate-400">{{ band.count }} siswa</span>
+              <span class="text-slate-600">{{ band.count }} siswa</span>
             </div>
             <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
               <div class="h-full rounded-full" :class="band.tone" :style="{ width: `${percent(band.count, rows.length)}%` }" />
@@ -155,15 +155,15 @@ const printLink = computed(() => {
         <div class="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center">
           <div>
             <p class="text-lg font-bold text-emerald-700">{{ tertinggi }}</p>
-            <p class="text-[10px] text-slate-400">Tertinggi</p>
+            <p class="text-[10px] text-slate-600">Tertinggi</p>
           </div>
           <div>
             <p class="text-lg font-bold text-slate-700">{{ average }}</p>
-            <p class="text-[10px] text-slate-400">Rata-rata</p>
+            <p class="text-[10px] text-slate-600">Rata-rata</p>
           </div>
           <div>
-            <p class="text-lg font-bold text-rose-600">{{ terendah }}</p>
-            <p class="text-[10px] text-slate-400">Terendah</p>
+            <p class="text-lg font-bold text-rose-700">{{ terendah }}</p>
+            <p class="text-[10px] text-slate-600">Terendah</p>
           </div>
         </div>
       </SectionCard>
@@ -171,10 +171,10 @@ const printLink = computed(() => {
       <SectionCard title="Perlu Remedial" subtitle="Nilai terendah di kelas" icon="rotate-ccw">
         <div v-if="remedial.length" class="space-y-2.5">
           <div v-for="row in remedial" :key="row?.id" class="flex items-center gap-2.5 rounded-lg border border-rose-100 bg-rose-50/60 px-3 py-2">
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[10px] font-bold text-rose-600">{{ row?.final }}</span>
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[10px] font-bold text-rose-700">{{ row?.final }}</span>
             <div class="min-w-0 flex-1">
               <p class="truncate text-xs font-semibold text-slate-700">{{ row?.nama }}</p>
-              <p class="text-[10px] text-slate-400">Di bawah KKM {{ kkm }}</p>
+              <p class="text-[10px] text-slate-600">Di bawah KKM {{ kkm }}</p>
             </div>
             <span class="badge badge-rose">Remedial</span>
           </div>
@@ -186,7 +186,7 @@ const printLink = computed(() => {
     <section class="card overflow-hidden">
       <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <p class="text-sm font-semibold text-slate-900">Rincian Nilai per Siswa</p>
-        <span class="text-[11px] text-slate-400">{{ rows.length }} siswa</span>
+        <span class="text-[11px] text-slate-600">{{ rows.length }} siswa</span>
       </div>
       <DataTable
         :columns="[
@@ -206,7 +206,7 @@ const printLink = computed(() => {
           <span class="font-mono text-[11px] text-slate-500">{{ value }}</span>
         </template>
         <template #cell-final="{ value }">
-          <span class="font-bold" :class="Number(value) >= kkm ? 'text-emerald-700' : 'text-rose-600'">{{ value }}</span>
+          <span class="font-bold" :class="Number(value) >= kkm ? 'text-emerald-700' : 'text-rose-700'">{{ value }}</span>
         </template>
         <template #cell-status="{ row }">
           <StatusBadge :status="row.tuntas ? 'Tuntas' : 'Belum tuntas'" />

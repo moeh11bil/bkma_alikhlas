@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed, reactive, ref } from 'vue'
 import { percent } from '~/utils/format'
 
@@ -111,7 +111,7 @@ const kelasOptions = computed(() => {
 
     <div class="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
       <div class="card flex items-center gap-3 p-4">
-        <div class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
           <AppIcon name="user-check" class="h-5 w-5" />
         </div>
         <div class="min-w-0 flex-1">
@@ -125,7 +125,7 @@ const kelasOptions = computed(() => {
       <div class="card p-4">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-[10px] text-slate-400">Wali Kelas</p>
+            <p class="text-[10px] text-slate-600">Wali Kelas</p>
             <p class="text-xs font-semibold text-slate-800">{{ kelasInfo?.wali }}</p>
           </div>
           <span class="badge badge-green">{{ kelasInfo?.ruang }}</span>
@@ -136,7 +136,7 @@ const kelasOptions = computed(() => {
     <section class="card overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <p class="text-sm font-semibold text-slate-900">Daftar Hadir — {{ selectedKelas }}</p>
-        <span class="text-[11px] text-slate-400">{{ rows.length }} siswa · {{ totals.total }} catatan kehadiran</span>
+        <span class="text-[11px] text-slate-600">{{ rows.length }} siswa · {{ totals.total }} catatan kehadiran</span>
       </div>
       <DataTable
         :columns="[
@@ -154,7 +154,7 @@ const kelasOptions = computed(() => {
       >
         <template #cell-nama="{ row }">
           <div class="flex items-center gap-2">
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500">{{ row.gender }}</span>
+            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-600">{{ row.gender }}</span>
             <span class="font-medium text-slate-700">{{ row.nama }}</span>
           </div>
         </template>
@@ -170,7 +170,7 @@ const kelasOptions = computed(() => {
           <button v-if="!isKepala" type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
             <AppIcon name="pencil" class="h-3.5 w-3.5" /> Ubah
           </button>
-          <span v-else class="text-xs text-slate-400">—</span>
+          <span v-else class="text-xs text-slate-600">—</span>
         </template>
       </DataTable>
     </section>
@@ -193,7 +193,7 @@ const kelasOptions = computed(() => {
           <label class="form-label" for="alpa">Alpa</label>
           <input id="alpa" v-model.number="form.alpa" type="number" min="0" class="form-input" required />
         </div>
-        <p class="col-span-2 text-[11px] text-slate-400">
+        <p class="col-span-2 text-[11px] text-slate-600">
           Total pertemuan: {{ form.hadir + form.sakit + form.izin + form.alpa }} sesi.
         </p>
       </form>

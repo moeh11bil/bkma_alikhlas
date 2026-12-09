@@ -27,6 +27,7 @@ export interface CrudField {
   min?: number
   max?: number
   step?: number
+  hidden?: boolean
 }
 
 export interface CrudFilter {
@@ -129,6 +130,10 @@ const hasFilters = computed(
     !!search.value ||
     Object.values(filterState).some((value) => value !== '' && value !== null && value !== undefined)
 )
+
+// Hidden fields tetap ikut dihitung dan dikirim saat simpan, tetapi tidak
+// ditampilkan di formulir karena nilainya diisi otomatis oleh slot form-extra.
+const visibleFields = computed(() => (props.fields ?? []).filter((field) => !field.hidden))
 
 const filtered = computed(() => {
   const term = search.value.trim().toLowerCase()
@@ -331,7 +336,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
       <div class="space-y-3 border-b border-slate-100 p-4">
         <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center">
           <div class="relative min-w-0 flex-1">
-            <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-400">
+            <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-600">
               <AppIcon name="search" class="h-4 w-4" />
             </span>
             <label class="visually-hidden" for="crud-search">Cari data</label>
@@ -372,7 +377,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
           <span>
             Menampilkan <strong class="text-slate-600">{{ filtered.length }}</strong> dari
             {{ rows.length }} data
@@ -472,7 +477,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
                   </div>
                   <div v-else-if="column.kind === 'sub'" class="min-w-0">
                     <p class="break-words font-medium text-slate-700">{{ cellText(column, row) }}</p>
-                    <p v-if="column.subKey" class="break-words text-[10px] leading-snug text-slate-400">
+                    <p v-if="column.subKey" class="break-words text-[10px] leading-snug text-slate-600">
                       {{ row[column.subKey] }}
                     </p>
                   </div>
@@ -500,7 +505,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
                   <button
                     v-if="allowEdit && fields?.length"
                     type="button"
-                    class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700"
+                    class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
                     title="Ubah"
                     aria-label="Ubah data"
                     @click.stop="openEdit(row)"
@@ -510,7 +515,7 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
                   <button
                     v-if="allowDelete"
                     type="button"
-                    class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                    class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-rose-50 hover:text-rose-700"
                     title="Hapus"
                     aria-label="Hapus data"
                     @click.stop="remove(row)"
@@ -562,13 +567,13 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
     >
       <form id="crud-form" ref="formRef" class="grid gap-4 sm:grid-cols-2" @submit.prevent="submit">
         <div
-          v-for="field in fields"
+          v-for="field in visibleFields"
           :key="field.key"
           :class="field.span === 2 || field.type === 'textarea' || field.type === 'checkbox-group' ? 'sm:col-span-2' : ''"
         >
           <label v-if="field.type !== 'checkbox'" :for="`field-${field.key}`" class="form-label">
             {{ field.label }}
-            <span v-if="field.required" class="text-rose-500">*</span>
+            <span v-if="field.required" class="text-rose-700">*</span>
           </label>
 
           <select

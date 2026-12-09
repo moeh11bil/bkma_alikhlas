@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed, reactive, ref } from 'vue'
 import { nextId } from '~/composables/useData'
 import { formatDate } from '~/utils/format'
@@ -114,10 +114,10 @@ const monthGroups = computed(() => {
 
     <template #before>
       <div class="grid gap-3 lg:grid-cols-[1.55fr_1fr]">
-        <div class="card overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-600 p-5 text-white">
+        <div class="card overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-700 p-5 text-white">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-200">Semester Aktif</p>
+              <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-white">Semester Aktif</p>
               <h2 class="mt-1 break-words text-xl font-bold leading-tight sm:text-2xl">{{ data.kaldik.semester }} {{ data.kaldik.tahun }}</h2>
             </div>
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20">
@@ -126,16 +126,16 @@ const monthGroups = computed(() => {
           </div>
           <div class="mt-5 flex items-center gap-3 text-[11px]">
             <div class="rounded-lg bg-white/10 px-3 py-2">
-              <p class="text-emerald-200">Awal</p>
+              <p class="text-white/80">Awal</p>
               <p class="font-semibold">{{ formatDate(data.kaldik.awal) }}</p>
             </div>
-            <AppIcon name="arrow-right" class="h-4 w-4 text-emerald-300" />
+            <AppIcon name="arrow-right" class="h-4 w-4 text-emerald-100" />
             <div class="rounded-lg bg-white/10 px-3 py-2">
-              <p class="text-emerald-200">Akhir</p>
+              <p class="text-white/80">Akhir</p>
               <p class="font-semibold">{{ formatDate(data.kaldik.akhir) }}</p>
             </div>
           </div>
-          <p class="mt-4 flex items-center gap-1.5 text-[11px] text-emerald-100/80">
+          <p class="mt-4 flex items-center gap-1.5 text-[11px] text-white/90">
             <AppIcon name="info" class="h-3.5 w-3.5" /> {{ rows.length }} agenda tercatat pada semester ini
           </p>
         </div>
@@ -144,12 +144,12 @@ const monthGroups = computed(() => {
           <p class="text-xs font-semibold text-slate-800">Sorotan Terdekat</p>
           <ul class="mt-2.5 space-y-2">
             <li v-for="event in rows.slice(0, 3)" :key="event.id" class="flex items-start gap-2.5">
-              <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500">
+              <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
                 <AppIcon :name="event.jenis === 'Asesmen' ? 'clipboard-check' : event.jenis.includes('Libur') ? 'calendar-check' : 'calendar'" class="h-3.5 w-3.5" />
               </div>
               <div class="min-w-0">
                 <p class="truncate text-[11px] font-semibold text-slate-700">{{ event.judul }}</p>
-                <p class="text-[10px] text-slate-400">{{ formatDate(event.tanggal, true) }}</p>
+                <p class="text-[10px] text-slate-600">{{ formatDate(event.tanggal, true) }}</p>
               </div>
             </li>
           </ul>
@@ -165,11 +165,11 @@ const monthGroups = computed(() => {
         </div>
         <div class="scroll-thin flex gap-3 overflow-x-auto p-4">
           <div v-for="group in monthGroups" :key="group.label" class="min-w-[13rem] flex-1 rounded-xl border border-slate-100 bg-slate-50/50 p-3">
-            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">{{ group.label }}</p>
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-600">{{ group.label }}</p>
             <ul class="mt-2 space-y-2">
               <li v-for="event in group.items" :key="event.id" class="rounded-lg bg-white p-2 shadow-sm">
                 <p class="text-[11px] font-semibold leading-snug text-slate-700">{{ event.judul }}</p>
-                <p class="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400">
+                <p class="mt-0.5 flex items-center gap-1 text-[10px] text-slate-600">
                   <span class="h-1.5 w-1.5 rounded-full" :class="event.jenis === 'Asesmen' ? 'bg-amber-400' : event.jenis.includes('Libur') ? 'bg-rose-400' : 'bg-emerald-400'" />
                   {{ formatDate(event.tanggal) }} · {{ event.jenis }}
                 </p>

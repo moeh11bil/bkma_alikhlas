@@ -141,7 +141,7 @@ async function remove(row: Record<string, any>) {
         </span>
         <div class="min-w-0">
           <p class="truncate font-medium text-slate-700">{{ row.nama }}</p>
-          <p class="truncate text-[10px] text-slate-400">{{ row.kelasNama }} · {{ row.status }}</p>
+          <p class="truncate text-[10px] text-slate-600">{{ row.kelasNama }} · {{ row.status }}</p>
         </div>
       </div>
     </template>

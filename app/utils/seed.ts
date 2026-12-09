@@ -571,19 +571,19 @@ const alokasi = [
 ]
 
 const prota = [
-  { id: 1, semester: 'Ganjil', materi: 'Eksponen dan Logaritma', alokasi: 16, status: 'Selesai' },
-  { id: 2, semester: 'Ganjil', materi: 'Persamaan dan Fungsi Kuadrat', alokasi: 20, status: 'Selesai' },
-  { id: 3, semester: 'Genap', materi: 'Trigonometri', alokasi: 24, status: 'Draft' },
-  { id: 4, semester: 'Genap', materi: 'Statistika', alokasi: 18, status: 'Draft' },
+  { id: 1, mapel: 'Matematika', semester: 'Ganjil', materi: 'Eksponen dan Logaritma', alokasi: 16, status: 'Selesai' },
+  { id: 2, mapel: 'Matematika', semester: 'Ganjil', materi: 'Persamaan dan Fungsi Kuadrat', alokasi: 20, status: 'Selesai' },
+  { id: 3, mapel: 'Matematika', semester: 'Genap', materi: 'Trigonometri', alokasi: 24, status: 'Draft' },
+  { id: 4, mapel: 'Matematika', semester: 'Genap', materi: 'Statistika', alokasi: 18, status: 'Draft' },
 ]
 
 const promes = [
-  { id: 1, semester: 'Ganjil', minggu: '1–2', materi: 'Eksponen', jp: 4, penilaian: 'Kuis' },
-  { id: 2, semester: 'Ganjil', minggu: '3–4', materi: 'Logaritma', jp: 4, penilaian: 'Tugas' },
-  { id: 3, semester: 'Ganjil', minggu: '5–6', materi: 'Persamaan Kuadrat', jp: 4, penilaian: 'Tes tertulis' },
-  { id: 4, semester: 'Ganjil', minggu: '7–8', materi: 'Fungsi Kuadrat', jp: 4, penilaian: 'Unjuk kerja' },
-  { id: 5, semester: 'Genap', minggu: '1–2', materi: 'Trigonometri Dasar', jp: 4, penilaian: 'Kuis' },
-  { id: 6, semester: 'Genap', minggu: '3–4', materi: 'Identitas Trigonometri', jp: 4, penilaian: 'Tugas' },
+  { id: 1, mapel: 'Matematika', semester: 'Ganjil', minggu: '1–2', materi: 'Eksponen', jp: 4, penilaian: 'Kuis' },
+  { id: 2, mapel: 'Matematika', semester: 'Ganjil', minggu: '3–4', materi: 'Logaritma', jp: 4, penilaian: 'Tugas' },
+  { id: 3, mapel: 'Matematika', semester: 'Ganjil', minggu: '5–6', materi: 'Persamaan Kuadrat', jp: 4, penilaian: 'Tes tertulis' },
+  { id: 4, mapel: 'Matematika', semester: 'Ganjil', minggu: '7–8', materi: 'Fungsi Kuadrat', jp: 4, penilaian: 'Unjuk kerja' },
+  { id: 5, mapel: 'Matematika', semester: 'Genap', minggu: '1–2', materi: 'Trigonometri Dasar', jp: 4, penilaian: 'Kuis' },
+  { id: 6, mapel: 'Matematika', semester: 'Genap', minggu: '3–4', materi: 'Identitas Trigonometri', jp: 4, penilaian: 'Tugas' },
 ]
 
 const kodeEtik = [
@@ -720,7 +720,333 @@ const pdfLogs = [
   { id: 3, modul: 'Rekap Semua Guru', guru: 'Drs. H. Abdul Rahman, M.Pd', waktu: '2026-12-05 10:00', ukuran: '1,8 MB', status: 'Berhasil' },
 ]
 
+// Data contoh untuk mata pelajaran selain Matematika. Matematika punya data
+// rinci tersendiri di atas; guru mapel lain hanya menerima data yang sesuai
+// dengan mapel dan kelas yang benar-benar mereka ampu.
+interface SubjectTopic {
+  materi: string[]
+  indikator: string[]
+  soal: string[]
+}
+
+const subjectTopics: Record<string, SubjectTopic> = {
+  'Bahasa Indonesia': {
+    materi: ['Teks Laporan Hasil Observasi', 'Teks Eksposisi', 'Teks Anekdot', 'Teks Negosiasi'],
+    indikator: [
+      'Mengidentifikasi struktur dan kaidah teks laporan hasil observasi',
+      'Menganalisis gagasan pokok dan pendukung teks eksposisi',
+      'Menilai kritik, sindiran, dan humor dalam teks anekdot',
+      'Menyusun teks negosiasi secara tertulis sesuai konteks',
+    ],
+    soal: [
+      'Menentukan struktur teks laporan hasil observasi',
+      'Mengidentifikasi kalimat fakta dan opini pada teks',
+      'Menganalisis makna tersirat dalam teks anekdot',
+      'Menentukan bagian orientasi teks negosiasi',
+      'Menyimpulkan gagasan utama teks eksposisi',
+    ],
+  },
+  'Bahasa Inggris': {
+    materi: ['Announcement Text', 'Narrative Text', 'Descriptive Text', 'Procedure Text'],
+    indikator: [
+      'Mengidentifikasi tujuan komunikatif dan struktur announcement',
+      'Menganalisis alur dan pesan moral narrative text',
+      'Mendeskripsikan objek secara rinci dalam descriptive text',
+      'Menyusun langkah-langkah procedure text secara runtut',
+    ],
+    soal: [
+      'Menentukan tujuan penulisan announcement text',
+      'Mengidentifikasi konflik pada narrative text',
+      'Menemukan ciri kebahasaan descriptive text',
+      'Mengurutkan langkah pada procedure text',
+      'Menyimpulkan pesan moral sebuah cerita',
+    ],
+  },
+  Fisika: {
+    materi: ['Pengukuran dan Besaran', 'Kinematika Gerak Lurus', 'Hukum Newton tentang Gerak', 'Usaha dan Energi'],
+    indikator: [
+      'Menggunakan alat ukur dan melaporkan hasil dengan angka penting',
+      'Menganalisis grafik gerak lurus berubah beraturan',
+      'Menerapkan hukum Newton pada sistem benda',
+      'Menghitung usaha dan perubahan energi mekanik',
+    ],
+    soal: [
+      'Menentukan hasil pengukuran dengan angka penting',
+      'Menghitung percepatan dari grafik kecepatan-waktu',
+      'Menganalisis gaya gesek pada bidang miring',
+      'Menghitung energi kinetik dan potensial',
+      'Menerapkan hukum kekekalan energi mekanik',
+    ],
+  },
+  Kimia: {
+    materi: ['Struktur Atom', 'Sistem Periodik Unsur', 'Ikatan Kimia', 'Stoikiometri'],
+    indikator: [
+      'Menjelaskan konfigurasi elektron dan bilangan kuantum',
+      'Menganalisis tren sifat periodik unsur',
+      'Menentukan jenis ikatan berdasarkan elektronegativitas',
+      'Menyelesaikan perhitungan stoikiometri reaksi',
+    ],
+    soal: [
+      'Menentukan konfigurasi elektron suatu unsur',
+      'Membandingkan jari-jari atom dalam satu golongan',
+      'Memprediksi jenis ikatan senyawa',
+      'Menghitung mol dari massa zat',
+      'Menentukan pereaksi pembatas pada reaksi',
+    ],
+  },
+  Biologi: {
+    materi: ['Ruang Lingkup Biologi', 'Keanekaragaman Hayati', 'Sel dan Organel', 'Sistem Gerak Manusia'],
+    indikator: [
+      'Menjelaskan objek dan permasalahan biologi pada berbagai tingkat organisasi',
+      'Menganalisis keanekaragaman hayati Indonesia',
+      'Mengidentifikasi struktur dan fungsi organel sel',
+      'Menjelaskan mekanisme kerja sistem gerak manusia',
+    ],
+    soal: [
+      'Menentukan tingkat organisasi kehidupan',
+      'Mengidentifikasi ancaman keanekaragaman hayati',
+      'Membedakan sel prokariotik dan eukariotik',
+      'Menjelaskan fungsi mitokondria',
+      'Menganalisis mekanisme kontraksi otot',
+    ],
+  },
+  PAI: {
+    materi: ['Kewajiban Menuntut Ilmu', 'Iman kepada Allah', 'Akhlak Terpuji', 'Fikih Ibadah'],
+    indikator: [
+      'Menganalisis dalil kewajiban menuntut ilmu',
+      'Menjelaskan makna iman kepada Allah melalui Asmaul Husna',
+      'Menerapkan akhlak terpuji dalam kehidupan sehari-hari',
+      'Menjelaskan tata cara ibadah sesuai fikih',
+    ],
+    soal: [
+      'Menemukan dalil tentang kewajiban menuntut ilmu',
+      'Menjelaskan kandungan makna Asmaul Husna',
+      'Menentukan contoh akhlak terpuji',
+      'Mengurutkan tata cara ibadah yang benar',
+      'Menerapkan adab menuntut ilmu',
+    ],
+  },
+  Ekonomi: {
+    materi: ['Kebutuhan dan Kelangkaan', 'Kegiatan Ekonomi', 'Permintaan dan Penawaran', 'Keseimbangan Pasar'],
+    indikator: [
+      'Membedakan kebutuhan dan keinginan serta penyebab kelangkaan',
+      'Menganalisis peran pelaku kegiatan ekonomi',
+      'Menerapkan hukum permintaan dan penawaran',
+      'Menentukan harga keseimbangan pasar',
+    ],
+    soal: [
+      'Mengidentifikasi jenis kebutuhan manusia',
+      'Menjelaskan peran rumah tangga produsen',
+      'Menganalisis pergeseran kurva permintaan',
+      'Menghitung harga keseimbangan pasar',
+      'Menerapkan konsep elastisitas permintaan',
+    ],
+  },
+}
+
+function buildSubjectData() {
+  const extra = {
+    analisis: [] as Array<Record<string, any>>,
+    silabus: [] as Array<Record<string, any>>,
+    kkm: [] as Array<Record<string, any>>,
+    rpp: [] as Array<Record<string, any>>,
+    jurnal: [] as Array<Record<string, any>>,
+    jadwal: [] as Array<Record<string, any>>,
+    butirSoal: [] as Array<Record<string, any>>,
+    remedial: [] as Array<Record<string, any>>,
+    dayaSerap: [] as Array<Record<string, any>>,
+    prota: [] as Array<Record<string, any>>,
+    promes: [] as Array<Record<string, any>>,
+    nilai: [] as Array<Record<string, any>>,
+  }
+
+  const nilaiMapelSeeded = new Set(nilai.map((item) => item.mapelId))
+  const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']
+  const slots = ['07.00–08.30', '08.30–10.00', '10.15–11.45', '13.00–14.30']
+  const statuses = ['Selesai', 'Selesai', 'Draft', 'Draft']
+  const pick = (list: string[], index: number) => list[index % list.length]
+  const kelasByName = new Map(kelas.map((item) => [item.nama, item]))
+  const siswaByKelas = new Map<string, typeof siswa>()
+  for (const item of kelas) {
+    siswaByKelas.set(item.nama, siswa.filter((s) => s.kelasId === item.id))
+  }
+
+  let seq = 1000
+  const nid = () => seq++
+
+  for (const g of guru) {
+    if (g.mapel === 'Matematika') continue
+    const topic = subjectTopics[g.mapel]
+    if (!topic) continue
+    const kelasAjar: string[] = Array.isArray(g.kelas) ? g.kelas : []
+    if (!kelasAjar.length) continue
+    const primary = kelasAjar[0]
+    const primarySiswa = siswaByKelas.get(primary) ?? []
+    const totalSiswa = primarySiswa.length || 8
+
+    topic.materi.forEach((materi, i) => {
+      extra.analisis.push({
+        id: nid(),
+        mapel: g.mapel,
+        kelas: pick(kelasAjar, i),
+        semester: i < 2 ? 'Ganjil' : 'Genap',
+        kd: `3.${i + 1}`,
+        kompetensi: `Memahami ${materi.toLowerCase()}`,
+        indikator: pick(topic.indikator, i),
+        status: pick(statuses, i),
+      })
+      extra.silabus.push({
+        id: nid(),
+        mapel: g.mapel,
+        kelas: pick(kelasAjar, i),
+        kd: `3.${i + 1}`,
+        materi,
+        kegiatan: `Menganalisis ${materi.toLowerCase()} melalui diskusi dan latihan kontekstual`,
+        penilaian: pick(['Tes tertulis & penugasan', 'Unjuk kerja & observasi', 'Kuis & tugas mandiri', 'Proyek kelompok'], i),
+        alokasi: 8 + i * 2,
+        status: pick(statuses, i),
+      })
+      extra.prota.push({
+        id: nid(),
+        mapel: g.mapel,
+        semester: i < 2 ? 'Ganjil' : 'Genap',
+        materi,
+        alokasi: 12 + i * 4,
+        status: pick(statuses, i),
+      })
+      extra.promes.push({
+        id: nid(),
+        mapel: g.mapel,
+        semester: i < 2 ? 'Ganjil' : 'Genap',
+        minggu: `${(i % 2) * 2 + 1}–${(i % 2) * 2 + 2}`,
+        materi,
+        jp: 4,
+        penilaian: pick(['Kuis', 'Tugas', 'Tes tertulis', 'Unjuk kerja'], i),
+      })
+    })
+
+    kelasAjar.forEach((namaKelas, i) => {
+      extra.kkm.push({
+        id: nid(),
+        mapel: g.mapel,
+        kelas: namaKelas,
+        kkm: 75,
+        kompleksitas: 70 + (i % 3) * 3,
+        dayaDukung: 78 + (i % 3) * 2,
+        intake: 76 + (i % 3) * 2,
+      })
+    })
+
+    ;[0, 1, 2].forEach((i) => {
+      const materi = pick(topic.materi, i)
+      const kelasNama = pick(kelasAjar, i)
+      extra.rpp.push({
+        id: nid(),
+        guruId: g.id,
+        pertemuan: i + 1,
+        mapel: g.mapel,
+        kelas: kelasNama,
+        materi,
+        file: i < 2 ? `RPP-${g.id}-${i + 1}-${materi.replace(/[^a-zA-Z0-9]+/g, '-')}.pdf` : '',
+        tipe: i < 2 ? 'PDF' : '',
+        ukuran: i < 2 ? '1,1 MB' : '',
+        tanggal: i < 2 ? `2026-07-2${i + 1}` : '',
+        status: i < 2 ? 'Ada' : 'Kosong',
+      })
+      extra.jurnal.push({
+        id: nid(),
+        guruId: g.id,
+        tanggal: `2026-12-0${5 - i}`,
+        kelas: kelasNama,
+        mapel: g.mapel,
+        materi,
+        metode: pick(['Diskusi kelompok', 'Problem based learning', 'Ceramah & latihan terbimbing'], i),
+        hadir: Math.max(0, totalSiswa - (i % 3)),
+        total: totalSiswa,
+        catatan: i === 0
+          ? 'Pembelajaran berjalan lancar.'
+          : i === 1
+            ? 'Siswa antusias mengikuti kegiatan.'
+            : 'Perlu pendampingan tambahan bagi beberapa siswa.',
+      })
+      extra.jadwal.push({
+        id: nid(),
+        guruId: g.id,
+        hari: pick(days, i),
+        jam: pick(slots, i),
+        kelas: kelasNama,
+        mapel: g.mapel,
+        ruang: kelasByName.get(kelasNama)?.ruang ?? 'R-101',
+      })
+    })
+
+    topic.soal.forEach((indikator, i) => {
+      extra.butirSoal.push({
+        id: nid(),
+        no: i + 1,
+        mapel: g.mapel,
+        kelas: primary,
+        indikator,
+        tingkat: pick(['Mudah', 'Sedang', 'Sulit'], i),
+        dayaBeda: pick(['Baik', 'Cukup', 'Perlu revisi'], i),
+        validitas: i === 2 ? 'Revisi' : 'Valid',
+        benar: Math.max(0, totalSiswa - ((i * 3) % 6)),
+        total: totalSiswa,
+      })
+    })
+
+    primarySiswa.slice(0, 3).forEach((s, i) => {
+      const awal = 62 + i * 4
+      extra.remedial.push({
+        id: nid(),
+        siswaId: s.id,
+        mapel: g.mapel,
+        kelas: primary,
+        jenis: i === 1 ? 'Pengayaan' : 'Remedial',
+        nilaiAwal: i === 1 ? 88 : awal,
+        nilaiAkhir: i === 1 ? 93 : awal + 10,
+        status: i === 2 ? 'Belum tuntas' : i === 1 ? 'Selesai' : 'Tuntas',
+        tanggal: `2026-11-2${5 - i}`,
+      })
+    })
+
+    topic.materi.slice(0, 4).forEach((materi, i) => {
+      const persen = 68 + ((i * 7) % 18)
+      extra.dayaSerap.push({
+        id: nid(),
+        mapel: g.mapel,
+        kelas: primary,
+        materi: materi.split(' ').slice(0, 2).join(' '),
+        persen,
+        tuntas: Math.round((totalSiswa * persen) / 100),
+        total: totalSiswa,
+      })
+    })
+
+    if (!nilaiMapelSeeded.has(g.mapelId)) {
+      for (const namaKelas of kelasAjar) {
+        for (const s of siswaByKelas.get(namaKelas) ?? []) {
+          extra.nilai.push({
+            id: nid(),
+            siswaId: s.id,
+            kelasId: s.kelasId,
+            mapelId: g.mapelId,
+            tugas: 72 + ((s.id * 7) % 20),
+            uts: 70 + ((s.id * 5) % 22),
+            uas: 71 + ((s.id * 3) % 21),
+          })
+        }
+      }
+    }
+  }
+
+  return extra
+}
+
+const subjectData = buildSubjectData()
+
 export function seedData() {
+  const kepala = users.find((item) => item.role === 'kepala')
   return {
     version: DATA_VERSION,
     mapel,
@@ -728,28 +1054,32 @@ export function seedData() {
     siswa,
     guru,
     users,
-    jurnal,
-    jadwal,
-    analisis,
-    silabus,
-    rpp,
-    kkm,
+    jurnal: [...jurnal, ...subjectData.jurnal],
+    jadwal: [...jadwal, ...subjectData.jadwal],
+    analisis: [...analisis, ...subjectData.analisis],
+    silabus: [...silabus, ...subjectData.silabus],
+    rpp: [...rpp, ...subjectData.rpp],
+    kkm: [...kkm, ...subjectData.kkm],
     kaldik,
     alokasi,
-    prota,
-    promes,
+    prota: [...prota, ...subjectData.prota],
+    promes: [...promes, ...subjectData.promes],
     kodeEtik,
-    nilai,
+    nilai: [...nilai, ...subjectData.nilai],
     kehadiranSiswa,
-    butirSoal,
-    remedial,
-    dayaSerap,
+    butirSoal: [...butirSoal, ...subjectData.butirSoal],
+    remedial: [...remedial, ...subjectData.remedial],
+    dayaSerap: [...dayaSerap, ...subjectData.dayaSerap],
     evaluasi,
     tindakLanjut,
     agendaKelas,
     persetujuan,
     konfigurasiCetak,
-    pengaturan,
+    pengaturan: {
+      ...pengaturan,
+      kepala: kepala?.nama ?? pengaturan.kepala,
+      nipKepala: kepala?.nip ?? pengaturan.nipKepala,
+    },
     kegiatanTerbaru,
     ttdAudit,
     pdfLogs,

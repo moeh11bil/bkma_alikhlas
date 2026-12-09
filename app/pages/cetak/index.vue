@@ -139,7 +139,7 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
       </div>
       <div class="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="relative min-w-0 flex-1">
-          <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-400">
+          <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-600">
             <AppIcon name="search" class="h-4 w-4" />
           </span>
           <label class="visually-hidden" for="cetak-search">Cari dokumen</label>
@@ -165,7 +165,7 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
         <section v-for="section in grouped" :key="section.label" class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-slate-800">{{ section.label }}</h2>
-            <span class="text-[11px] text-slate-400">{{ section.items.length }} dokumen</span>
+            <span class="text-[11px] text-slate-600">{{ section.items.length }} dokumen</span>
           </div>
           <div class="grid gap-3 sm:grid-cols-2">
             <NuxtLink
@@ -175,7 +175,7 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
               class="card group flex flex-col gap-2.5 p-4 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
             >
               <div class="flex items-start justify-between gap-2">
-                <div class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-600 group-hover:text-white">
+                <div class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 transition group-hover:bg-emerald-700 group-hover:text-white">
                   <AppIcon :name="definition.icon" class="h-5 w-5" />
                 </div>
                 <span class="badge badge-slate text-[9px]">{{ definition.orientation === 'landscape' ? 'Landscape' : 'Portrait' }}</span>
@@ -185,7 +185,7 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
                 <p class="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">{{ definition.description }}</p>
               </div>
               <div class="mt-auto flex flex-wrap items-center gap-1">
-                <span v-for="pihak in definition.pihak" :key="pihak" class="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-medium text-slate-500">
+                <span v-for="pihak in definition.pihak" :key="pihak" class="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-medium text-slate-600">
                   {{ pihak.replace('_', ' ') }}
                 </span>
                 <span class="ml-auto inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
@@ -216,27 +216,27 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
             </div>
           </div>
           <dl class="mt-3 space-y-2 text-[11px]">
-            <div class="flex justify-between gap-2"><dt class="text-slate-400">Kepala</dt><dd class="text-right font-medium text-slate-700">{{ data.pengaturan.kepala }}</dd></div>
-            <div class="flex justify-between gap-2"><dt class="text-slate-400">Tahun Ajaran</dt><dd class="text-right font-medium text-slate-700">{{ data.pengaturan.tahunAjaran }}</dd></div>
-            <div class="flex justify-between gap-2"><dt class="text-slate-400">Tempat Cetak</dt><dd class="text-right font-medium text-slate-700">{{ data.pengaturan.tempatCetak }}</dd></div>
-            <div class="flex justify-between gap-2"><dt class="text-slate-400">Tanggal</dt><dd class="text-right font-medium text-slate-700">{{ formatDate(new Date()) }}</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Kepala</dt><dd class="text-right font-medium text-slate-700">{{ data.pengaturan.kepala }}</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Tahun Ajaran</dt><dd class="text-right font-medium text-slate-700">{{ data.pengaturan.tahunAjaran }}</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Tempat Cetak</dt><dd class="text-right font-medium text-slate-700">{{ data.pengaturan.tempatCetak }}</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Tanggal</dt><dd class="text-right font-medium text-slate-700">{{ formatDate(new Date()) }}</dd></div>
           </dl>
         </SectionCard>
 
         <SectionCard title="Riwayat Cetak" icon="history">
           <ul class="space-y-2.5">
             <li v-for="log in logs" :key="log.id" class="flex items-start gap-2.5">
-              <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500">
+              <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
                 <AppIcon name="file-text" class="h-3.5 w-3.5" />
               </span>
               <div class="min-w-0 flex-1">
                 <p class="break-words text-[11px] font-medium leading-snug text-slate-700">{{ log.modul }}</p>
-                <p class="break-words text-[10px] leading-snug text-slate-400">{{ log.guru }}</p>
-                <p class="text-[10px] text-slate-400">{{ log.waktu }} / {{ log.ukuran }}</p>
+                <p class="break-words text-[10px] leading-snug text-slate-600">{{ log.guru }}</p>
+                <p class="text-[10px] text-slate-600">{{ log.waktu }} / {{ log.ukuran }}</p>
               </div>
               <StatusBadge :status="log.status" />
             </li>
-            <li v-if="!logs.length" class="py-4 text-center text-[11px] text-slate-400">Belum ada riwayat cetak.</li>
+            <li v-if="!logs.length" class="py-4 text-center text-[11px] text-slate-600">Belum ada riwayat cetak.</li>
           </ul>
         </SectionCard>
 
@@ -244,7 +244,7 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
           <p class="flex items-center gap-2 text-xs font-semibold text-emerald-800">
             <AppIcon name="sparkles" class="h-4 w-4" /> Cetak sekali, tanda tangan otomatis
           </p>
-          <p class="mt-1 text-[11px] leading-relaxed text-emerald-700/80">
+          <p class="mt-1 text-[11px] leading-relaxed text-emerald-700">
             TTD guru, wali kelas, dan kepala madrasah disisipkan sesuai modul. Pastikan TTD sudah
             diatur pada halaman profil sebelum mencetak.
           </p>

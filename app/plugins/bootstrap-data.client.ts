@@ -1,6 +1,7 @@
 export default defineNuxtPlugin(async () => {
   const data = useState('bkma-data')
   const session = useSessionUser()
+  const impersonator = useImpersonator()
   const loadError = useState<string | null>('bkma-load-error', () => null)
 
   try {
@@ -13,6 +14,7 @@ export default defineNuxtPlugin(async () => {
     } else {
       session.value = null
     }
+    impersonator.value = res?.impersonator ?? null
     loadError.value = null
   } catch (error: any) {
     const status = error?.statusCode ?? error?.response?.status

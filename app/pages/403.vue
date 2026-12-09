@@ -4,10 +4,10 @@ const { user } = useAuth()
 
 <template>
   <div class="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center text-center">
-    <div class="grid h-16 w-16 place-items-center rounded-2xl bg-rose-50 text-rose-600">
+    <div class="grid h-16 w-16 place-items-center rounded-2xl bg-rose-50 text-rose-700">
       <AppIcon name="shield" class="h-7 w-7" />
     </div>
-    <p class="mt-5 text-[10px] font-bold uppercase tracking-[0.16em] text-rose-600">Akses ditolak</p>
+    <p class="mt-5 text-[10px] font-bold uppercase tracking-[0.16em] text-rose-700">Akses ditolak</p>
     <h1 class="mt-1 break-words text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Halaman ini bukan untuk peran Anda</h1>
     <p class="mt-2 text-sm leading-relaxed text-slate-500">
       Akun <strong>{{ user?.nama }}</strong> tidak memiliki izin membuka halaman tersebut.

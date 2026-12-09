@@ -200,7 +200,7 @@ const stats = computed(() => [
         <section v-for="group in groups" :key="group.label" class="card overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
             <div class="flex items-center gap-2.5">
-              <div class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+              <div class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
                 <AppIcon name="folder-open" class="h-4 w-4" />
               </div>
               <div>
@@ -227,7 +227,7 @@ const stats = computed(() => [
               class="flex cursor-pointer items-start gap-3 px-4 py-3 transition hover:bg-slate-50/80"
             >
               <input v-model="selected" type="checkbox" :value="definition.slug" class="form-check mt-0.5" />
-              <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500">
+              <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
                 <AppIcon :name="definition.icon" class="h-4 w-4" />
               </div>
               <div class="min-w-0 flex-1">
@@ -240,7 +240,7 @@ const stats = computed(() => [
                   <span
                     v-for="pihak in definition.pihak"
                     :key="pihak"
-                    class="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-medium text-slate-500"
+                    class="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-medium text-slate-600"
                   >
                     {{ pihak.replace('_', ' ') }}
                   </span>
@@ -249,7 +249,7 @@ const stats = computed(() => [
               <NuxtLink
                 :to="linkFor(definition.slug)"
                 target="_blank"
-                class="grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700"
+                class="grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
                 title="Buka pratinjau"
                 aria-label="Buka pratinjau"
                 @click.stop
@@ -269,20 +269,20 @@ const stats = computed(() => [
               :key="definition.slug"
               class="flex items-center gap-2 rounded-lg border border-slate-100 px-2.5 py-2"
             >
-              <AppIcon :name="definition.icon" class="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              <AppIcon :name="definition.icon" class="h-3.5 w-3.5 shrink-0 text-emerald-700" />
               <p class="min-w-0 flex-1 truncate text-[11px] font-medium text-slate-700">{{ definition.label }}</p>
-              <NuxtLink :to="linkFor(definition.slug)" target="_blank" class="text-slate-400 hover:text-emerald-700" aria-label="Buka">
+              <NuxtLink :to="linkFor(definition.slug)" target="_blank" class="text-slate-600 hover:text-emerald-700" aria-label="Buka">
                 <AppIcon name="arrow-up-right" class="h-3.5 w-3.5" />
               </NuxtLink>
             </div>
-            <p v-if="!selectedDefinitions.length" class="py-6 text-center text-[11px] text-slate-400">
+            <p v-if="!selectedDefinitions.length" class="py-6 text-center text-[11px] text-slate-600">
               Belum ada modul dipilih.
             </p>
           </div>
           <button type="button" class="btn btn-primary btn-sm mt-3 w-full" @click="openAll">
             <AppIcon name="printer" class="h-3.5 w-3.5" /> Buka Semua Pratinjau
           </button>
-          <p class="mt-2 text-center text-[10px] leading-relaxed text-slate-400">
+          <p class="mt-2 text-center text-[10px] leading-relaxed text-slate-600">
             Jika peramban memblokir pop-up, buka dokumen satu per satu dari daftar di atas.
           </p>
         </SectionCard>
@@ -290,19 +290,19 @@ const stats = computed(() => [
         <SectionCard title="Identitas Cetak" icon="school">
           <div class="space-y-2.5 text-[11px]">
             <div class="flex items-start justify-between gap-3">
-              <span class="shrink-0 text-slate-400">Madrasah</span>
+              <span class="shrink-0 text-slate-600">Madrasah</span>
               <span class="text-right font-medium text-slate-700">{{ data.pengaturan.namaMadrasah }}</span>
             </div>
             <div class="flex items-start justify-between gap-3">
-              <span class="shrink-0 text-slate-400">Kepala</span>
+              <span class="shrink-0 text-slate-600">Kepala</span>
               <span class="text-right font-medium text-slate-700">{{ data.pengaturan.kepala }}</span>
             </div>
             <div class="flex items-start justify-between gap-3">
-              <span class="shrink-0 text-slate-400">Tahun Ajaran</span>
+              <span class="shrink-0 text-slate-600">Tahun Ajaran</span>
               <span class="text-right font-medium text-slate-700">{{ data.pengaturan.tahunAjaran }}</span>
             </div>
             <div class="flex items-start justify-between gap-3">
-              <span class="shrink-0 text-slate-400">Tempat Cetak</span>
+              <span class="shrink-0 text-slate-600">Tempat Cetak</span>
               <span class="text-right font-medium text-slate-700">{{ data.pengaturan.tempatCetak }}, {{ formatDate(new Date()) }}</span>
             </div>
           </div>
@@ -314,16 +314,16 @@ const stats = computed(() => [
         <SectionCard title="Riwayat Cetak" icon="history">
           <ul class="space-y-2.5">
             <li v-for="log in logs" :key="log.id" class="flex items-start gap-2.5">
-              <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500">
+              <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
                 <AppIcon name="file-text" class="h-3.5 w-3.5" />
               </span>
               <div class="min-w-0 flex-1">
                 <p class="truncate text-[11px] font-medium text-slate-700">{{ log.modul }}</p>
-                <p class="truncate text-[10px] text-slate-400">{{ log.guru }} · {{ log.waktu }}</p>
+                <p class="truncate text-[10px] text-slate-600">{{ log.guru }} · {{ log.waktu }}</p>
               </div>
               <StatusBadge :status="log.status" />
             </li>
-            <li v-if="!logs.length" class="py-4 text-center text-[11px] text-slate-400">Belum ada riwayat cetak.</li>
+            <li v-if="!logs.length" class="py-4 text-center text-[11px] text-slate-600">Belum ada riwayat cetak.</li>
           </ul>
         </SectionCard>
       </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 
@@ -27,8 +27,16 @@ const stats = computed(() => [
   { label: 'Ruang Digunakan', value: new Set(rows.value.map((item) => item.ruang)).size, icon: 'school', tone: 'amber' as const },
 ])
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
-const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
+  return source.map((item) => ({ value: item.nama, label: item.nama }))
+})
+const mapelOptions = computed(() =>
+  myGuru.value?.mapel
+    ? [{ value: myGuru.value.mapel, label: myGuru.value.mapel }]
+    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
+)
 const columns = [
   { key: 'hari', label: 'Hari' },
   { key: 'jam', label: 'Jam' },
@@ -75,7 +83,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'jadwal'"
-    :extra="{ guruId: myGuruId }"
+    :extra="{ guruId: myGuruId, mapel: myGuru?.mapel }"
     title="Jadwal Mengajar"
     subtitle="Atur jadwal mingguan mengajar per kelas, jam, dan ruang."
     eyebrow="Buku Kerja 3 · Pelaksanaan"
@@ -89,7 +97,7 @@ async function remove(row: Record<string, any>) {
     :filters="[{ key: 'hari', label: 'Semua Hari', options: days.map((day) => ({ value: day, label: day })) }]"
     :search-keys="['hari', 'jam', 'kelas', 'mapel', 'ruang']"
     search-placeholder="Cari kelas, mapel, atau ruang…"
-    :initial="{ hari: 'Senin', jam: '07.00–08.30', kelas: myGuru?.kelas?.[0] || 'X IPA 1', mapel: myGuru?.mapel || 'Matematika', ruang: 'R-101' }"
+    :initial="{ hari: 'Senin', jam: '07.00–08.30', kelas: myGuru?.kelas?.[0] ?? '', mapel: myGuru?.mapel, ruang: 'R-101' }"
     @save="save"
     @delete="remove"
   >
@@ -105,7 +113,7 @@ async function remove(row: Record<string, any>) {
         <div class="scroll-thin overflow-x-auto p-4">
           <div class="grid min-w-[48rem] grid-cols-6 gap-2">
             <div v-for="day in days" :key="day" class="min-w-0">
-              <p class="mb-1.5 rounded-md bg-slate-100 py-1 text-center text-[10px] font-bold uppercase tracking-wide text-slate-500">{{ day }}</p>
+              <p class="mb-1.5 rounded-md bg-slate-100 py-1 text-center text-[10px] font-bold uppercase tracking-wide text-slate-600">{{ day }}</p>
               <div class="space-y-1.5">
                 <div
                   v-for="item in rows.filter((row) => row.hari === day)"
@@ -114,9 +122,9 @@ async function remove(row: Record<string, any>) {
                 >
                   <p class="text-[10px] font-bold text-emerald-700">{{ item.jam }}</p>
                   <p class="mt-0.5 truncate text-[10px] font-semibold text-slate-700">{{ item.mapel }}</p>
-                  <p class="text-[9px] text-slate-400">{{ item.kelas }} · {{ item.ruang }}</p>
+                  <p class="text-[9px] text-slate-600">{{ item.kelas }} · {{ item.ruang }}</p>
                 </div>
-                <p v-if="!rows.some((row) => row.hari === day)" class="rounded-lg border border-dashed border-slate-200 py-3 text-center text-[9px] text-slate-300">Kosong</p>
+                <p v-if="!rows.some((row) => row.hari === day)" class="rounded-lg border border-dashed border-slate-200 py-3 text-center text-[9px] text-slate-500">Kosong</p>
               </div>
             </div>
           </div>

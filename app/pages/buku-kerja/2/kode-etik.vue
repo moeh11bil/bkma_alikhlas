@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { formatDate } from '~/utils/format'
@@ -110,7 +110,7 @@ const principles = [
     <template #before>
       <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <div v-for="principle in principles" :key="principle.title" class="card p-3.5">
-          <div class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+          <div class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
             <AppIcon :name="principle.icon" class="h-4 w-4" />
           </div>
           <p class="mt-2 text-[11px] font-semibold text-slate-800">{{ principle.title }}</p>
@@ -121,7 +121,7 @@ const principles = [
 
     <template #cell-file="{ row }">
       <div class="flex items-center gap-2">
-        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md" :class="row.file ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-400'">
+        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md" :class="row.file ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600'">
           <AppIcon :name="row.file ? 'file-text' : 'upload-cloud'" class="h-3.5 w-3.5" />
         </span>
         <span class="truncate text-xs text-slate-600">{{ row.file || 'Belum diunggah' }}</span>
@@ -135,7 +135,7 @@ const principles = [
       <button
         v-if="!readOnly && row.status !== 'Diunggah'"
         type="button"
-        class="grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-emerald-50 hover:text-emerald-700"
+        class="grid h-7 w-7 place-items-center rounded-md text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
         title="Tandai diunggah"
         aria-label="Tandai dokumen diunggah"
         @click.stop="markUploaded(row)"
@@ -145,7 +145,7 @@ const principles = [
       <button
         v-else-if="row.file"
         type="button"
-        class="grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+        class="grid h-7 w-7 place-items-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         title="Unduh dokumen"
         aria-label="Unduh dokumen"
         @click.stop="toast.info('Unduh dokumen', row.file)"

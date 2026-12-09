@@ -151,11 +151,11 @@ async function remove(row: Record<string, any>) {
 
     <template #cell-nama="{ row }">
       <p class="font-semibold text-slate-700">{{ row.nama }}</p>
-      <p class="text-[10px] text-slate-400">Tingkat {{ row.tingkat }}</p>
+      <p class="text-[10px] text-slate-600">Tingkat {{ row.tingkat }}</p>
     </template>
     <template #cell-wali="{ row }">
       <p class="text-xs font-medium text-slate-700">{{ row.wali }}</p>
-      <p class="text-[10px] text-slate-400">{{ row.jumlahSiswa }} siswa terdaftar</p>
+      <p class="text-[10px] text-slate-600">{{ row.jumlahSiswa }} siswa terdaftar</p>
     </template>
     <template #cell-kapasitas="{ row }">
       <div class="flex items-center justify-end gap-2">

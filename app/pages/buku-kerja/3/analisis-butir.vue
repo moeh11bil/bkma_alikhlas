@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { percent } from '~/utils/format'
@@ -8,10 +8,13 @@ const data = useData()
 const { user } = useAuth()
 const toast = useToast()
 
-const myMapel = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId)?.mapel)
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myMapel = computed(() => myGuru.value?.mapel)
 
 const rows = computed(() =>
-  data.value.butirSoal.map((item) => ({ ...item, persen: percent(item.benar, item.total) }))
+  data.value.butirSoal
+    .filter((item) => !myMapel.value || item.mapel === myMapel.value)
+    .map((item) => ({ ...item, persen: percent(item.benar, item.total) }))
 )
 
 const stats = computed(() => {
@@ -28,7 +31,11 @@ const stats = computed(() => {
   ]
 })
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
+  return source.map((item) => ({ value: item.nama, label: item.nama }))
+})
 const columns = [
   { key: 'no', label: 'No', align: 'center' as const, width: '6%' },
   { key: 'indikator', label: 'Indikator Soal' },
@@ -80,6 +87,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'butirSoal'"
+    :extra="{ mapel: myMapel }"
     title="Analisis Butir Soal"
     subtitle="Tinjau validitas, tingkat kesukaran, dan daya beda setiap butir soal asesmen."
     eyebrow="Buku Kerja 3 · Penilaian"
@@ -97,7 +105,7 @@ async function remove(row: Record<string, any>) {
     ]"
     :search-keys="['indikator', 'kelas']"
     search-placeholder="Cari indikator soal…"
-    :initial="{ no: rows.length + 1, kelas: 'X IPA 1', tingkat: 'Sedang', dayaBeda: 'Baik', validitas: 'Valid', benar: 24, total: 34 }"
+    :initial="{ no: rows.length + 1, kelas: myGuru?.kelas?.[0] ?? '', tingkat: 'Sedang', dayaBeda: 'Baik', validitas: 'Valid', benar: 24, total: 34 }"
     @save="save"
     @delete="remove"
   >
@@ -112,7 +120,7 @@ async function remove(row: Record<string, any>) {
             <AppIcon :name="item.icon" class="h-4 w-4" />
           </div>
           <div>
-            <p class="text-[10px] text-slate-400">{{ item.label }}</p>
+            <p class="text-[10px] text-slate-600">{{ item.label }}</p>
             <p class="text-lg font-bold text-slate-800">{{ item.value }}</p>
           </div>
         </div>
@@ -121,7 +129,7 @@ async function remove(row: Record<string, any>) {
     <template #cell-indikator="{ row }">
       <div class="max-w-md">
         <p class="font-medium leading-snug text-slate-700">{{ row.indikator }}</p>
-        <p class="mt-0.5 text-[10px] text-slate-400">{{ row.mapel }} · {{ row.kelas }}</p>
+        <p class="mt-0.5 text-[10px] text-slate-600">{{ row.mapel }} · {{ row.kelas }}</p>
       </div>
     </template>
     <template #cell-persen="{ value }">

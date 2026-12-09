@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 
@@ -7,7 +7,8 @@ const data = useData()
 const { user, role } = useAuth()
 const toast = useToast()
 
-const myMapel = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId)?.mapel)
+const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myMapel = computed(() => myGuru.value?.mapel)
 
 const rows = computed(() => {
   const source =
@@ -34,8 +35,16 @@ const stats = computed(() => {
   ]
 })
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
-const mapelOptions = computed(() => data.value.mapel.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
+  return source.map((item) => ({ value: item.nama, label: item.nama }))
+})
+const mapelOptions = computed(() =>
+  myMapel.value
+    ? [{ value: myMapel.value, label: myMapel.value }]
+    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
+)
 
 const columns = [
   { key: 'kd', label: 'KD', kind: 'mono' as const, width: '8%' },
@@ -86,6 +95,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'analisis'"
+    :extra="{ mapel: myMapel }"
     title="Analisis SKL, KI, KD"
     subtitle="Petakan kompetensi dasar dan indikator pencapaian untuk setiap kelas yang Anda ampu."
     eyebrow="Buku Kerja 1 · Perencanaan"
@@ -103,7 +113,7 @@ async function remove(row: Record<string, any>) {
     ]"
     :search-keys="['kd', 'kompetensi', 'indikator', 'kelas']"
     search-placeholder="Cari KD, kompetensi, atau indikator…"
-    :initial="{ mapel: myMapel || 'Matematika', kelas: 'X IPA 1', semester: 'Ganjil', status: 'Draft' }"
+    :initial="{ mapel: myMapel, kelas: myGuru?.kelas?.[0] ?? '', semester: 'Ganjil', status: 'Draft' }"
     form-description="Analisis menjadi dasar penyusunan silabus dan modul ajar."
     @save="save"
     @delete="remove"

@@ -147,13 +147,13 @@ function openDetail(row: (typeof data.value.persetujuan)[number]) {
         <AppTabs v-model="active" :tabs="tabs" label="Filter status persetujuan" />
         <div class="flex items-center gap-2">
           <div class="relative min-w-0 flex-1 lg:w-64">
-            <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-400">
+            <span class="pointer-events-none absolute inset-y-0 left-0 grid w-9 place-items-center text-slate-600">
               <AppIcon name="search" class="h-4 w-4" />
             </span>
             <label class="visually-hidden" for="persetujuan-search">Cari pengajuan</label>
             <input id="persetujuan-search" v-model="search" type="search" class="form-input pl-9" placeholder="Cari guru atau modul…" />
           </div>
-          <span class="hidden shrink-0 text-[11px] text-slate-400 sm:block">{{ filtered.length }} data</span>
+          <span class="hidden shrink-0 text-[11px] text-slate-600 sm:block">{{ filtered.length }} data</span>
         </div>
       </div>
     </div>
@@ -184,7 +184,7 @@ function openDetail(row: (typeof data.value.persetujuan)[number]) {
         <template #cell-guru="{ row }">
           <div class="min-w-0">
             <p class="truncate font-medium text-slate-700">{{ row.guru }}</p>
-            <p class="text-[10px] text-slate-400">{{ row.mapel }} · {{ row.periode }}</p>
+            <p class="text-[10px] text-slate-600">{{ row.mapel }} · {{ row.periode }}</p>
           </div>
         </template>
         <template #cell-modul="{ row }">
@@ -202,14 +202,14 @@ function openDetail(row: (typeof data.value.persetujuan)[number]) {
         <template #cell-actions="{ row }">
           <div class="flex items-center justify-end gap-1">
             <template v-if="row.status === 'Menunggu'">
-              <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700" title="Setujui" aria-label="Setujui dokumen" @click="approve(row)">
+              <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700" title="Setujui" aria-label="Setujui dokumen" @click="approve(row)">
                 <AppIcon name="check" class="h-3.5 w-3.5" />
               </button>
-              <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Minta revisi" aria-label="Minta revisi" @click="openRevision(row)">
+              <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-rose-50 hover:text-rose-700" title="Minta revisi" aria-label="Minta revisi" @click="openRevision(row)">
                 <AppIcon name="rotate-ccw" class="h-3.5 w-3.5" />
               </button>
             </template>
-            <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" title="Lihat detail" aria-label="Lihat detail" @click="openDetail(row)">
+            <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" title="Lihat detail" aria-label="Lihat detail" @click="openDetail(row)">
               <AppIcon name="eye" class="h-3.5 w-3.5" />
             </button>
           </div>
@@ -220,7 +220,7 @@ function openDetail(row: (typeof data.value.persetujuan)[number]) {
     <AppDialog v-model="revisionOpen" title="Kembalikan untuk Revisi" :description="revising ? `${revising.guru} · ${revising.modul}` : ''" size="md">
       <form id="revision-form" class="space-y-3" @submit.prevent="submitRevision">
         <div>
-          <label for="revision-note" class="form-label">Catatan Revisi <span class="text-rose-500">*</span></label>
+          <label for="revision-note" class="form-label">Catatan Revisi <span class="text-rose-700">*</span></label>
           <textarea id="revision-note" v-model="revisionNote" class="form-textarea" rows="4" required placeholder="Tuliskan bagian yang perlu dilengkapi…" />
         </div>
         <p class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">
@@ -240,23 +240,23 @@ function openDetail(row: (typeof data.value.persetujuan)[number]) {
       <div v-if="detailRow" class="space-y-4">
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-[10px] text-slate-400">Guru</p>
+            <p class="text-[10px] text-slate-600">Guru</p>
             <p class="text-xs font-semibold text-slate-700">{{ detailRow.guru }}</p>
-            <p class="text-[10px] text-slate-400">{{ detailRow.mapel }}</p>
+            <p class="text-[10px] text-slate-600">{{ detailRow.mapel }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-[10px] text-slate-400">Status</p>
+            <p class="text-[10px] text-slate-600">Status</p>
             <StatusBadge :status="detailRow.status" />
-            <p class="mt-1 text-[10px] text-slate-400">Diajukan {{ detailRow.diajukan }}</p>
+            <p class="mt-1 text-[10px] text-slate-600">Diajukan {{ detailRow.diajukan }}</p>
           </div>
         </div>
         <div class="rounded-xl border border-slate-100 p-3">
-          <p class="text-[10px] text-slate-400">Modul</p>
+          <p class="text-[10px] text-slate-600">Modul</p>
           <p class="text-xs font-medium leading-relaxed text-slate-700">{{ detailRow.modul }}</p>
-          <p class="mt-1 text-[10px] text-slate-400">{{ detailRow.periode }}</p>
+          <p class="mt-1 text-[10px] text-slate-600">{{ detailRow.periode }}</p>
         </div>
         <div class="rounded-xl border border-slate-100 p-3">
-          <p class="text-[10px] text-slate-400">Catatan</p>
+          <p class="text-[10px] text-slate-600">Catatan</p>
           <p class="text-xs leading-relaxed text-slate-600">{{ detailRow.catatan || 'Belum ada catatan.' }}</p>
         </div>
       </div>

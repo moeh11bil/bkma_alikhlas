@@ -119,7 +119,7 @@ const quickActions = [
               { label: 'Izin', value: totals.izin, tone: 'text-blue-700 bg-blue-50' },
               { label: 'Alpa', value: totals.alpa, tone: 'text-rose-700 bg-rose-50' },
             ]" :key="item.label" class="rounded-lg px-2.5 py-2" :class="item.tone">
-              <p class="text-[10px] font-medium opacity-70">{{ item.label }}</p>
+              <p class="text-[10px] font-medium">{{ item.label }}</p>
               <p class="text-base font-bold tabular-nums sm:text-lg">{{ item.value }}</p>
             </div>
           </div>
@@ -136,7 +136,7 @@ const quickActions = [
           >
             <template #cell-nama="{ row }">
               <div class="flex items-center gap-2">
-                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500">
+                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-600">
                   {{ row.gender }}
                 </span>
                 <span class="font-medium text-slate-700">{{ row.nama }}</span>
@@ -170,7 +170,7 @@ const quickActions = [
                 <p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">{{ item.catatan }}</p>
               </div>
             </div>
-            <p v-if="!agenda.length" class="py-4 text-center text-xs text-slate-400">Belum ada agenda kelas.</p>
+            <p v-if="!agenda.length" class="py-4 text-center text-xs text-slate-600">Belum ada agenda kelas.</p>
           </div>
         </SectionCard>
       </div>
@@ -184,12 +184,12 @@ const quickActions = [
               :to="action.to"
               class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-emerald-300 hover:bg-emerald-50/50"
             >
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white">
                 <AppIcon :name="action.icon" class="h-4 w-4" />
               </span>
               <span class="min-w-0">
                 <span class="block break-words text-xs font-semibold leading-snug text-slate-800">{{ action.label }}</span>
-                <span class="block break-words text-[10px] leading-snug text-slate-400">{{ action.detail }}</span>
+                <span class="block break-words text-[10px] leading-snug text-slate-600">{{ action.detail }}</span>
               </span>
             </NuxtLink>
           </div>

@@ -19,7 +19,7 @@ withDefaults(
       <div class="flex min-w-0 flex-1 items-start gap-2.5">
         <div
           v-if="icon"
-          class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600"
+          class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700"
         >
           <AppIcon :name="icon" class="h-4 w-4" />
         </div>

@@ -40,9 +40,11 @@ function toInt(v: any) {
 function normalizePayload(table: string, payload: any) {
   const p = { ...payload }
   // convert date strings
+  // Nilai tanggal tanpa jam disimpan sebagai tengah malam UTC agar tanggal
+  // yang dikirim balik ke klien tidak bergeser satu hari karena konversi zona waktu.
   for (const key of ['tanggal', 'target', 'diajukan', 'updatedAt']) {
     if (p[key] && typeof p[key] === 'string' && /^\d{4}-\d{2}-\d{2}/.test(p[key])) {
-      p[key] = new Date(p[key].length === 10 ? p[key] + 'T00:00:00+07:00' : p[key])
+      p[key] = new Date(p[key].length === 10 ? p[key] + 'T00:00:00Z' : p[key])
     } else if (p[key] === '') {
       p[key] = null
     }
@@ -139,7 +141,7 @@ const CLASS_TABLES = new Set([
 ])
 const MAPEL_NAME_TABLES = new Set([
   'jurnal', 'jadwal', 'rpp', 'analisis', 'silabus', 'kkm', 'butirSoal',
-  'remedial', 'dayaSerap',
+  'remedial', 'dayaSerap', 'prota', 'promes',
 ])
 
 function deny(message = 'Anda tidak berwenang mengubah data ini.') {

@@ -122,12 +122,12 @@ async function remove(row: Record<string, any>) {
   >
     <template #before>
       <div class="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
-        <div class="card overflow-hidden bg-gradient-to-br from-violet-700 via-violet-600 to-emerald-600 p-5 text-white">
+        <div class="card overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-700 p-5 text-white">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-200">Kelas Binaan</p>
+              <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-white">Kelas Binaan</p>
               <h2 class="mt-1 break-words text-xl font-bold leading-tight sm:text-2xl">{{ myKelas }}</h2>
-              <p class="mt-1 text-[11px] text-violet-100/85">{{ waliNama }}</p>
+              <p class="mt-1 text-[11px] text-white/90">{{ waliNama }}</p>
             </div>
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20">
               <AppIcon name="notebook-tabs" class="h-5 w-5" />
@@ -146,17 +146,17 @@ async function remove(row: Record<string, any>) {
           <p class="text-xs font-semibold text-slate-800">Agenda terakhir</p>
           <template v-if="rows[0]">
             <p class="mt-2 line-clamp-2 text-[12px] font-medium leading-snug text-slate-700">{{ rows[0].kegiatan }}</p>
-            <p class="mt-1 text-[10px] text-slate-400">{{ formatDate(rows[0].tanggal, true) }}</p>
+            <p class="mt-1 text-[10px] text-slate-600">{{ formatDate(rows[0].tanggal, true) }}</p>
             <p class="mt-2 line-clamp-2 text-[11px] leading-relaxed text-slate-500">{{ rows[0].catatan }}</p>
           </template>
-          <p v-else class="mt-2 text-[11px] text-slate-400">Belum ada agenda tercatat.</p>
+          <p v-else class="mt-2 text-[11px] text-slate-600">Belum ada agenda tercatat.</p>
         </div>
       </div>
     </template>
 
     <template #cell-kegiatan="{ row }">
       <p class="max-w-md font-medium leading-snug text-slate-700">{{ row.kegiatan }}</p>
-      <p class="mt-0.5 text-[10px] text-slate-400">{{ row.kelas }}</p>
+      <p class="mt-0.5 text-[10px] text-slate-600">{{ row.kelas }}</p>
     </template>
     <template #cell-catatan="{ row }">
       <p class="max-w-sm text-[11px] leading-relaxed text-slate-500">{{ row.catatan }}</p>

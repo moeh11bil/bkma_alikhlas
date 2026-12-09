@@ -39,7 +39,7 @@ const columns = computed(() => [showKepala.value, showWali.value, showGuru.value
         <div class="signature-space">
           <img v-if="kepalaTtd" :src="kepalaTtd" :alt="`Tanda tangan ${kepalaNama}`" />
         </div>
-        <p class="signature-name">{{ kepalaNama }}</p>
+        <p class="print-signature-name">{{ kepalaNama }}</p>
         <p class="text-[9.5pt]">NIP. {{ kepalaNip || '.........................' }}</p>
       </div>
 
@@ -49,7 +49,7 @@ const columns = computed(() => [showKepala.value, showWali.value, showGuru.value
         <div class="signature-space">
           <img v-if="waliTtd" :src="waliTtd" :alt="`Tanda tangan ${waliNama}`" />
         </div>
-        <p class="signature-name">{{ waliNama }}</p>
+        <p class="print-signature-name">{{ waliNama }}</p>
         <p class="text-[9.5pt]">NIP. {{ waliNip || '.........................' }}</p>
       </div>
 
@@ -59,7 +59,7 @@ const columns = computed(() => [showKepala.value, showWali.value, showGuru.value
         <div class="signature-space">
           <img v-if="guruTtd" :src="guruTtd" :alt="`Tanda tangan ${guruNama}`" />
         </div>
-        <p class="signature-name">{{ guruNama }}</p>
+        <p class="print-signature-name">{{ guruNama }}</p>
         <p class="text-[9.5pt]">NIP. {{ guruNip || '.........................' }}</p>
       </div>
     </div>

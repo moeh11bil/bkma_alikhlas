@@ -12,7 +12,7 @@ const { state, resolve } = useConfirm()
     <div class="flex gap-3">
       <div
         class="grid h-10 w-10 shrink-0 place-items-center rounded-full"
-        :class="state.tone === 'danger' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'"
+        :class="state.tone === 'danger' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'"
       >
         <AppIcon
           :name="state.tone === 'danger' ? 'triangle-alert' : 'circle-help'"

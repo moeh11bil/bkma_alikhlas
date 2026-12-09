@@ -1,11 +1,13 @@
 import { prisma } from '../utils/prisma'
-import { requireUser } from '../utils/auth'
+import { getImpersonator, requireUser } from '../utils/auth'
 import { serializeUser } from '../utils/serialize'
+import { kepalaFromUsers } from '../utils/pengaturan'
 
 function toRole(role: string) { return role.toLowerCase() }
 
 export default defineEventHandler(async (event) => {
   const sessionUser = await requireUser(event)
+  const impersonator = await getImpersonator(event)
   const [mapel, kelas, siswa, guru, users, jurnal, jadwal, analisis, silabus, rpp, kkm, kaldikEvents, alokasi, prota, promes, kodeEtik, nilai, kehadiranSiswa, butirSoal, remedial, dayaSerap, evaluasi, tindakLanjut, agendaKelas, persetujuan, konfigurasiCetak, pengaturan, ttdAudit, pdfLogs] = await Promise.all([
     prisma.mapel.findMany({ orderBy: { id: 'asc' } }),
     prisma.kelas.findMany({ orderBy: { id: 'asc' } }),
@@ -74,6 +76,8 @@ export default defineEventHandler(async (event) => {
   const visNilai = isTeacher
     ? nilai.filter(n => scopedKelasIds.has(n.kelasId) && (isWali || ownMapelIds.has(n.mapelId)))
     : nilai
+  const visProta = isTeacher ? prota.filter(p => String(p.mapel ?? '') === ownMapelName) : prota
+  const visPromes = isTeacher ? promes.filter(p => String(p.mapel ?? '') === ownMapelName) : promes
   const visKehadiran = isTeacher ? kehadiranSiswa.filter(k => scopedSiswaIds.has(k.siswaId)) : kehadiranSiswa
   const visEvaluasi = isTeacher
     ? evaluasi.find(e => e.guruId === scopeGuruId) ?? null
@@ -89,6 +93,7 @@ export default defineEventHandler(async (event) => {
   const visUsers = isTeacher
     ? users.filter(u => u.id === sessionUser.id || u.role === 'KEPALA' || (u.guruId != null && waliGuruIds.has(u.guruId)))
     : users
+  const kepala = kepalaFromUsers(users)
 
   // Aktivitas terbaru diturunkan dari data yang benar-benar tersimpan di database.
   const scopedToGuru = isTeacher
@@ -166,6 +171,7 @@ export default defineEventHandler(async (event) => {
 
   return {
     user: sessionUser ? serializeUser(sessionUser) : null,
+    impersonator: impersonator ? serializeUser(impersonator) : null,
     data: {
       version: 2,
       mapel: mapel.map(m => ({ id: m.id, kode: m.kode, nama: m.nama, kelompok: m.kelompok, jam: m.jam, guruId: m.guruId })),
@@ -181,7 +187,7 @@ export default defineEventHandler(async (event) => {
       jadwal: visJadwal.map(j => ({ id: j.id, guruId: j.guruId, hari: j.hari, jam: j.jam, kelas: j.kelas, mapel: j.mapel, ruang: j.ruang || '' })),
       analisis: visAnalisis.map(a => ({ ...a })),
       silabus: visSilabus.map(s => ({ ...s })),
-      rpp: visRpp.map(r => ({ id: r.id, guruId: r.guruId, kelas: r.kelas, mapel: r.mapel, pertemuan: r.pertemuan, materi: r.materi, file: r.file || '', tanggal: r.tanggal ? r.tanggal.toISOString().slice(0,10) : '', status: r.status })),
+      rpp: visRpp.map(r => ({ id: r.id, guruId: r.guruId, kelas: r.kelas, mapel: r.mapel, pertemuan: r.pertemuan, materi: r.materi, file: r.file || '', tipe: r.tipe || '', ukuran: r.ukuran || '', tanggal: r.tanggal ? r.tanggal.toISOString().slice(0,10) : '', status: r.status })),
       kkm: visKkm.map(k => ({ ...k })),
       kaldik: {
         tahun: pengaturan?.tahunAjaran || '2026/2027',
@@ -191,8 +197,8 @@ export default defineEventHandler(async (event) => {
         events: kaldikEvents.map(e => ({ id: e.id, tanggal: e.tanggal.toISOString().slice(0,10), judul: e.judul, jenis: e.jenis })),
       },
       alokasi: alokasi.map(a => ({ ...a, keterangan: a.keterangan || '' })),
-      prota: prota.map(p => ({ ...p })),
-      promes: promes.map(p => ({ ...p })),
+      prota: visProta.map(p => ({ ...p })),
+      promes: visPromes.map(p => ({ ...p })),
       kodeEtik: kodeEtik.map(k => ({ id: k.id, judul: k.judul, deskripsi: k.deskripsi, file: k.file || '', jenis: k.jenis || '', updatedAt: k.updatedAt ? k.updatedAt.toISOString().slice(0,10) : '', status: k.status })),
       nilai: visNilai.map(n => ({ id: n.id, siswaId: n.siswaId, kelasId: n.kelasId, mapelId: n.mapelId, tugas: n.tugas, uts: n.uts, uas: n.uas })),
       kehadiranSiswa: visKehadiran.map(k => ({ siswaId: k.siswaId, hadir: k.hadir, sakit: k.sakit, izin: k.izin, alpa: k.alpa })),
@@ -204,7 +210,7 @@ export default defineEventHandler(async (event) => {
       agendaKelas: visAgendaKelas.map(a => ({ id: a.id, guruId: a.guruId, tanggal: a.tanggal.toISOString().slice(0,10), kelas: a.kelas, kegiatan: a.kegiatan, catatan: a.catatan || '', penanggungJawab: a.penanggungJawab })),
       persetujuan: visPersetujuan.map(p => ({ id: p.id, guruId: p.guruId, guru: guru.find(g=>g.id===p.guruId)?.nama || '', mapel: p.mapel, modul: p.modul, periode: p.periode, diajukan: p.diajukan.toISOString().slice(0,16).replace('T',' '), status: p.status, catatan: p.catatan || '' })),
       konfigurasiCetak: konfigurasiCetak.map(k => ({ modul: k.modul, label: k.label, pihak: k.pihak, orientasi: k.orientasi, kertas: k.kertas, aktif: k.aktif })),
-      pengaturan: pengaturan ? { namaMadrasah: pengaturan.namaMadrasah, namaSingkat: pengaturan.namaSingkat, alamat: pengaturan.alamat, kontak: pengaturan.kontak, website: pengaturan.website, npsn: pengaturan.npsn, logo: pengaturan.logo, kepala: pengaturan.kepala, nipKepala: pengaturan.nipKepala, semester: pengaturan.semester, tahunAjaran: pengaturan.tahunAjaran, tempatCetak: pengaturan.tempatCetak } : null,
+      pengaturan: pengaturan ? { namaMadrasah: pengaturan.namaMadrasah, namaSingkat: pengaturan.namaSingkat, alamat: pengaturan.alamat, kontak: pengaturan.kontak, website: pengaturan.website, npsn: pengaturan.npsn, logo: pengaturan.logo, kepala: kepala.nama ?? pengaturan.kepala, nipKepala: kepala.nip ?? pengaturan.nipKepala, semester: pengaturan.semester, tahunAjaran: pengaturan.tahunAjaran, tempatCetak: pengaturan.tempatCetak } : null,
       kegiatanTerbaru,
       ttdAudit: visTtdAudit.map(a => ({ id: a.id, userId: a.userId, nama: a.nama, waktu: a.waktu.toISOString().slice(0,16).replace('T',' '), modul: a.modul, aksi: a.aksi })),
       pdfLogs: visPdfLogs.map(l => ({ id: l.id, guruId: l.guruId, modul: l.modul, guru: l.guru, waktu: l.waktu.toISOString().slice(0,16).replace('T',' '), ukuran: l.ukuran, status: l.status })),

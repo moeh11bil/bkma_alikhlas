@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed, ref, watch } from 'vue'
 import { computeFinal, percent } from '~/utils/format'
 
@@ -33,8 +33,8 @@ const mapelOptions = computed(() => {
   }))
 })
 
-const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? 'X IPA 1')
-const selectedMapel = ref(String(myGuru.value?.mapelId ?? 1))
+const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? '')
+const selectedMapel = ref(myGuru.value?.mapelId ? String(myGuru.value.mapelId) : '')
 
 const kelasInfo = computed(() => data.value.kelas.find((item) => item.nama === selectedKelas.value))
 const mapelInfo = computed(() => data.value.mapel.find((item) => item.id === Number(selectedMapel.value)))
@@ -216,13 +216,13 @@ const printLink = computed(() => {
           </thead>
           <tbody>
             <tr v-for="(row, index) in scores" :key="row.siswaId">
-              <td data-label="" class="text-slate-400">{{ index + 1 }}</td>
+              <td data-label="" class="text-slate-600">{{ index + 1 }}</td>
               <td data-label="Nama Siswa">
                 <div class="flex items-center gap-2">
-                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500">{{ row.gender }}</span>
+                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-600">{{ row.gender }}</span>
                   <div class="min-w-0">
                     <p class="truncate font-medium text-slate-700">{{ row.nama }}</p>
-                    <p class="text-[10px] text-slate-400">{{ row.nis }}</p>
+                    <p class="text-[10px] text-slate-600">{{ row.nis }}</p>
                   </div>
                 </div>
               </td>
@@ -236,7 +236,7 @@ const printLink = computed(() => {
                 <input v-model.number="row.uas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="`Nilai UAS ${row.nama}`" />
               </td>
               <td data-label="Nilai Akhir">
-                <span class="text-sm font-bold tabular-nums" :class="computeFinal(row.tugas, row.uts, row.uas) >= kkm ? 'text-emerald-700' : 'text-rose-600'">{{ computeFinal(row.tugas, row.uts, row.uas) }}</span>
+                <span class="text-sm font-bold tabular-nums" :class="computeFinal(row.tugas, row.uts, row.uas) >= kkm ? 'text-emerald-700' : 'text-rose-700'">{{ computeFinal(row.tugas, row.uts, row.uas) }}</span>
               </td>
               <td data-label="Status">
                 <StatusBadge :status="computeFinal(row.tugas, row.uts, row.uas) >= kkm ? 'Tuntas' : 'Belum tuntas'" />

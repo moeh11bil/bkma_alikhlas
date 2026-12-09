@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
+definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 import { formatDate, percent } from '~/utils/format'
@@ -33,7 +33,11 @@ const stats = computed(() => {
   ]
 })
 
-const kelasOptions = computed(() => data.value.kelas.map((item) => ({ value: item.nama, label: item.nama })))
+const kelasOptions = computed(() => {
+  const owned = myGuru.value?.kelas ?? []
+  const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
+  return source.map((item) => ({ value: item.nama, label: item.nama }))
+})
 const columns = [
   { key: 'tanggal', label: 'Tanggal', kind: 'date' as const, width: '14%' },
   { key: 'kelas', label: 'Kelas', width: '10%' },
@@ -53,7 +57,7 @@ const fields = [
 ]
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
-  const body = { ...payload, guruId: row?.guruId ?? myGuruId.value, mapel: row?.mapel ?? myGuru.value?.mapel ?? 'Matematika' }
+  const body = { ...payload, guruId: row?.guruId ?? myGuruId.value, mapel: row?.mapel ?? myGuru.value?.mapel ?? '' }
   try {
     if (row) {
       await $fetch('/api/crud', { method:'POST', body:{ table:'jurnal', action:'update', id: row.id, payload: body } })
@@ -98,7 +102,7 @@ const todayCount = computed(() => rows.value.filter((item) => item.tanggal === n
     :filters="[{ key: 'kelas', label: 'Semua Kelas', options: kelasOptions }]"
     :search-keys="['materi', 'metode', 'catatan', 'kelas', 'tanggal']"
     search-placeholder="Cari materi, metode, atau catatan…"
-    :initial="{ tanggal: new Date().toISOString().slice(0, 10), kelas: myGuru?.kelas?.[0] || 'X IPA 1', hadir: 30, total: 34 }"
+    :initial="{ tanggal: new Date().toISOString().slice(0, 10), kelas: myGuru?.kelas?.[0] ?? '', hadir: 30, total: 34 }"
     form-description="Jurnal yang lengkap menjadi bukti pelaksanaan pembelajaran dan dasar penyusunan laporan."
     @save="save"
     @delete="remove"
@@ -106,7 +110,7 @@ const todayCount = computed(() => rows.value.filter((item) => item.tanggal === n
     <template #before>
       <div class="grid gap-3 lg:grid-cols-[1.45fr_1fr]">
         <div class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-          <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+          <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
             <AppIcon name="notebook-pen" class="h-5 w-5" />
           </div>
           <div class="min-w-0 flex-1">
@@ -114,18 +118,18 @@ const todayCount = computed(() => rows.value.filter((item) => item.tanggal === n
             <p v-if="latest" class="mt-0.5 truncate text-[11px] text-slate-500">
               {{ formatDate(latest.tanggal, true) }} · {{ latest.kelas }} · {{ latest.materi }}
             </p>
-            <p v-else class="mt-0.5 text-[11px] text-slate-400">Belum ada jurnal tercatat.</p>
+            <p v-else class="mt-0.5 text-[11px] text-slate-600">Belum ada jurnal tercatat.</p>
           </div>
           <span class="badge badge-green shrink-0">{{ latest?.hadir ?? 0 }}/{{ latest?.total ?? 0 }} hadir</span>
         </div>
         <div class="card flex items-center gap-3 p-4">
-          <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
+          <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
             <AppIcon name="calendar-check" class="h-5 w-5" />
           </div>
           <div>
-            <p class="text-[10px] text-slate-400">Jurnal hari ini</p>
+            <p class="text-[10px] text-slate-600">Jurnal hari ini</p>
             <p class="text-sm font-bold text-slate-800">{{ todayCount }} entri</p>
-            <p class="text-[10px] text-slate-400">{{ rows.length }} entri semester ini</p>
+            <p class="text-[10px] text-slate-600">{{ rows.length }} entri semester ini</p>
           </div>
         </div>
       </div>
@@ -133,7 +137,7 @@ const todayCount = computed(() => rows.value.filter((item) => item.tanggal === n
 
     <template #cell-materi="{ row }">
       <p class="max-w-sm font-medium leading-snug text-slate-700">{{ row.materi }}</p>
-      <p class="mt-0.5 text-[10px] text-slate-400">{{ row.metode }}</p>
+      <p class="mt-0.5 text-[10px] text-slate-600">{{ row.metode }}</p>
     </template>
     <template #cell-catatan="{ row }">
       <p class="max-w-xs text-[11px] leading-relaxed text-slate-500">{{ row.catatan || '—' }}</p>

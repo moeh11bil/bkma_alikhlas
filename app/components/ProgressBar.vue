@@ -14,7 +14,7 @@ const props = withDefaults(
 const toneClass = computed(
   () =>
     ({
-      emerald: 'from-emerald-400 to-emerald-600',
+      emerald: 'from-emerald-400 to-emerald-700',
       amber: 'from-amber-400 to-amber-500',
       rose: 'from-rose-400 to-rose-500',
       violet: 'from-violet-400 to-violet-600',

@@ -9,6 +9,16 @@ const toast = useToast()
 const { ask } = useConfirm()
 
 const kop = reactive({ ...data.value.pengaturan })
+delete (kop as any).kepala
+delete (kop as any).nipKepala
+
+const kepalaUser = computed(
+  () =>
+    data.value.users.find((item) => item.role === 'kepala' && item.status === 'Aktif') ??
+    data.value.users.find((item) => item.role === 'kepala')
+)
+const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value.pengaturan.kepala)
+const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value.pengaturan.nipKepala)
 
 async function saveKop() {
   try {
@@ -18,6 +28,86 @@ async function saveKop() {
     toast.success('Kop madrasah disimpan', 'Seluruh dokumen cetak akan memakai identitas terbaru.')
   } catch (e:any) {
     toast.error('Gagal menyimpan kop', e?.data?.statusMessage || 'Periksa koneksi server.')
+  }
+}
+
+const logoBusy = ref(false)
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error('Berkas gambar tidak dapat dibaca.'))
+    image.src = src
+  })
+}
+
+async function svgRatio(file: File) {
+  if (file.type !== 'image/svg+xml') return null
+  const source = await file.text()
+  const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement
+  const box = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number)
+  if (box.length === 4 && box[2] > 0 && box[3] > 0) return { width: box[2], height: box[3] }
+  const width = Number.parseFloat(svg.getAttribute('width') || '')
+  const height = Number.parseFloat(svg.getAttribute('height') || '')
+  return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0
+    ? { width, height }
+    : null
+}
+
+async function toWebp(file: File) {
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const image = await loadImage(objectUrl)
+    const ratio = (await svgRatio(file)) ?? {
+      width: image.naturalWidth || image.width || 512,
+      height: image.naturalHeight || image.height || 512,
+    }
+    const scale = Math.min(1, 512 / Math.max(ratio.width, ratio.height))
+    const width = Math.max(1, Math.round(ratio.width * scale))
+    const height = Math.max(1, Math.round(ratio.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Peramban tidak mendukung konversi gambar.')
+    context.drawImage(image, 0, 0, width, height)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.9))
+    if (!blob) throw new Error('Gagal mengonversi gambar ke WebP.')
+    return blob
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+async function onLogoChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    toast.error('Berkas tidak didukung', 'Pilih gambar PNG, JPG, SVG, atau WebP.')
+    input.value = ''
+    return
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    toast.error('Ukuran terlalu besar', 'Maksimal 8 MB sebelum dikonversi.')
+    input.value = ''
+    return
+  }
+  logoBusy.value = true
+  try {
+    const blob = await toWebp(file)
+    const form = new FormData()
+    form.append('logo', blob, 'logo.webp')
+    const result = await $fetch<{ url: string; bytes: number }>('/api/pengaturan/logo', { method: 'POST', body: form })
+    kop.logo = result.url
+    data.value.pengaturan.logo = result.url
+    toast.success('Logo diperbarui', `WebP ${Math.max(1, Math.round(result.bytes / 1024))} KB, langsung dipakai di seluruh dokumen.`)
+  } catch (error: any) {
+    toast.error('Gagal memproses logo', error?.data?.statusMessage || error?.message || 'Coba berkas lain.')
+  } finally {
+    logoBusy.value = false
+    input.value = ''
   }
 }
 
@@ -188,13 +278,20 @@ async function removeConfig(config: Record<string, any>) {
             <label for="kop-website" class="form-label">Situs Web</label>
             <input id="kop-website" v-model="kop.website" class="form-input" />
           </div>
-          <div>
-            <label for="kop-kepala" class="form-label">Kepala Madrasah</label>
-            <input id="kop-kepala" v-model="kop.kepala" class="form-input" required />
-          </div>
-          <div>
-            <label for="kop-nip" class="form-label">NIP Kepala</label>
-            <input id="kop-nip" v-model="kop.nipKepala" class="form-input" required />
+          <div class="sm:col-span-2">
+            <div class="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+              <div class="min-w-0">
+                <p class="form-label">Kepala Madrasah</p>
+                <p class="text-sm font-semibold text-slate-800">{{ kepalaNama }}</p>
+                <p class="mt-0.5 text-[11px] text-slate-600">NIP. {{ kepalaNip || '-' }}</p>
+              </div>
+              <NuxtLink to="/admin/akun" class="btn btn-outline btn-sm shrink-0">
+                <AppIcon name="users" class="h-3.5 w-3.5" /> Kelola Akun
+              </NuxtLink>
+            </div>
+            <p class="form-hint">
+              Nama dan NIP kepala madrasah diambil otomatis dari akun dengan peran Kepala Madrasah.
+            </p>
           </div>
           <div>
             <label for="kop-tahun" class="form-label">Tahun Ajaran</label>
@@ -211,9 +308,28 @@ async function removeConfig(config: Record<string, any>) {
             <label for="kop-tempat" class="form-label">Tempat Cetak</label>
             <input id="kop-tempat" v-model="kop.tempatCetak" class="form-input" required />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label for="kop-logo" class="form-label">Berkas Logo</label>
-            <input id="kop-logo" v-model="kop.logo" class="form-input" required />
+            <div class="flex items-center gap-3">
+              <img
+                :src="kop.logo || '/logo.svg'"
+                alt="Pratinjau logo madrasah"
+                class="h-14 w-14 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1"
+              />
+              <div class="min-w-0 flex-1">
+                <input
+                  id="kop-logo"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif"
+                  class="form-input cursor-pointer p-1.5 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-emerald-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-800"
+                  :disabled="logoBusy"
+                  @change="onLogoChange"
+                />
+                <p class="form-hint">
+                  {{ logoBusy ? 'Mengonversi dan mengunggah…' : 'PNG, JPG, SVG, GIF, atau WebP. Otomatis dikonversi ke WebP maks. 512 px.' }}
+                </p>
+              </div>
+            </div>
           </div>
         </form>
         <template #actions>
@@ -238,7 +354,7 @@ async function removeConfig(config: Record<string, any>) {
             <p class="mt-3 text-center text-[10px] font-bold uppercase tracking-wide text-slate-700">
               Nama Dokumen Buku Kerja
             </p>
-            <p class="text-center text-[9px] text-slate-400">Tahun Ajaran {{ kop.tahunAjaran }} · Semester {{ kop.semester }}</p>
+            <p class="text-center text-[9px] text-slate-600">Tahun Ajaran {{ kop.tahunAjaran }} · Semester {{ kop.semester }}</p>
             <div class="mt-3 space-y-1.5">
               <div class="h-1.5 w-full rounded bg-slate-100" />
               <div class="h-1.5 w-11/12 rounded bg-slate-100" />
@@ -247,13 +363,13 @@ async function removeConfig(config: Record<string, any>) {
             <div class="mt-5 grid grid-cols-2 gap-6 text-center text-[8px] text-slate-500">
               <div>
                 <p>Guru Mata Pelajaran,</p>
-                <div class="signature-space"><span class="text-[7px] text-slate-300">TTD</span></div>
-                <p class="border-t border-slate-300 pt-0.5 font-semibold text-slate-600">{{ data.pengaturan.kepala }}</p>
+                <div class="signature-space"><span class="text-[7px] text-slate-500">TTD</span></div>
+                <p class="border-t border-slate-300 pt-0.5 font-semibold text-slate-600">{{ data.guru[0]?.nama ?? 'Nama Guru' }}</p>
               </div>
               <div>
                 <p>Kepala Madrasah,</p>
-                <div class="signature-space"><span class="text-[7px] text-slate-300">TTD</span></div>
-                <p class="border-t border-slate-300 pt-0.5 font-semibold text-slate-600">{{ kop.kepala }}</p>
+                <div class="signature-space"><span class="text-[7px] text-slate-500">TTD</span></div>
+                <p class="border-t border-slate-300 pt-0.5 font-semibold text-slate-600">{{ kepalaNama }}</p>
               </div>
             </div>
           </div>
@@ -263,9 +379,9 @@ async function removeConfig(config: Record<string, any>) {
           <p class="flex items-center gap-2 text-xs font-semibold text-amber-800">
             <AppIcon name="info" class="h-4 w-4" /> Catatan
           </p>
-          <p class="mt-1 text-[11px] leading-relaxed text-amber-700/85">
-            Logo menggunakan berkas di folder publik. Orientasi kertas mengikuti konfigurasi modul dan
-            akan tertulis otomatis pada aturan <code>@page</code> saat mencetak.
+          <p class="mt-1 text-[11px] leading-relaxed text-amber-700">
+            Logo diunggah dari perangkat, dikonversi otomatis ke WebP, lalu disimpan di server. Orientasi kertas
+            mengikuti konfigurasi modul dan akan tertulis otomatis pada aturan <code>@page</code> saat mencetak.
           </p>
         </div>
       </div>
@@ -289,7 +405,7 @@ async function removeConfig(config: Record<string, any>) {
             <tr v-for="config in configs" :key="config.modul">
               <td data-label="">
                 <p class="font-medium text-slate-700">{{ config.label }}</p>
-                <code class="text-[10px] text-slate-400">{{ config.modul }}</code>
+                <code class="text-[10px] text-slate-600">{{ config.modul }}</code>
               </td>
               <td data-label="Pihak">
                 <div class="flex flex-wrap gap-1">
@@ -327,27 +443,27 @@ async function removeConfig(config: Record<string, any>) {
               </td>
               <td data-label="Aksi" class="cell-actions text-right">
                 <div class="flex items-center justify-end gap-1">
-                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700" title="Simpan" aria-label="Simpan konfigurasi" @click="saveConfig(config)">
+                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700" title="Simpan" aria-label="Simpan konfigurasi" @click="saveConfig(config)">
                     <AppIcon name="save" class="h-3.5 w-3.5" />
                   </button>
                   <NuxtLink
                     v-if="previewLink(config)"
                     :to="previewLink(config) || '/cetak'"
                     target="_blank"
-                    class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+                    class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-blue-50 hover:text-blue-600"
                     title="Pratinjau"
                     aria-label="Pratinjau dokumen"
                   >
                     <AppIcon name="eye" class="h-3.5 w-3.5" />
                   </NuxtLink>
-                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus" aria-label="Hapus konfigurasi" @click="removeConfig(config)">
+                  <button type="button" class="grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-rose-50 hover:text-rose-700" title="Hapus" aria-label="Hapus konfigurasi" @click="removeConfig(config)">
                     <AppIcon name="trash-2" class="h-3.5 w-3.5" />
                   </button>
                 </div>
               </td>
             </tr>
             <tr v-if="!configs.length">
-              <td colspan="6" class="py-8 text-center text-xs text-slate-400">Belum ada konfigurasi cetak.</td>
+              <td colspan="6" class="py-8 text-center text-xs text-slate-600">Belum ada konfigurasi cetak.</td>
             </tr>
           </tbody>
         </table>

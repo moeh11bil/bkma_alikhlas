@@ -2,8 +2,8 @@
 const { toasts, remove } = useToast()
 
 const toneClass = {
-  success: 'bg-emerald-50 text-emerald-600',
-  error: 'bg-rose-50 text-rose-600',
+  success: 'bg-emerald-50 text-emerald-700',
+  error: 'bg-rose-50 text-rose-700',
   info: 'bg-blue-50 text-blue-600',
 }
 
@@ -42,7 +42,7 @@ const iconName = {
           </div>
           <button
             type="button"
-            class="-mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            class="-mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
             aria-label="Tutup notifikasi"
             @click="remove(toast.id)"
           >
