@@ -26,7 +26,7 @@ const iconName = {
         <div
           v-for="toast in toasts"
           :key="toast.id"
-          class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl shadow-slate-900/10"
+          class="pointer-events-auto no-print flex w-full max-w-sm items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl shadow-slate-900/10"
         >
           <div
             class="grid h-8 w-8 shrink-0 place-items-center rounded-lg"

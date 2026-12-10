@@ -169,8 +169,8 @@ async function printDoc() {
     data.value.ttdAudit.unshift({ id: nextId(data.value.ttdAudit), userId: user.value.id, nama: user.value.nama, waktu: now, modul, aksi: 'Cetak PDF' })
   }
   data.value.pdfLogs.unshift({ id: nextId(data.value.pdfLogs), modul: definition.value.label, guru: guruNama, waktu: now, ukuran, status: 'Berhasil' })
-  toast.success('Dokumen disiapkan', 'Dialog cetak akan terbuka. Pilih "Simpan sebagai PDF" untuk mengarsipkan.')
   window.setTimeout(() => window.print(), 260)
+  toast.success('Dokumen disiapkan', 'Pilih "Simpan sebagai PDF" untuk mengarsipkan.')
 }
 
 const signatureReady = computed(() => ({
@@ -377,9 +377,9 @@ useHead(() => ({
           :kepala-ttd="kepalaTtd"
         />
 
-        <footer class="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 pt-1.5 text-[7.5pt] text-slate-600">
+        <footer class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-300 pt-1.5 text-[7.5pt] text-slate-600 break-inside-avoid">
           <span>Dicetak dari BKMA Al-Ikhlas · {{ tanggal }}</span>
-          <span>{{ data.pengaturan.tahunAjaran }} · Semester {{ semester }}</span>
+          <span>· {{ data.pengaturan.tahunAjaran }} · Semester {{ semester }}</span>
         </footer>
       </article>
 
@@ -400,9 +400,15 @@ useHead(() => ({
 }
 
 @media print {
+  .no-print {
+    display: none !important;
+  }
   .print-sheet.landscape {
     width: auto;
     min-height: 0;
+  }
+  .print-sheet {
+    break-inside: avoid;
   }
 }
 </style>
