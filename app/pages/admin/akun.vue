@@ -85,9 +85,10 @@ async function save(payload: Record<string, any>, row: Record<string, any> | nul
       toast.success('Akun diperbarui', `${payload.nama} · ${roleLabels[payload.role as Role]}`)
       return
     }
-    const res = await $fetch<any>('/api/admin/user', { method:'POST', body:{ action:'create', payload: { ...patch, password: payload.password || 'demo123' } } })
+    const generatedPassword = payload.password || Math.random().toString(36).slice(-8)
+    const res = await $fetch<any>('/api/admin/user', { method:'POST', body:{ action:'create', payload: { ...patch, password: generatedPassword } } })
     if (res?.user) data.value.users.push(res.user)
-    toast.success('Akun ditambahkan', `${payload.email} dapat langsung digunakan untuk masuk.`)
+    toast.success('Akun ditambahkan', `${payload.email} · kata sandi: ${generatedPassword}`)
   } catch (e:any) {
     toast.error('Gagal menyimpan akun', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
@@ -237,7 +238,7 @@ async function impersonateAccount(row: Record<string, any>) {
 
 const csvSample = `nama,email,password,role,nipeg
 Ahmad Fauzi,ahmad.fauzi@alikhlas.sch.id,guru123,guru,199003052015021002
-Nur Hidayah,nur.hidayah@alikhlas.sch.id,guru123,guru,`
+Nur Hidayah,nur.hidayah@alikhlas.sch.id,guru123,guru`
 
 function openImport() {
   csvText.value = ''

@@ -106,7 +106,7 @@ export const navGroups: NavGroup[] = [
     label: 'Akun',
     tone: 'emerald',
     items: [
-      { label: 'Cetak PDF', to: '/cetak', icon: 'printer', roles: ['guru', 'wali_kelas', 'kepala'] },
+      { label: 'Cetak PDF', to: '/cetak', icon: 'printer', roles: ['guru', 'wali_kelas', 'kepala', 'admin'] },
       { label: 'Profil & TTD', to: '/profil', icon: 'pen-tool' },
     ],
   },

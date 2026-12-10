@@ -6,7 +6,6 @@ import { formatDate, todayISO } from '~/utils/format'
 
 const data = useData()
 const toast = useToast()
-const { ask } = useConfirm()
 
 const rows = computed(() => data.value.kodeEtik.map((item) => ({ ...item })))
 
@@ -77,23 +76,6 @@ function applyFile(draft: Record<string, any>, event: Event) {
   toast.info('Berkas dipilih', `${file.name} · jenis dan tanggal terisi otomatis.`)
 }
 
-async function markUploaded(row: Record<string, any>) {
-  const confirmed = await ask({
-    title: 'Tandai dokumen diunggah?',
-    message: `Dokumen “${row.judul}” akan ditandai lengkap pada arsip Buku Kerja 2.`,
-    confirmLabel: 'Tandai',
-    tone: 'primary',
-  })
-  if (!confirmed) return
-  const target = data.value.kodeEtik.find((item) => item.id === row.id)
-  if (!target) return
-  target.status = 'Diunggah'
-  target.file = target.file || `${row.judul.replace(/\s+/g, '-')}.pdf`
-  target.jenis = target.jenis || 'PDF'
-  target.updatedAt = new Date().toISOString().slice(0, 10)
-  toast.success('Dokumen ditandai diunggah', target.file)
-}
-
 const principles = [
   { icon: 'award', title: 'Beriman & Bertakwa', text: 'Menjunjung nilai keislaman dalam setiap tindakan.' },
   { icon: 'users', title: 'Humanis', text: 'Menghargai martabat dan potensi setiap peserta didik.' },
@@ -148,17 +130,7 @@ const principles = [
 
     <template #row-actions="{ row, readOnly }">
       <button
-        v-if="!readOnly && row.status !== 'Diunggah'"
-        type="button"
-        class="grid h-7 w-7 place-items-center rounded-md text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
-        title="Tandai diunggah"
-        aria-label="Tandai dokumen diunggah"
-        @click.stop="markUploaded(row)"
-      >
-        <AppIcon name="upload-cloud" class="h-3.5 w-3.5" />
-      </button>
-      <button
-        v-else-if="row.file"
+        v-if="row.file"
         type="button"
         class="grid h-7 w-7 place-items-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         title="Unduh dokumen"

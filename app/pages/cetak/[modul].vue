@@ -21,13 +21,13 @@ const definition = computed(() => findPrintDefinition(slug.value))
 
 const guruId = ref(
   canSelectGuru.value
-    ? Number(route.query.guruId) || data.value.guru[0]?.id || 1
-    : selfGuruId.value || data.value.guru[0]?.id || 1
+    ? Number(route.query.guruId) || data.value.guru[0]?.id || null
+    : selfGuruId.value || data.value.guru[0]?.id || null
 )
 const semester = ref(String(route.query.semester || data.value.pengaturan.semester))
 
 const guru = computed(
-  () => data.value.guru.find((item) => item.id === Number(guruId.value)) ?? data.value.guru[0]
+  () => data.value.guru.find((item) => item.id === Number(guruId.value || 0)) ?? data.value.guru[0] ?? null
 )
 
 const kelas = ref(

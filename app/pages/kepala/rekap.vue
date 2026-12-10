@@ -6,6 +6,7 @@ definePageMeta({ roles: ['kepala'] })
 
 const data = useData()
 const toast = useToast()
+const { user } = useAuth()
 const route = useRoute()
 
 const search = ref('')
@@ -82,8 +83,8 @@ async function remind(row: Record<string, any>) {
     await $fetch('/api/audit-ttd', { method:'POST', body:{ modul: 'REKAP_GURU', aksi: `Pengingat kelengkapan dikirim ke ${row.nama}` } })
     data.value.ttdAudit.unshift({
       id: Math.max(0, ...data.value.ttdAudit.map((i:any)=>Number(i.id)||0)) + 1,
-      userId: 0,
-      nama: 'Sistem',
+      userId: user.value?.id ?? null,
+      nama: user.value?.nama ?? 'Sistem',
       waktu: new Date().toISOString().slice(0,16).replace('T',' '),
       modul: 'REKAP_GURU',
       aksi: `Pengingat kelengkapan dikirim ke ${row.nama}`,
