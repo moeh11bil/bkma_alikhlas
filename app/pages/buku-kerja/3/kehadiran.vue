@@ -135,7 +135,7 @@ const kelasOptions = computed(() => {
 
     <section class="card overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-        <p class="text-sm font-semibold text-slate-900">Daftar Hadir — {{ selectedKelas }}</p>
+        <p class="text-sm font-semibold text-slate-900">Daftar Hadir - {{ selectedKelas }}</p>
         <span class="text-[11px] text-slate-600">{{ rows.length }} siswa · {{ totals.total }} catatan kehadiran</span>
       </div>
       <DataTable
@@ -170,7 +170,7 @@ const kelasOptions = computed(() => {
           <button v-if="!isKepala" type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
             <AppIcon name="pencil" class="h-3.5 w-3.5" /> Ubah
           </button>
-          <span v-else class="text-xs text-slate-600">—</span>
+          <span v-else class="text-xs text-slate-600">-</span>
         </template>
       </DataTable>
     </section>

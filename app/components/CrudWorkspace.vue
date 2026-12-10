@@ -326,7 +326,6 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
         :tone="stat.tone"
         :hint="stat.hint"
         :progress="stat.progress"
-        :class="['fade-in', `delay-${Math.min(index + 1, 4)}`]"
       />
     </div>
 

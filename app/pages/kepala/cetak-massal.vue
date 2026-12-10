@@ -166,7 +166,6 @@ const stats = computed(() => [
         :icon="stat.icon"
         :tone="stat.tone"
         :hint="stat.hint"
-        :class="['fade-in', `delay-${Math.min(index + 1, 4)}`]"
       />
     </div>
 

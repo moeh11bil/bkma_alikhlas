@@ -322,7 +322,7 @@ useHead(() => ({
                   :key="column.key"
                   :class="{ 'text-right': column.align === 'right', 'text-center': column.align === 'center' }"
                 >
-                  {{ row[column.key] ?? '—' }}
+                  {{ row[column.key] ?? '-' }}
                 </td>
               </tr>
               <tr v-if="!doc.rows?.length">

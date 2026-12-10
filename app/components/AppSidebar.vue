@@ -153,7 +153,7 @@ function signOut() {
       <div class="min-w-0 flex-1">
         <p class="truncate text-[11px] font-semibold">{{ user?.nama || 'Pengguna' }}</p>
         <p class="truncate text-[10px] text-emerald-100">
-          {{ role ? roleLabels[role] : '—' }}
+          {{ role ? roleLabels[role] : '-' }}
         </p>
       </div>
       <button

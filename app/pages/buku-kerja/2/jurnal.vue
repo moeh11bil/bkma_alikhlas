@@ -140,7 +140,7 @@ const todayCount = computed(() => rows.value.filter((item) => item.tanggal === n
       <p class="mt-0.5 text-[10px] text-slate-600">{{ row.metode }}</p>
     </template>
     <template #cell-catatan="{ row }">
-      <p class="max-w-xs text-[11px] leading-relaxed text-slate-500">{{ row.catatan || '—' }}</p>
+      <p class="max-w-xs text-[11px] leading-relaxed text-slate-500">{{ row.catatan || '-' }}</p>
     </template>
     <template #cell-hadir="{ row }">
       <span

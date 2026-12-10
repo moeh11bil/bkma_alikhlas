@@ -2,7 +2,7 @@
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
-import { formatDate } from '~/utils/format'
+import { formatDate, todayISO } from '~/utils/format'
 
 const data = useData()
 const toast = useToast()
@@ -60,6 +60,21 @@ async function remove(row: Record<string, any>) {
   } catch (e: any) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
+}
+
+function fileSizeLabel(bytes: number) {
+  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+function applyFile(draft: Record<string, any>, event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  draft.file = file.name
+  draft.jenis = /\.docx?$/i.test(file.name) ? 'DOCX' : 'PDF'
+  draft.updatedAt = todayISO()
+  draft.status = 'Diunggah'
+  toast.info('Berkas dipilih', `${file.name} · jenis dan tanggal terisi otomatis.`)
 }
 
 async function markUploaded(row: Record<string, any>) {
@@ -128,7 +143,7 @@ const principles = [
       </div>
     </template>
     <template #cell-updatedAt="{ value }">
-      <span class="text-xs text-slate-500">{{ value ? formatDate(value) : '—' }}</span>
+      <span class="text-xs text-slate-500">{{ value ? formatDate(value) : '-' }}</span>
     </template>
 
     <template #row-actions="{ row, readOnly }">
@@ -152,6 +167,39 @@ const principles = [
       >
         <AppIcon name="download" class="h-3.5 w-3.5" />
       </button>
+    </template>
+
+    <template #form-extra="{ draft }">
+      <div class="sm:col-span-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-3.5">
+        <label for="kode-etik-upload" class="flex items-center gap-2 text-xs font-semibold text-emerald-800">
+          <AppIcon name="upload-cloud" class="h-4 w-4" /> Unggah berkas Kode Etik (PDF/DOCX)
+        </label>
+        <input
+          id="kode-etik-upload"
+          type="file"
+          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          class="form-input mt-2 bg-white py-1.5 text-xs"
+          @change="applyFile(draft, $event)"
+        />
+        <p class="mt-1.5 text-[10px] leading-relaxed text-emerald-700">
+          Nama berkas, jenis, dan tanggal diperbarui otomatis mengikuti berkas yang dipilih. Mode demo: berkas belum
+          dikirim ke server, hanya metadatanya yang disimpan.
+        </p>
+        <dl v-if="draft.file" class="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-white/80 p-2.5 text-[11px] ring-1 ring-emerald-200/70">
+          <div>
+            <dt class="text-[10px] uppercase tracking-wide text-slate-500">Berkas</dt>
+            <dd class="truncate font-medium text-slate-800">{{ draft.file }}</dd>
+          </div>
+          <div>
+            <dt class="text-[10px] uppercase tracking-wide text-slate-500">Jenis</dt>
+            <dd class="font-medium text-slate-700">{{ draft.jenis || '-' }}</dd>
+          </div>
+          <div class="col-span-2">
+            <dt class="text-[10px] uppercase tracking-wide text-slate-500">Tanggal diperbarui</dt>
+            <dd class="font-medium text-slate-700">{{ draft.updatedAt ? formatDate(draft.updatedAt) : '-' }}</dd>
+          </div>
+        </dl>
+      </div>
     </template>
   </CrudWorkspace>
 </template>

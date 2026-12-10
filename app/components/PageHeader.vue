@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between fade-in">
+  <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <div class="min-w-0">
       <p
         v-if="eyebrow"

@@ -175,15 +175,15 @@ function applyFile(draft: Record<string, any>, event: Event) {
           </div>
           <div>
             <dt class="text-[10px] uppercase tracking-wide text-slate-500">Jenis</dt>
-            <dd class="font-medium text-slate-700">{{ draft.tipe || '—' }}</dd>
+            <dd class="font-medium text-slate-700">{{ draft.tipe || '-' }}</dd>
           </div>
           <div>
             <dt class="text-[10px] uppercase tracking-wide text-slate-500">Ukuran</dt>
-            <dd class="font-medium text-slate-700">{{ draft.ukuran || '—' }}</dd>
+            <dd class="font-medium text-slate-700">{{ draft.ukuran || '-' }}</dd>
           </div>
           <div class="col-span-2">
             <dt class="text-[10px] uppercase tracking-wide text-slate-500">Tanggal unggah</dt>
-            <dd class="font-medium text-slate-700">{{ draft.tanggal ? formatDate(draft.tanggal) : '—' }}</dd>
+            <dd class="font-medium text-slate-700">{{ draft.tanggal ? formatDate(draft.tanggal) : '-' }}</dd>
           </div>
         </dl>
       </div>

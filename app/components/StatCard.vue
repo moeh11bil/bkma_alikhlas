@@ -29,7 +29,7 @@ const style = computed(() => tones[props.tone])
 </script>
 
 <template>
-  <div class="card card-hover min-w-0 p-4 sm:p-5 fade-in">
+  <div class="card card-hover min-w-0 p-4 sm:p-5">
     <div class="flex items-start justify-between gap-2">
       <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl" :class="style.icon">
         <AppIcon :name="icon" class="h-4 w-4" />

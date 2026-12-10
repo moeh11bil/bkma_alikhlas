@@ -129,19 +129,19 @@ const lowModules = computed(() => {
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      <StatCard label="Kelengkapan Buku Kerja" :value="`${overall}%`" icon="trending-up" :progress="overall" hint="dari 4 buku kerja" class="fade-in delay-1" />
-      <StatCard label="Jurnal Bulan Ini" :value="jurnalSaya.length" icon="notebook-pen" tone="blue" hint="entri tersimpan" class="fade-in delay-2">
+      <StatCard label="Kelengkapan Buku Kerja" :value="`${overall}%`" icon="trending-up" :progress="overall" hint="dari 4 buku kerja" />
+      <StatCard label="Jurnal Bulan Ini" :value="jurnalSaya.length" icon="notebook-pen" tone="blue" hint="entri tersimpan" >
         <p class="mt-2 flex items-center gap-1 text-[11px] text-slate-600">
           <AppIcon name="check-circle-2" class="h-3 w-3 text-emerald-700" /> Siap direkap
         </p>
       </StatCard>
-      <StatCard label="Tanda Tangan" :value="ttdAktif ? 'Terunggah' : 'Belum'" :icon="ttdAktif ? 'signature' : 'pen-tool'" tone="violet" class="fade-in delay-3">
+      <StatCard label="Tanda Tangan" :value="ttdAktif ? 'Terunggah' : 'Belum'" :icon="ttdAktif ? 'signature' : 'pen-tool'" tone="violet" >
         <NuxtLink to="/profil" class="mt-2 inline-flex min-h-6 items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline">
           {{ ttdAktif ? 'Perbarui TTD' : 'Unggah sekarang' }}
           <AppIcon name="arrow-right" class="h-3 w-3" />
         </NuxtLink>
       </StatCard>
-      <StatCard label="PDF Dicetak" :value="pdfSaya.length" icon="file-down" tone="amber" hint="bulan ini" class="fade-in delay-4" />
+      <StatCard label="PDF Dicetak" :value="pdfSaya.length" icon="file-down" tone="amber" hint="bulan ini" />
     </div>
 
     <div class="grid gap-4 xl:grid-cols-[1.45fr_1fr]">

@@ -233,7 +233,7 @@ async function runImport() {
             <tbody>
               <tr v-for="(error, index) in errors.slice(0, 80)" :key="index">
                 <td class="text-slate-700">{{ error.sheet }}</td>
-                <td class="text-slate-500">{{ error.row || '—' }}</td>
+                <td class="text-slate-500">{{ error.row || '-' }}</td>
                 <td class="text-slate-600">{{ error.message }}</td>
               </tr>
             </tbody>

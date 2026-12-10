@@ -206,7 +206,7 @@ const totalSesi = computed(() => Math.max(1, ...rows.value.map((row) => row.tota
           <button v-if="!isKepala" type="button" class="btn btn-ghost btn-sm" @click="openEdit(row)">
             <AppIcon name="pencil" class="h-3.5 w-3.5" /> Ubah
           </button>
-          <span v-else class="text-xs text-slate-600">—</span>
+          <span v-else class="text-xs text-slate-600">-</span>
         </template>
       </DataTable>
     </section>

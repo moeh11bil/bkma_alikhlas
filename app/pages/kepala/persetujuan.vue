@@ -139,7 +139,7 @@ function openDetail(row: (typeof data.value.persetujuan)[number]) {
     </PageHeader>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      <StatCard v-for="(stat, index) in stats" :key="stat.label" :label="stat.label" :value="stat.value" :icon="stat.icon" :tone="stat.tone" :hint="stat.hint" :class="`fade-in delay-${Math.min(index + 1, 4)}`" />
+      <StatCard v-for="(stat, index) in stats" :key="stat.label" :label="stat.label" :value="stat.value" :icon="stat.icon" :tone="stat.tone" :hint="stat.hint" />
     </div>
 
     <div class="card p-4">

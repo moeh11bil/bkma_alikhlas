@@ -109,7 +109,6 @@ const logs = computed(() => data.value.pdfLogs.slice(0, 5))
         :icon="stat.icon"
         :tone="stat.tone"
         :hint="stat.hint"
-        :class="['fade-in', `delay-${Math.min(index + 1, 4)}`]"
       />
     </div>
 

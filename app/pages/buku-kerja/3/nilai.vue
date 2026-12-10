@@ -165,7 +165,7 @@ const printLink = computed(() => {
     </PageHeader>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      <StatCard v-for="(stat, index) in stats" :key="stat.label" :label="stat.label" :value="stat.value" :icon="stat.icon" :tone="stat.tone" :hint="stat.hint" :progress="stat.progress" :class="`fade-in delay-${Math.min(index + 1, 4)}`" />
+      <StatCard v-for="(stat, index) in stats" :key="stat.label" :label="stat.label" :value="stat.value" :icon="stat.icon" :tone="stat.tone" :hint="stat.hint" :progress="stat.progress" />
     </div>
 
     <div class="card p-4">
@@ -194,7 +194,7 @@ const printLink = computed(() => {
     <section class="card overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <div>
-          <p class="text-sm font-semibold text-slate-900">{{ mapelInfo?.nama }} — {{ selectedKelas }}</p>
+          <p class="text-sm font-semibold text-slate-900">{{ mapelInfo?.nama }} - {{ selectedKelas }}</p>
           <p class="text-[11px] text-slate-500">Bobot nilai: Tugas 30% · UTS 35% · UAS 35%</p>
         </div>
         <span class="badge badge-slate">{{ scores.length }} siswa</span>
