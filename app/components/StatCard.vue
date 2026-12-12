@@ -29,8 +29,8 @@ const style = computed(() => tones[props.tone])
 
 const valueTextSize = computed(() => {
   const len = String(props.value ?? '').length
-  const base = len <= 2 ? 'text-2xl' : len <= 4 ? 'text-xl' : 'text-lg'
-  const sm = len <= 2 ? 'text-3xl' : len <= 4 ? 'text-2xl' : 'text-xl'
+  const base = len <= 2 ? 'text-xl' : len <= 4 ? 'text-lg' : 'text-base'
+  const sm = len <= 2 ? 'text-2xl' : len <= 4 ? 'text-xl' : 'text-lg'
   return `${base} font-bold leading-tight tracking-tight text-slate-900 sm:${sm}`
 })
 </script>
