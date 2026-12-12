@@ -63,10 +63,10 @@ const notes: Record<ImportType, string[]> = {
     'Semua nilai kehadiran harus berupa angka 0 atau lebih.',
   ],
   nilai: [
-    'Kolom: NIS, Kelas, Mata Pelajaran, Tugas, STS, SAS.',
+    'Kolom: NIS, Kelas, Mata Pelajaran, Tugas, STS, SAS/SAT.',
     'Kunci unik: NIS + Mata Pelajaran. Data yang sudah ada akan diperbarui.',
-    'Tugas, STS, dan SAS harus berupa angka 0 sampai 100.',
-    'Nilai akhir dihitung otomatis: Tugas 30% · STS 35% · SAS 35%.',
+    'Tugas, STS, dan SAS/SAT harus berupa angka 0 sampai 100.',
+    'Nilai akhir dihitung otomatis: Tugas 30% · STS 35% · SAS/SAT 35%.',
   ],
 }
 

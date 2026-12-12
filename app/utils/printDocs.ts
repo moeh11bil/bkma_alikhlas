@@ -539,11 +539,12 @@ export const printDefinitions: PrintDefinition[] = [
     label: 'Daftar Nilai',
     group: 'Buku Kerja 3',
     icon: 'clipboard-list',
-    description: 'Daftar nilai tugas, STS, SAS, nilai akhir, dan predikat siswa.',
+    description: 'Daftar nilai tugas, STS, SAS/SAT, nilai akhir, dan predikat siswa.',
     pihak: ['GURU', 'KEPALA_MADRASAH'],
     orientation: 'landscape',
     configKey: 'NILAI',
     build: (data, options) => {
+      const uasColumnLabel = options.semester === 'Genap' ? 'SAT' : 'SAS'
       const mapelId = mapelIdForGuru(data, options)
       const students = classStudents(data, options)
       const rows = students
@@ -579,7 +580,7 @@ export const printDefinitions: PrintDefinition[] = [
           { key: 'nama', label: 'Nama Siswa', width: '31%' },
           { key: 'tugas', label: 'Tugas', align: 'center', width: '10%' },
           { key: 'uts', label: 'STS', align: 'center', width: '10%' },
-          { key: 'uas', label: 'SAS', align: 'center', width: '10%' },
+          { key: 'uas', label: uasColumnLabel, align: 'center', width: '10%' },
           { key: 'akhir', label: 'Nilai Akhir', align: 'center', width: '12%' },
           { key: 'predikat', label: 'Predikat', align: 'center', width: '10%' },
         ],

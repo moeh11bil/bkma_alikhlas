@@ -78,7 +78,7 @@ const jadwalTampil = computed(() => {
 
 const quickActions = [
   { label: 'Jurnal Mengajar', detail: 'Tambah entri baru', to: '/buku-kerja/2/jurnal', icon: 'notebook-pen' },
-  { label: 'Input Nilai', detail: 'Tugas, STS, SAS', to: '/buku-kerja/3/nilai', icon: 'clipboard-edit' },
+  { label: 'Input Nilai', detail: 'Tugas, STS, SAS/SAT', to: '/buku-kerja/3/nilai', icon: 'clipboard-edit' },
   { label: 'Unggah TTD', detail: 'Tanda tangan digital', to: '/profil', icon: 'signature' },
   { label: 'Cetak PDF', detail: 'Laporan siap cetak', to: '/cetak', icon: 'printer' },
 ]

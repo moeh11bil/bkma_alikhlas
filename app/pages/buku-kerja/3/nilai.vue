@@ -140,7 +140,7 @@ async function onImported() {
 }
 
 function downloadCsv() {
-  const header = 'NIS,Nama,Tugas,STS,SAS,Nilai Akhir,Status\n'
+  const header = `NIS,Nama,Tugas,STS,${uasLabel.value},Nilai Akhir,Status\n`
   const body = computedRows.value
     .map((row) => [row.nis, row.nama, row.tugas, row.uts, row.uas, row.final, row.tuntas ? 'Tuntas' : 'Belum tuntas'].join(','))
     .join('\n')
@@ -153,6 +153,11 @@ function downloadCsv() {
   toast.success('CSV diunduh', link.download)
 }
 
+const uasLabel = computed(() => {
+  const semester = data.value?.pengaturan?.semester
+  return semester === 'Genap' ? 'SAT' : 'SAS'
+})
+
 const printLink = computed(() => {
   const guru = data.value.guru.find((item) => item.mapelId === Number(selectedMapel.value))
   return `/cetak/nilai?guruId=${guru?.id ?? 1}&kelas=${encodeURIComponent(selectedKelas.value)}`
@@ -163,7 +168,7 @@ const printLink = computed(() => {
   <div class="space-y-5">
     <PageHeader
       title="Daftar Nilai"
-      subtitle="Input dan perbarui nilai tugas, STS, dan SAS. Nilai akhir dihitung otomatis."
+      :subtitle="'Input dan perbarui nilai tugas, STS, dan ' + uasLabel.value + '. Nilai akhir dihitung otomatis.'"
       eyebrow="Buku Kerja 3 · Penilaian"
     >
       <template #actions>
@@ -213,7 +218,7 @@ const printLink = computed(() => {
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <div>
           <p class="text-sm font-semibold text-slate-900">{{ mapelInfo?.nama }} - {{ selectedKelas }}</p>
-          <p class="text-[11px] text-slate-500">Bobot nilai: Tugas 30% · STS 35% · SAS 35%</p>
+          <p class="text-[11px] text-slate-500">Bobot nilai: Tugas 30% · STS 35% · {{ uasLabel.value }} 35%</p>
         </div>
         <span class="badge badge-slate">{{ scores.length }} siswa</span>
       </div>
@@ -227,7 +232,7 @@ const printLink = computed(() => {
               <th scope="col">Nama Siswa</th>
               <th scope="col" class="text-center" style="width: 12%">Tugas</th>
               <th scope="col" class="text-center" style="width: 12%">STS</th>
-              <th scope="col" class="text-center" style="width: 12%">SAS</th>
+              <th scope="col" class="text-center" style="width: 12%">{{ uasLabel }}</th>
               <th scope="col" class="text-center" style="width: 12%">Akhir</th>
               <th scope="col" class="text-center" style="width: 14%">Status</th>
             </tr>
@@ -245,13 +250,13 @@ const printLink = computed(() => {
                 </div>
               </td>
               <td data-label="Tugas">
-                <input v-model.number="row.tugas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="`Nilai tugas ${row.nama}`" />
+                <input v-model.number="row.tugas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="'Nilai tugas ' + row.nama" />
               </td>
               <td data-label="STS">
-                <input v-model.number="row.uts" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="`Nilai STS ${row.nama}`" />
+                <input v-model.number="row.uts" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="'Nilai STS ' + row.nama" />
               </td>
-              <td data-label="SAS">
-                <input v-model.number="row.uas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="`Nilai SAS ${row.nama}`" />
+              <td :data-label="uasLabel">
+                <input v-model.number="row.uas" type="number" min="0" max="100" class="form-input px-2 py-1 text-center text-xs" :disabled="isKepala" :aria-label="'Nilai ' + uasLabel.value + ' ' + row.nama" />
               </td>
               <td data-label="Nilai Akhir">
                 <span class="text-sm font-bold tabular-nums" :class="computeFinal(row.tugas, row.uts, row.uas) >= kkm ? 'text-emerald-700' : 'text-rose-700'">{{ computeFinal(row.tugas, row.uts, row.uas) }}</span>
