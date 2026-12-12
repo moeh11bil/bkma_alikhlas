@@ -710,7 +710,7 @@ const pengaturan = {
 
 const kegiatanTerbaru = [
   { id: 1, icon: 'notebook-pen', tone: 'emerald', judul: 'Jurnal mengajar kelas X IPA 1 disimpan', detail: 'Materi Fungsi Kuadrat · 32 dari 34 siswa hadir', waktu: '2026-12-05T09:14:00' },
-  { id: 2, icon: 'clipboard-edit', tone: 'amber', judul: 'Nilai UTS Matematika kelas XI IPS 2 diinput', detail: '30 siswa · rata-rata 78,4', waktu: '2026-12-04T14:02:00' },
+  { id: 2, icon: 'clipboard-edit', tone: 'amber', judul: 'Nilai STS Matematika kelas XI IPS 2 diinput', detail: '30 siswa · rata-rata 78,4', waktu: '2026-12-04T14:02:00' },
   { id: 3, icon: 'signature', tone: 'violet', judul: 'Tanda tangan diperbarui', detail: 'Tanda tangan elektronik tersimpan untuk seluruh cetak PDF', waktu: '2026-11-28T10:30:00' },
   { id: 4, icon: 'file-check-2', tone: 'blue', judul: 'Silabus diverifikasi kepala madrasah', detail: 'Buku Kerja 1 · Matematika X IPA 1', waktu: '2026-11-25T08:20:00' },
 ]
