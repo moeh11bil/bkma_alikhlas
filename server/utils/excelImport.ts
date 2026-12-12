@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs'
 
-export type SheetName = 'mapel' | 'kelas' | 'guru' | 'siswa' | 'kehadiran'
+export type SheetName = 'mapel' | 'kelas' | 'guru' | 'siswa' | 'kehadiran' | 'nilai'
 
 export interface SheetDef {
   label: string
@@ -103,6 +103,25 @@ export const SHEET_DEFS: Record<SheetName, SheetDef> = {
       'Hadir, Sakit, Izin, dan Alpa harus berupa angka bulat 0 atau lebih.',
       'Jika siswa sudah memiliki rekap kehadiran, data akan diperbarui.',
       'Jika belum ada, rekap baru akan dibuat.',
+    ],
+  },
+  nilai: {
+    label: 'Nilai',
+    columns: ['NIS', 'Kelas', 'Mata Pelajaran', 'Tugas', 'UTS', 'UAS'],
+    aliases: {
+      nis: ['nis'],
+      kelas: ['kelas', 'nama kelas'],
+      mapel: ['mata pelajaran', 'mapel', 'nama mapel'],
+      tugas: ['tugas', 'nilai tugas'],
+      uts: ['uts', 'nilai uts'],
+      uas: ['uas', 'nilai uas'],
+    },
+    widths: [14, 22, 26, 10, 10, 10],
+    notes: [
+      'NIS, Kelas, dan Mata Pelajaran wajib diisi.',
+      'Tugas, UTS, dan UAS harus berupa angka 0 sampai 100.',
+      'Kunci unik: NIS + Mata Pelajaran. Data yang sudah ada akan diperbarui.',
+      'Nilai Akhir dihitung otomatis: Tugas 30% · UTS 35% · UAS 35%.',
     ],
   },
 }
@@ -222,6 +241,18 @@ function applySheetValidation(ws: ExcelJS.Worksheet, name: SheetName) {
       errorTitle: 'Nilai tidak valid',
       error: 'Isi angka bulat 0 atau lebih.',
       formulae: [0, 1000],
+    })
+  }
+
+  if (name === 'nilai') {
+    ws.dataValidations.add('D2:F5000', {
+      type: 'whole',
+      operator: 'between',
+      allowBlank: false,
+      showErrorMessage: true,
+      errorTitle: 'Nilai tidak valid',
+      error: 'Isi angka 0 sampai 100.',
+      formulae: [0, 100],
     })
   }
 }

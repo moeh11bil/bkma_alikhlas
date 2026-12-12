@@ -2,6 +2,7 @@
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed, ref, watch } from 'vue'
 import { computeFinal, percent } from '~/utils/format'
+import ImportExcelDialog from '~/components/ImportExcelDialog.vue'
 
 const data = useData()
 const { user, role } = useAuth()
@@ -35,6 +36,7 @@ const mapelOptions = computed(() => {
 
 const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? '')
 const selectedMapel = ref(myGuru.value?.mapelId ? String(myGuru.value.mapelId) : '')
+const importOpen = ref(false)
 
 const kelasInfo = computed(() => data.value.kelas.find((item) => item.nama === selectedKelas.value))
 const mapelInfo = computed(() => data.value.mapel.find((item) => item.id === Number(selectedMapel.value)))
@@ -124,6 +126,19 @@ async function save() {
   }
 }
 
+async function onImported() {
+  importOpen.value = false
+  try {
+    const boot = await $fetch<any>('/api/bootstrap')
+    if (boot?.data) {
+      data.value = { ...data.value, ...boot.data }
+    }
+    toast.success('Import nilai selesai', 'Data nilai telah diperbarui dari template Excel.')
+  } catch {
+    toast.info('Import selesai', 'Silakan segarkan halaman untuk melihat data terbaru.')
+  }
+}
+
 function downloadCsv() {
   const header = 'NIS,Nama,Tugas,UTS,UAS,Nilai Akhir,Status\n'
   const body = computedRows.value
@@ -154,6 +169,9 @@ const printLink = computed(() => {
       <template #actions>
         <button type="button" class="btn btn-outline" @click="downloadCsv">
           <AppIcon name="download" class="h-4 w-4" /> Unduh CSV
+        </button>
+        <button v-if="!isKepala" type="button" class="btn btn-primary" @click="importOpen = true">
+          <AppIcon name="file-up" class="h-4 w-4" /> Impor Nilai Excel
         </button>
         <NuxtLink :to="printLink" class="btn btn-outline">
           <AppIcon name="printer" class="h-4 w-4" /> Cetak Nilai
@@ -255,5 +273,12 @@ const printLink = computed(() => {
         </button>
       </div>
     </section>
+
+    <ImportExcelDialog
+      v-model="importOpen"
+      type="nilai"
+      label="Nilai Siswa"
+      @imported="onImported"
+    />
   </div>
 </template>

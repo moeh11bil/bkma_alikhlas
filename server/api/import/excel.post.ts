@@ -81,9 +81,19 @@ interface KehadiranInput {
   alpa: number
 }
 
+interface NilaiInput {
+  row: number
+  nis: string
+  kelas: string
+  mapel: string
+  tugas: number
+  uts: number
+  uas: number
+}
+
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const allowedRoles = type === 'kehadiran' ? ['ADMIN', 'GURU', 'WALI_KELAS'] : ['ADMIN']
+  const allowedRoles = type === 'kehadiran' || type === 'nilai' ? ['ADMIN', 'GURU', 'WALI_KELAS'] : ['ADMIN']
   if (!allowedRoles.includes(actor.role)) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
   const parts = await readMultipartFormData(event)
@@ -437,6 +447,52 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  // ---------- Nilai ----------
+  const nilaiInputs: NilaiInput[] = []
+  const seenNilai = new Map<string, number>()
+  for (const item of tables.nilai) {
+    const nis = txt(item.values.nis)
+    const kelas = txt(item.values.kelas)
+    const mapel = txt(item.values.mapel)
+    const tugas = Number(txt(item.values.tugas) || 0)
+    const uts = Number(txt(item.values.uts) || 0)
+    const uas = Number(txt(item.values.uas) || 0)
+
+    if (!nis) {
+      addError('Nilai', item.__row, 'NIS wajib diisi.')
+    } else if (!siswaByNis.has(normalizeKey(nis))) {
+      addError('Nilai', item.__row, `NIS "${nis}" tidak ada di data siswa.`)
+    }
+
+    if (!kelas) {
+      addError('Nilai', item.__row, 'Kelas wajib diisi.')
+    } else if (!knownKelas.has(normalizeKey(kelas))) {
+      addError('Nilai', item.__row, `Kelas "${kelas}" tidak ada di data kelas.`)
+    }
+
+    if (!mapel) {
+      addError('Nilai', item.__row, 'Mata pelajaran wajib diisi.')
+    } else if (!knownMapel.has(normalizeKey(mapel))) {
+      addError('Nilai', item.__row, `Mata pelajaran "${mapel}" tidak ada di data mata pelajaran.`)
+    }
+
+    const allValid = [tugas, uts, uas].every((v) => Number.isFinite(v) && v >= 0 && v <= 100)
+    if (!allValid) {
+      addError('Nilai', item.__row, 'Tugas, UTS, dan UAS harus angka 0 sampai 100.')
+    }
+
+    if (nis && kelas && mapel && allValid) {
+      const key = `${normalizeKey(nis)}|${normalizeKey(mapel)}`
+      const duplicateRow = seenNilai.get(key)
+      if (duplicateRow) {
+        addError('Nilai', item.__row, `NIS "${nis}" + Mapel "${mapel}" duplikat dengan baris ${duplicateRow}.`)
+      } else {
+        seenNilai.set(key, item.__row)
+        nilaiInputs.push({ row: item.__row, nis, kelas, mapel, tugas, uts, uas })
+      }
+    }
+  }
+
   if (errors.length) {
     setResponseStatus(event, 400)
     return {
@@ -453,6 +509,7 @@ export default defineEventHandler(async (event) => {
     guru: { created: 0, updated: 0 },
     siswa: { created: 0, updated: 0 },
     kehadiran: { created: 0, updated: 0 },
+    nilai: { created: 0, updated: 0 },
   }
 
   try {
@@ -612,6 +669,34 @@ export default defineEventHandler(async (event) => {
           } else {
             await tx.kehadiranSiswa.create({ data })
             summary.kehadiran.created += 1
+          }
+        }
+
+        // Nilai (upsert per siswa + mapel)
+        for (const item of nilaiInputs) {
+          const siswa = siswaByNis.get(normalizeKey(item.nis))
+          if (!siswa) continue
+          const kelas = kelasByName.get(normalizeKey(item.kelas))
+          const mapel = mapelByKey.get(normalizeKey(item.mapel))
+          if (!kelas || !mapel) continue
+
+          const existing = await tx.nilai.findUnique({
+            where: { siswaId_mapelId: { siswaId: siswa.id, mapelId: mapel.id } },
+          })
+          const data = {
+            siswaId: siswa.id,
+            kelasId: kelas.id,
+            mapelId: mapel.id,
+            tugas: item.tugas,
+            uts: item.uts,
+            uas: item.uas,
+          }
+          if (existing) {
+            await tx.nilai.update({ where: { id: existing.id }, data })
+            summary.nilai.updated += 1
+          } else {
+            await tx.nilai.create({ data })
+            summary.nilai.created += 1
           }
         }
 

@@ -62,6 +62,12 @@ const notes: Record<ImportType, string[]> = {
     'NIS harus cocok dengan siswa yang sudah terdaftar.',
     'Semua nilai kehadiran harus berupa angka 0 atau lebih.',
   ],
+  nilai: [
+    'Kolom: NIS, Kelas, Mata Pelajaran, Tugas, UTS, UAS.',
+    'Kunci unik: NIS + Mata Pelajaran. Data yang sudah ada akan diperbarui.',
+    'Tugas, UTS, dan UAS harus berupa angka 0 sampai 100.',
+    'Nilai akhir dihitung otomatis: Tugas 30% · UTS 35% · UAS 35%.',
+  ],
 }
 
 watch(
