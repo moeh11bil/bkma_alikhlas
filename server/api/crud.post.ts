@@ -1,5 +1,6 @@
 import { prisma } from '../utils/prisma'
 import { requireUser } from '../utils/auth'
+import { hashPassword } from '../utils/password'
 
 const tableMap: Record<string, any> = {
   guru: prisma.guru,
@@ -235,6 +236,77 @@ async function enforceTeacherRow(table: string, row: any, scope: any) {
   if (['nilai', 'kehadiranSiswa', 'remedial'].includes(table)) await assertSiswa(scope, row.siswaId)
 }
 
+function slugifyName(s: string) {
+  return String(s || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '.')
+    .replace(/^\.+|\.+$/g, '')
+    .slice(0, 40) || 'guru'
+}
+
+async function ensureUniqueEmail(base: string, excludeUserId?: number) {
+  let email = base
+  let i = 1
+  while (true) {
+    const found = await prisma.user.findUnique({ where: { email } })
+    if (!found || (excludeUserId && found.id === excludeUserId)) return email
+    i += 1
+    const [local, domain] = base.split('@')
+    email = `${local}${i}@${domain || 'bkma.local'}`
+  }
+}
+
+async function buildGuruEmail(guru: any, excludeUserId?: number) {
+  if (guru.email && String(guru.email).trim()) {
+    return ensureUniqueEmail(String(guru.email).trim().toLowerCase(), excludeUserId)
+  }
+  const nip = String(guru.nip || guru.nuptk || '').trim()
+  const base = nip ? `${nip}@bkma.local` : `${slugifyName(guru.nama)}@bkma.local`
+  return ensureUniqueEmail(base, excludeUserId)
+}
+
+async function syncUserForGuru(guru: any) {
+  if (!guru) return
+  const existing = await prisma.user.findUnique({ where: { guruId: guru.id } })
+  const status = String(guru.status || 'AKTIF').toUpperCase() === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF'
+  if (existing) {
+    const email = await buildGuruEmail(guru, existing.id)
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        nama: guru.nama,
+        email,
+        nip: guru.nip || null,
+        jabatan: `Guru ${guru.mapel || ''}`.trim(),
+        status,
+        avatar: guru.nama ? guru.nama.split(/\s+/).filter(Boolean).slice(0,2).map((s:string)=>s[0]).join('').toUpperCase() : existing.avatar,
+      },
+    })
+    return
+  }
+  const email = await buildGuruEmail(guru)
+  const password = hashPassword('bkma123')
+  await prisma.user.create({
+    data: {
+      nama: guru.nama,
+      email,
+      password,
+      role: 'GURU',
+      status,
+      avatar: guru.nama ? guru.nama.split(/\s+/).filter(Boolean).slice(0,2).map((s:string)=>s[0]).join('').toUpperCase() : null,
+      nip: guru.nip || null,
+      jabatan: `Guru ${guru.mapel || ''}`.trim(),
+      guruId: guru.id,
+    },
+  })
+}
+
+async function deleteUserForGuru(guruId: number) {
+  const existing = await prisma.user.findUnique({ where: { guruId } })
+  if (existing) await prisma.user.delete({ where: { id: existing.id } })
+}
+
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const body = await readBody<{ table?: string; action?: string; id?: number; payload?: any; where?: any }>(event)
@@ -253,6 +325,7 @@ export default defineEventHandler(async (event) => {
     // remove id if falsy to allow autoincrement
     if (!payload.id) delete payload.id
     const row = await model.create({ data: payload })
+    if (table === 'guru') await syncUserForGuru(row)
     return { row }
   }
 
@@ -269,6 +342,7 @@ export default defineEventHandler(async (event) => {
     delete payload.id
     const before = table === 'kelas' ? existing : null
     const row = await model.update({ where: { id }, data: payload })
+    if (table === 'guru') await syncUserForGuru(row)
     if (before && typeof payload.nama === 'string' && payload.nama && payload.nama !== before.nama) {
       await syncGuruKelas(before.nama, payload.nama)
     }
@@ -284,6 +358,7 @@ export default defineEventHandler(async (event) => {
       await enforceTeacherRow(table, existing, scope)
     }
     const before = table === 'kelas' ? existing : null
+    if (table === 'guru') await deleteUserForGuru(id)
     await model.delete({ where: { id } })
     if (before) await syncGuruKelas(before.nama, null)
     return { ok: true }

@@ -20,13 +20,17 @@ export default defineEventHandler(async (event) => {
   const payload = body?.payload || {}
 
   if (action === 'create') {
+    const role = toRole(payload.role) as any
+    if (role === 'GURU' || role === 'WALI_KELAS') {
+      throw createError({ statusCode: 400, statusMessage: 'Akun guru/wali kelas dibuat otomatis dari Data Guru. Tambah guru di menu Data Guru.' })
+    }
     const password = String(payload.password || 'demo123')
     const user = await prisma.user.create({
       data: {
         nama: payload.nama,
         email: String(payload.email).toLowerCase(),
         password: hashPassword(password),
-        role: toRole(payload.role) as any,
+        role,
         status: payload.status === 'NONAKTIF' || payload.status === 'Nonaktif' ? 'NONAKTIF' : 'AKTIF',
         avatar: payload.avatar || null,
         nip: payload.nip || null,

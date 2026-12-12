@@ -80,7 +80,7 @@ async function save(payload: Record<string, any>, row: Record<string, any> | nul
     const res = await $fetch<any>('/api/crud', { method:'POST', body:{ table:'guru', action:'create', payload: { ...patch, completeness: { bk1:0,bk2:0,bk3:0,bk4:0 } } } })
     const created = res?.row
     data.value.guru.push({ id: created?.id ?? nextId(data.value.guru), ...payload, mapelId: patch.mapelId, kelas: patch.kelasAjar, status: payload.status, completeness: created?.completeness ?? {bk1:0,bk2:0,bk3:0,bk4:0} } as any)
-    toast.success('Guru ditambahkan', 'Lengkapi akun pengguna agar guru dapat masuk ke aplikasi.')
+    toast.success('Guru ditambahkan', 'Akun pengguna otomatis dibuat (email dari data guru / NIP@bkma.local, kata sandi awal: bkma123).')
   } catch (e: any) {
     toast.error('Gagal menyimpan', e?.data?.statusMessage || 'Periksa koneksi server.')
   }

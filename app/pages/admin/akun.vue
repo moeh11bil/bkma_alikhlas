@@ -11,7 +11,7 @@ const toast = useToast()
 const { ask } = useConfirm()
 const { user: currentUser, impersonate, syncUser } = useAuth()
 
-const roleOptions = (Object.keys(roleLabels) as Role[]).map((value) => ({
+const roleOptions = (['admin', 'kepala'] as Role[]).map((value) => ({
   value,
   label: roleLabels[value],
 }))
@@ -52,7 +52,6 @@ const fields = computed(() => [
     { value: 'Aktif', label: 'Aktif' },
     { value: 'Nonaktif', label: 'Nonaktif' },
   ] },
-  { key: 'guruId', label: 'Terhubung ke Guru', type: 'select' as const, options: guruOptions.value, span: 2 as const, hint: 'Diperlukan agar dokumen dan tanda tangan terhubung ke data guru.' },
   { key: 'nip', label: 'NIP', type: 'text' as const },
   { key: 'jabatan', label: 'Jabatan', type: 'text' as const },
 ])
@@ -311,7 +310,7 @@ async function importCsv() {
     subtitle="Kelola akses masuk, peran, dan tautan akun ke data guru. Peran menentukan menu dan data yang dapat diakses."
     eyebrow="Administrasi · Keamanan Akses"
     entity="Akun"
-    add-label="Tambah Akun"
+    add-label="Tambah Akun Admin"
     :rows="rows"
     :columns="columns"
     :fields="fields"
@@ -326,7 +325,7 @@ async function importCsv() {
     :search-keys="['nama', 'email', 'nip', 'jabatan', 'roleLabel', 'guruNama']"
     search-placeholder="Cari nama, email, atau peran…"
     :initial="{ role: 'guru', status: 'Aktif', guruId: '', password: 'guru123' }"
-    form-description="Gunakan kata sandi kuat dan unik. Perubahan peran langsung berlaku pada sesi pengguna terkait."
+    form-description="Akun guru/wali kelas dibuat otomatis saat data guru ditambahkan. Form ini hanya untuk akun Admin/Kepala."
     @save="save"
     @delete="remove"
   >
