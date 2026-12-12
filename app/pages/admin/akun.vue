@@ -94,11 +94,11 @@ async function save(payload: Record<string, any>, row: Record<string, any> | nul
 }
 
 async function remove(row: Record<string, any>) {
-  if (row.id === 1) {
-    toast.error('Tidak dapat menghapus akun utama', 'Akun guru utama dilindungi.')
+  if (row.id === currentUser.value?.id) {
+    toast.error('Tidak dapat menghapus akun sendiri', 'Gunakan akun admin lain jika perlu menghapus akun ini.')
     return
   }
-  const confirmed = await ask({ title: 'Hapus akun?', message: `Akun ${row.nama} akan dihapus.`, confirmLabel: 'Hapus' })
+  const confirmed = await ask({ title: 'Hapus akun?', message: `Akun ${row.nama} akan dihapus.`, confirmLabel: 'Hapus', tone: 'danger' })
   if (!confirmed) return
   try {
     await $fetch('/api/admin/user', { method:'POST', body:{ action:'delete', id: row.id } })
