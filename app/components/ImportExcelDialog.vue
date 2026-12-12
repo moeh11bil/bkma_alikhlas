@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-type ImportType = 'mapel' | 'kelas' | 'guru' | 'siswa'
+type ImportType = 'mapel' | 'kelas' | 'guru' | 'siswa' | 'kehadiran'
 
 const props = defineProps<{
   modelValue: boolean
@@ -55,6 +55,12 @@ const notes: Record<ImportType, string[]> = {
     'Kolom: NIS, NISN, Nama Siswa, Kelas, Jenis Kelamin, Status.',
     'Kunci unik: NIS. Kelas harus sudah ada di Data Kelas.',
     'Tanpa nomor HP.',
+  ],
+  kehadiran: [
+    'Kolom: NIS, Hadir, Sakit, Izin, Alpa.',
+    'Kunci unik: NIS. Data yang sudah ada akan diperbarui.',
+    'NIS harus cocok dengan siswa yang sudah terdaftar.',
+    'Semua nilai kehadiran harus berupa angka 0 atau lebih.',
   ],
 }
 

@@ -2,6 +2,7 @@
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
 import { computed, reactive, ref } from 'vue'
 import { percent } from '~/utils/format'
+import ImportExcelDialog from '~/components/ImportExcelDialog.vue'
 
 const data = useData()
 const { user, role } = useAuth()
@@ -50,6 +51,7 @@ const totals = computed(() =>
 const rataHadir = computed(() => percent(totals.value.hadir, totals.value.total))
 
 const dialogOpen = ref(false)
+const importOpen = ref(false)
 const editing = ref<Record<string, any> | null>(null)
 const form = reactive({ hadir: 0, sakit: 0, izin: 0, alpa: 0 })
 
@@ -75,6 +77,19 @@ async function save() {
   }
 }
 
+async function onImported() {
+  importOpen.value = false
+  try {
+    const boot = await $fetch<any>('/api/bootstrap')
+    if (boot?.data) {
+      data.value = { ...data.value, ...boot.data }
+    }
+    toast.success('Import kehadiran selesai', 'Data kehadiran telah diperbarui dari template Excel.')
+  } catch {
+    toast.info('Import selesai', 'Silakan segarkan halaman untuk melihat data terbaru.')
+  }
+}
+
 const kelasOptions = computed(() => {
   if (role.value === 'kepala') {
     return data.value.kelas.map((item) => ({ value: item.nama, label: item.nama }))
@@ -96,8 +111,8 @@ const kelasOptions = computed(() => {
         <NuxtLink :to="`/cetak/absensi?kelas=${encodeURIComponent(selectedKelas)}`" class="btn btn-outline">
           <AppIcon name="printer" class="h-4 w-4" /> Cetak Daftar Hadir
         </NuxtLink>
-        <button v-if="!isKepala" type="button" class="btn btn-primary" @click="toast.info('Sesi baru', 'Pilih siswa pada tabel untuk mencatat kehadiran.')">
-          <AppIcon name="user-check" class="h-4 w-4" /> Catat Kehadiran
+        <button v-if="!isKepala" type="button" class="btn btn-primary" @click="importOpen = true">
+          <AppIcon name="file-up" class="h-4 w-4" /> Impor Kehadiran Excel
         </button>
       </template>
     </PageHeader>
@@ -204,5 +219,12 @@ const kelasOptions = computed(() => {
         </button>
       </template>
     </AppDialog>
+
+    <ImportExcelDialog
+      v-model="importOpen"
+      type="kehadiran"
+      label="Kehadiran Siswa"
+      @imported="onImported"
+    />
   </div>
 </template>

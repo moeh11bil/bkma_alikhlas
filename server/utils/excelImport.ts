@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs'
 
-export type SheetName = 'mapel' | 'kelas' | 'guru' | 'siswa'
+export type SheetName = 'mapel' | 'kelas' | 'guru' | 'siswa' | 'kehadiran'
 
 export interface SheetDef {
   label: string
@@ -85,6 +85,24 @@ export const SHEET_DEFS: Record<SheetName, SheetDef> = {
       'Jenis Kelamin: L atau P.',
       'Status: Aktif atau Nonaktif.',
       'Jika NIS sudah ada, data siswa akan diperbarui.',
+    ],
+  },
+  kehadiran: {
+    label: 'Kehadiran',
+    columns: ['NIS', 'Hadir', 'Sakit', 'Izin', 'Alpa'],
+    aliases: {
+      nis: ['nis'],
+      hadir: ['hadir', 'h'],
+      sakit: ['sakit', 's'],
+      izin: ['izin', 'i'],
+      alpa: ['alpa', 'a'],
+    },
+    widths: [14, 10, 10, 10, 10],
+    notes: [
+      'NIS wajib diisi dan harus cocok dengan siswa yang sudah terdaftar.',
+      'Hadir, Sakit, Izin, dan Alpa harus berupa angka bulat 0 atau lebih.',
+      'Jika siswa sudah memiliki rekap kehadiran, data akan diperbarui.',
+      'Jika belum ada, rekap baru akan dibuat.',
     ],
   },
 }
@@ -192,6 +210,18 @@ function applySheetValidation(ws: ExcelJS.Worksheet, name: SheetName) {
       errorTitle: 'Status tidak valid',
       error: 'Pilih Aktif atau Nonaktif.',
       formulae: ['"Aktif,Nonaktif"'],
+    })
+  }
+
+  if (name === 'kehadiran') {
+    ws.dataValidations.add('B2:E5000', {
+      type: 'whole',
+      operator: 'between',
+      allowBlank: false,
+      showErrorMessage: true,
+      errorTitle: 'Nilai tidak valid',
+      error: 'Isi angka bulat 0 atau lebih.',
+      formulae: [0, 1000],
     })
   }
 }

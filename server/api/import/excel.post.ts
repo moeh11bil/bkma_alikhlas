@@ -72,9 +72,19 @@ interface SiswaInput {
   status: 'AKTIF' | 'NONAKTIF'
 }
 
+interface KehadiranInput {
+  row: number
+  nis: string
+  hadir: number
+  sakit: number
+  izin: number
+  alpa: number
+}
+
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  if (actor.role !== 'ADMIN') throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+  const allowedRoles = type === 'kehadiran' ? ['ADMIN', 'GURU', 'WALI_KELAS'] : ['ADMIN']
+  if (!allowedRoles.includes(actor.role)) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
   const parts = await readMultipartFormData(event)
   const file = parts?.find((part) => part.name === 'file' && part.data?.length)
@@ -394,6 +404,39 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  // ---------- Kehadiran ----------
+  const kehadiranInputs: KehadiranInput[] = []
+  const seenKehadiran = new Map<string, number>()
+  for (const item of tables.kehadiran) {
+    const nis = txt(item.values.nis)
+    const hadir = Number(txt(item.values.hadir) || 0)
+    const sakit = Number(txt(item.values.sakit) || 0)
+    const izin = Number(txt(item.values.izin) || 0)
+    const alpa = Number(txt(item.values.alpa) || 0)
+
+    if (!nis) {
+      addError('Kehadiran', item.__row, 'NIS wajib diisi.')
+    } else if (!siswaByNis.has(normalizeKey(nis))) {
+      addError('Kehadiran', item.__row, `NIS "${nis}" tidak ada di data siswa.`)
+    }
+
+    const allValid = [hadir, sakit, izin, alpa].every((v) => Number.isFinite(v) && v >= 0)
+    if (!allValid) {
+      addError('Kehadiran', item.__row, 'Hadir, Sakit, Izin, dan Alpa harus angka 0 atau lebih.')
+    }
+
+    if (nis && allValid) {
+      const key = normalizeKey(nis)
+      const duplicateRow = seenKehadiran.get(key)
+      if (duplicateRow) {
+        addError('Kehadiran', item.__row, `NIS "${nis}" duplikat dengan baris ${duplicateRow}.`)
+      } else {
+        seenKehadiran.set(key, item.__row)
+        kehadiranInputs.push({ row: item.__row, nis, hadir, sakit, izin, alpa })
+      }
+    }
+  }
+
   if (errors.length) {
     setResponseStatus(event, 400)
     return {
@@ -409,6 +452,7 @@ export default defineEventHandler(async (event) => {
     kelas: { created: 0, updated: 0 },
     guru: { created: 0, updated: 0 },
     siswa: { created: 0, updated: 0 },
+    kehadiran: { created: 0, updated: 0 },
   }
 
   try {
@@ -546,6 +590,28 @@ export default defineEventHandler(async (event) => {
             const created = await tx.siswa.create({ data: data as any })
             siswaByNis.set(normalizeKey(created.nis), created)
             summary.siswa.created += 1
+          }
+        }
+
+        // Kehadiran (upsert per siswa)
+        for (const item of kehadiranInputs) {
+          const siswa = siswaByNis.get(normalizeKey(item.nis))
+          if (!siswa) continue
+          const existing = await tx.kehadiranSiswa.findUnique({ where: { siswaId: siswa.id } })
+          const data = {
+            siswaId: siswa.id,
+            kelasId: siswa.kelasId,
+            hadir: item.hadir,
+            sakit: item.sakit,
+            izin: item.izin,
+            alpa: item.alpa,
+          }
+          if (existing) {
+            await tx.kehadiranSiswa.update({ where: { siswaId: siswa.id }, data })
+            summary.kehadiran.updated += 1
+          } else {
+            await tx.kehadiranSiswa.create({ data })
+            summary.kehadiran.created += 1
           }
         }
 
