@@ -187,58 +187,35 @@ export const printDefinitions: PrintDefinition[] = [
         (item) =>
           item.guruId === guru?.id && (!options.kelas || item.kelas === options.kelas)
       )
-      const hasContent = rows.some(
-        (item) => item.tujuan || item.langkahKegiatan || item.penilaian
-      )
-      if (hasContent) {
-        return {
-          title: 'RPP / MODUL AJAR',
-          subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas} · Semester ${options.semester}`,
-          identity: baseIdentity(data, options),
-          sections: rows.map((item) => ({
-            heading: `Pertemuan ${item.pertemuan} — ${item.materi}`,
-            body: [
-              `Tujuan Pembelajaran: ${item.tujuan || '—'}`,
-              `Alat Baca / Sumber: ${item.alatBaca || '—'}`,
-              `Langkah Kegiatan: ${item.langkahKegiatan || '—'}`,
-              `Teknik Penilaian: ${item.penilaian || '—'}`,
-              item.refleksi ? `Refleksi: ${item.refleksi}` : null,
-            ].filter(Boolean).join('\n\n'),
-          })),
-          summary: [
-            { label: 'Total Pertemuan', value: String(rows.length) },
-            { label: 'Dengan Berkas', value: String(rows.filter((item) => item.file).length) },
-            { label: 'Mata Pelajaran', value: guru?.mapel ?? '-' },
-            { label: 'Kelas', value: options.kelas },
-          ],
-          notes: [
-            'Dokumen ini merupakan bagian dari Buku Kerja 1 guru mata pelajaran.',
-            'Berkas asli (PDF/DOCX) tersimpan pada arsip digital guru jika diunggah.',
-            'Setiap pertemuan dicetak dengan tujuan, langkah kegiatan, dan penilaian lengkap.',
-          ],
-        }
-      }
       return {
-        title: 'DAFTAR RPP / MODUL AJAR',
-        subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas}`,
+        title: 'RPP / MODUL AJAR',
+        subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas} · Semester ${options.semester}`,
         identity: baseIdentity(data, options),
-        columns: [
-          { key: 'no', label: 'No', align: 'center', width: '6%' },
-          { key: 'pertemuan', label: 'Pertemuan', align: 'center', width: '10%' },
-          { key: 'materi', label: 'Materi', width: '30%' },
-          { key: 'file', label: 'Berkas', width: '28%' },
-          { key: 'tanggal', label: 'Tanggal', width: '16%' },
-          { key: 'status', label: 'Status', align: 'center', width: '10%' },
-        ],
-        rows: rows.map((item, index) => ({
-          no: index + 1,
-          pertemuan: item.pertemuan,
-          materi: item.materi,
-          file: item.file || 'Belum diunggah',
-          tanggal: item.tanggal ? formatDate(item.tanggal) : '-',
-          status: item.status,
+        sections: rows.map((item) => ({
+          heading: `Pertemuan ${item.pertemuan} — ${item.materi}`,
+          body: [
+            `Tujuan Pembelajaran: ${item.tujuan || '—'}`,
+            `Alat Baca / Sumber: ${item.alatBaca || '—'}`,
+            `Langkah Kegiatan: ${item.langkahKegiatan || '—'}`,
+            `Teknik Penilaian: ${item.penilaian || '—'}`,
+            item.refleksi ? `Refleksi: ${item.refleksi}` : null,
+            item.file ? `Berkas Lampiran: ${item.file} (${item.tipe || '—'}, ${item.ukuran || '—'})` : null,
+          ].filter(Boolean).join('\n\n'),
         })),
-        notes: ['Berkas asli tersimpan pada arsip digital guru dan dapat diunduh melalui aplikasi.'],
+        summary: [
+          { label: 'Total Pertemuan', value: String(rows.length) },
+          { label: 'Dengan Isi Manual', value: String(rows.filter((item) => item.tujuan || item.langkahKegiatan).length) },
+          { label: 'Dengan Berkas', value: String(rows.filter((item) => item.file).length) },
+          { label: 'Mata Pelajaran', value: guru?.mapel ?? '-' },
+          { label: 'Kelas', value: options.kelas },
+        ],
+        notes: rows.length
+          ? [
+              'Dokumen ini merupakan bagian dari Buku Kerja 1 guru mata pelajaran.',
+              'Berkas asli (PDF/DOCX) tersimpan pada arsip digital guru jika diunggah.',
+              'Setiap pertemuan dicetak dengan tujuan, langkah kegiatan, dan penilaian lengkap.',
+            ]
+          : ['Belum ada RPP untuk kelas dan guru yang dipilih.'],
       }
     },
   },
