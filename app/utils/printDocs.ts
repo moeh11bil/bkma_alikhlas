@@ -177,7 +177,7 @@ export const printDefinitions: PrintDefinition[] = [
     label: 'RPP / Modul Ajar',
     group: 'Buku Kerja 1',
     icon: 'file-pen-line',
-    description: 'Daftar RPP atau modul ajar beserta berkas pendukung per pertemuan.',
+    description: 'Cetak rencana pelaksanaan pembelajaran per pertemuan dengan tujuan, langkah kegiatan, dan penilaian.',
     pihak: ['GURU', 'KEPALA_MADRASAH'],
     orientation: 'portrait',
     configKey: 'RPP',
@@ -187,6 +187,37 @@ export const printDefinitions: PrintDefinition[] = [
         (item) =>
           item.guruId === guru?.id && (!options.kelas || item.kelas === options.kelas)
       )
+      const hasContent = rows.some(
+        (item) => item.tujuan || item.langkahKegiatan || item.penilaian
+      )
+      if (hasContent) {
+        return {
+          title: 'RPP / MODUL AJAR',
+          subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas} · Semester ${options.semester}`,
+          identity: baseIdentity(data, options),
+          sections: rows.map((item) => ({
+            heading: `Pertemuan ${item.pertemuan} — ${item.materi}`,
+            body: [
+              `Tujuan Pembelajaran: ${item.tujuan || '—'}`,
+              `Alat Baca / Sumber: ${item.alatBaca || '—'}`,
+              `Langkah Kegiatan: ${item.langkahKegiatan || '—'}`,
+              `Teknik Penilaian: ${item.penilaian || '—'}`,
+              item.refleksi ? `Refleksi: ${item.refleksi}` : null,
+            ].filter(Boolean).join('\n\n'),
+          })),
+          summary: [
+            { label: 'Total Pertemuan', value: String(rows.length) },
+            { label: 'Dengan Berkas', value: String(rows.filter((item) => item.file).length) },
+            { label: 'Mata Pelajaran', value: guru?.mapel ?? '-' },
+            { label: 'Kelas', value: options.kelas },
+          ],
+          notes: [
+            'Dokumen ini merupakan bagian dari Buku Kerja 1 guru mata pelajaran.',
+            'Berkas asli (PDF/DOCX) tersimpan pada arsip digital guru jika diunggah.',
+            'Setiap pertemuan dicetak dengan tujuan, langkah kegiatan, dan penilaian lengkap.',
+          ],
+        }
+      }
       return {
         title: 'DAFTAR RPP / MODUL AJAR',
         subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas}`,

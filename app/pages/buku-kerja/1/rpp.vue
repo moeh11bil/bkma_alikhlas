@@ -42,11 +42,10 @@ const mapelOptions = computed(() =>
 )
 
 const columns = [
-  { key: 'pertemuan', label: 'Pertemuan', align: 'center' as const, kind: 'number' as const, width: '9%' },
+  { key: 'pertemuan', label: 'Pertemuan', align: 'center' as const, kind: 'number' as const, width: '8%' },
   { key: 'materi', label: 'Materi', kind: 'sub' as const, subKey: 'mapel' },
   { key: 'kelas', label: 'Kelas' },
   { key: 'file', label: 'Berkas', display: (row: Record<string, any>) => row.file || 'Belum diunggah' },
-  { key: 'tanggal', label: 'Diperbarui', kind: 'date' as const },
   { key: 'status', label: 'Status', kind: 'badge' as const, align: 'center' as const },
 ]
 
@@ -55,6 +54,11 @@ const fields = [
   { key: 'kelas', label: 'Kelas', type: 'select' as const, options: kelasOptions.value, required: true },
   { key: 'pertemuan', label: 'Pertemuan Ke-', type: 'number' as const, required: true, min: 1 },
   { key: 'materi', label: 'Materi', type: 'text' as const, required: true },
+  { key: 'tujuan', label: 'Tujuan Pembelajaran', type: 'textarea' as const, required: true, span: 2 as const, hint: 'Contoh: Siswa dapat menyelesaikan persamaan kuadrat dengan rumus abc.' },
+  { key: 'langkahKegiatan', label: 'Langkah Kegiatan', type: 'textarea' as const, required: true, span: 2 as const, hint: 'Contoh: Apersepsi → Presentasi materi → Latihan teserta → Refleksi.' },
+  { key: 'alatBaca', label: 'Alat Baca / Sumber', type: 'text' as const, hint: 'Buku paket, lembar kerja, media pembelajaran, dll.' },
+  { key: 'penilaian', label: 'Teknik Penilaian', type: 'text' as const, hint: 'Tes tertulis, unjuk kerja, portofolio, dll.' },
+  { key: 'refleksi', label: 'Refleksi', type: 'textarea' as const, span: 2 as const, hint: 'Catatan pelaksanaan dan perbaikan untuk pertemuan berikutnya.' },
   { key: 'file', label: 'Nama Berkas', type: 'text' as const, hidden: true },
   { key: 'tipe', label: 'Jenis Berkas', type: 'select' as const, hidden: true, options: [{ value: 'PDF', label: 'PDF' }, { value: 'DOCX', label: 'DOCX' }] },
   { key: 'ukuran', label: 'Ukuran Berkas', type: 'text' as const, hidden: true },
@@ -126,7 +130,7 @@ function applyFile(draft: Record<string, any>, event: Event) {
     :search-keys="['materi', 'file', 'kelas', 'mapel']"
     search-placeholder="Cari materi atau nama berkas…"
     :initial="{ mapel: myGuru?.mapel, kelas: myGuru?.kelas?.[0] ?? '', pertemuan: 1, status: 'Kosong', tipe: 'PDF' }"
-    form-description="Pilih berkas PDF/DOCX; nama, jenis, ukuran, dan tanggal unggah terisi otomatis mengikuti berkas."
+    form-description="Isi manual (materi, tujuan, langkah kegiatan, dll.) cukup untuk mencetak RPP. Unggah berkas PDF/DOCX opsional — nama, jenis, ukuran, dan tanggal terisi otomatis jika berkas dipilih."
     @save="save"
     @delete="remove"
   >
@@ -137,10 +141,10 @@ function applyFile(draft: Record<string, any>, event: Event) {
             <AppIcon name="file-up" class="h-5 w-5" />
           </div>
           <div>
-            <p class="text-sm font-semibold text-slate-800">Unggah dokumen sekali, cetak berkali-kali</p>
+            <p class="text-sm font-semibold text-slate-800">RPP dapat diisi manual atau diunggah berkas</p>
             <p class="mt-1 text-[11px] leading-relaxed text-slate-500">
-              RPP dan modul ajar yang tersimpan dapat langsung dilampirkan pada laporan Buku Kerja 1. Pastikan setiap
-              pertemuan memiliki berkas agar kelengkapan mencapai 100%.
+              Isi materi, tujuan, dan langkah kegiatan secara manual untuk mencetak RPP. Unggah berkas PDF/DOCX
+              bersamaan jika ingin melampirkan dokumen asli. Kedua opsi dapat dipakai bersama atau terpisah.
             </p>
           </div>
         </div>
@@ -155,7 +159,7 @@ function applyFile(draft: Record<string, any>, event: Event) {
     <template #form-extra="{ draft }">
       <div class="sm:col-span-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-3.5">
         <label for="rpp-upload" class="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-          <AppIcon name="upload-cloud" class="h-4 w-4" /> Unggah berkas RPP (PDF/DOCX)
+          <AppIcon name="upload-cloud" class="h-4 w-4" /> Unggah berkas RPP (PDF/DOCX) — opsional
         </label>
         <input
           id="rpp-upload"
@@ -165,8 +169,9 @@ function applyFile(draft: Record<string, any>, event: Event) {
           @change="applyFile(draft, $event)"
         />
         <p class="mt-1.5 text-[10px] leading-relaxed text-emerald-700">
-          Nama, jenis, ukuran, dan tanggal unggah mengikuti berkas yang dipilih. Mode demo: berkas belum dikirim ke
-          server, hanya metadatanya yang disimpan.
+          Nama, jenis, ukuran, dan tanggal unggah mengikuti berkas yang dipilih. Melewati unggah tidak masalah —
+          RPP tetap dapat dicetak dari isian manual di atas. Mode demo: berkas belum dikirim ke server, hanya
+          metadatanya yang disimpan.
         </p>
         <dl v-if="draft.file" class="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-white/80 p-2.5 text-[11px] ring-1 ring-emerald-200/70">
           <div class="col-span-2">
@@ -186,6 +191,14 @@ function applyFile(draft: Record<string, any>, event: Event) {
             <dd class="font-medium text-slate-700">{{ draft.tanggal ? formatDate(draft.tanggal) : '-' }}</dd>
           </div>
         </dl>
+        <button
+          v-if="draft.file"
+          type="button"
+          class="mt-2 btn btn-ghost btn-sm text-rose-700"
+          @click="draft.file = draft.tipe = draft.ukuran = draft.tanggal = draft.status = 'Kosong'"
+        >
+          <AppIcon name="trash-2" class="h-3.5 w-3.5" /> Hapus berkas
+        </button>
       </div>
     </template>
 
