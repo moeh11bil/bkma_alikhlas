@@ -276,9 +276,9 @@ useHead(() => ({
       </div>
 
       <article class="print-sheet" :class="{ landscape: orientation === 'landscape' }">
-        <header class="print-kop">
+        <header class="print-kop" :class="{ 'kop-surat-mode': kopSurat }">
           <!-- Kop surat yang diunggah menggantikan seluruh isian kop manual (logo, nama, alamat, kontak, website, NPSN). -->
-          <img v-if="kopSurat" :src="kopSurat" alt="Kop surat madrasah" class="kop-surat flex-1" />
+          <img v-if="kopSurat" :src="kopSurat" alt="Kop surat madrasah" class="kop-surat" />
 
           <div v-else class="flex items-center gap-12">
             <img :src="data.pengaturan.logo" alt="Logo madrasah" />
@@ -412,6 +412,16 @@ useHead(() => ({
   object-fit: contain;
 }
 
+.print-kop.kop-surat-mode {
+  justify-content: center;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.print-kop.kop-surat-mode .kop-surat {
+  flex: 0 0 auto;
+  max-width: 180mm;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -422,6 +432,16 @@ useHead(() => ({
   }
   .print-sheet {
     break-inside: avoid;
+  }
+  .print-sheet .print-kop.kop-surat-mode {
+    border-bottom: none;
+    padding-bottom: 0;
+    justify-content: center;
+  }
+  .print-sheet .print-kop.kop-surat-mode .kop-surat {
+    width: auto;
+    height: auto;
+    max-width: 180mm;
   }
 }
 </style>
