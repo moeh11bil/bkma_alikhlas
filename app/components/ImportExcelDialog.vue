@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-type ImportType = 'mapel' | 'kelas' | 'guru' | 'siswa' | 'kehadiran'
+type ImportType = 'mapel' | 'kelas' | 'guru' | 'siswa' | 'kehadiran' | 'nilai'
 
 const props = defineProps<{
   modelValue: boolean

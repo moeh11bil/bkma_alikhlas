@@ -29,7 +29,6 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "prisma": "6.19.0",
     "tailwindcss": "^4.3.5"
   },
   "prisma": {

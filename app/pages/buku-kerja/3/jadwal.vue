@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas'] })
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala', 'admin'] })
 import { computed } from 'vue'
 import { nextId } from '~/composables/useData'
 

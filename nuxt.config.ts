@@ -32,6 +32,6 @@ export default defineNuxtConfig({
     plugins: [tailwindcss()],
   },
   typescript: {
-    strict: false,
+    strict: true,
   },
 })

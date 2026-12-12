@@ -9,7 +9,18 @@ function normalizePihak(value: unknown) {
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   if (user.role !== 'ADMIN') throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
-  const body = await readBody<any>(event)
+  const body = await readBody<{
+    action?: string
+    modul?: string
+    payload?: {
+      modul?: string
+      label?: string
+      pihak?: string | string[]
+      orientasi?: string
+      kertas?: string
+      aktif?: boolean | string
+    }
+  }>(event)
   const action = String(body?.action || 'upsert')
   if (action === 'delete') {
     const modul = String(body?.modul || '')

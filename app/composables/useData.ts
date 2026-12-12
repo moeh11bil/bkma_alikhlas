@@ -9,7 +9,9 @@ export function useData() {
 }
 
 export function nextId(rows: Array<{ id: number }>): number {
-  return rows.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1
+  if (!rows.length) return 1
+  const maxId = rows.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0)
+  return maxId + 1
 }
 
 export function resetData() {

@@ -2,7 +2,7 @@
 import { computed, reactive } from 'vue'
 import { percent } from '~/utils/format'
 
-definePageMeta({ roles: ['guru', 'wali_kelas'] })
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 
 const data = useData()
 const { user, role } = useAuth()

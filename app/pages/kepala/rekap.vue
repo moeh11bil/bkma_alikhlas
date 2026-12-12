@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { percent } from '~/utils/format'
+import { nextId } from '~/composables/useData'
 
 definePageMeta({ roles: ['kepala'] })
 
@@ -82,7 +83,7 @@ async function remind(row: Record<string, any>) {
   try {
     await $fetch('/api/audit-ttd', { method:'POST', body:{ modul: 'REKAP_GURU', aksi: `Pengingat kelengkapan dikirim ke ${row.nama}` } })
     data.value.ttdAudit.unshift({
-      id: Math.max(0, ...data.value.ttdAudit.map((i:any)=>Number(i.id)||0)) + 1,
+      id: nextId(data.value.ttdAudit),
       userId: user.value?.id ?? null,
       nama: user.value?.nama ?? 'Sistem',
       waktu: new Date().toISOString().slice(0,16).replace('T',' '),

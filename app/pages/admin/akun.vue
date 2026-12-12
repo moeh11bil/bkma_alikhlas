@@ -236,7 +236,7 @@ async function impersonateAccount(row: Record<string, any>) {
   }
 }
 
-const csvSample = `nama,email,password,role,nipeg
+const csvSample = `nama,email,password,role,nip
 Ahmad Fauzi,ahmad.fauzi@alikhlas.sch.id,guru123,guru,199003052015021002
 Nur Hidayah,nur.hidayah@alikhlas.sch.id,guru123,guru`
 
@@ -285,7 +285,7 @@ async function importCsv() {
     if (!record.nama || !email || !record.password || !role) continue
     if (!roleOptions.some((item) => item.value === role)) continue
     if (data.value.users.some((item) => item.email.toLowerCase() === email)) continue
-    const nip = record.nip || record.nipeg || ''
+    const nip = record.nip || ''
     const guru = data.value.guru.find((item) => item.nip === nip || item.nuptk === nip)
     try {
       const res = await $fetch<any>('/api/admin/user', { method:'POST', body:{ action:'create', payload: { nama: record.nama, email, password: record.password, role, status:'Aktif', guruId: guru?.id ?? null, nip } } })
@@ -423,7 +423,7 @@ async function importCsv() {
       <AppDialog
         v-model="importOpen"
         title="Import Akun dari CSV"
-        description="Tambahkan banyak akun sekaligus. Kolom wajib: nama, email, password, role. Kolom opsional: nip (boleh diisi NUPTK)."
+        description="Tambahkan banyak akun sekaligus. Kolom wajib: nama, email, password, role. Kolom opsional: nip (NIP atau NUPTK guru untuk menautkan akun)."
         size="lg"
       >
         <div class="space-y-3">

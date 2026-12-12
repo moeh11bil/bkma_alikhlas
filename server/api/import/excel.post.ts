@@ -93,8 +93,6 @@ interface NilaiInput {
 
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const allowedRoles = type === 'kehadiran' || type === 'nilai' ? ['ADMIN', 'GURU', 'WALI_KELAS'] : ['ADMIN']
-  if (!allowedRoles.includes(actor.role)) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
   const parts = await readMultipartFormData(event)
   const file = parts?.find((part) => part.name === 'file' && part.data?.length)
@@ -115,6 +113,9 @@ export default defineEventHandler(async (event) => {
       .trim()
   const type = (rawType && rawType in SHEET_DEFS ? rawType : undefined) as SheetName | undefined
   const targetNames = type ? [type] : (Object.keys(SHEET_DEFS) as SheetName[])
+
+  const allowedRoles = type === 'kehadiran' || type === 'nilai' ? ['ADMIN', 'GURU', 'WALI_KELAS'] : ['ADMIN']
+  if (!allowedRoles.includes(actor.role)) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
   const workbook = new ExcelJS.Workbook()
   try {

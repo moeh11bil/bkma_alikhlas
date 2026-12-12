@@ -1,7 +1,8 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas'] })
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed, ref } from 'vue'
 import { computeFinal, percent } from '~/utils/format'
+import { nextId } from '~/composables/useData'
 
 const data = useData()
 const { user, role } = useAuth()
@@ -65,7 +66,7 @@ const average = computed(() =>
     : 0
 )
 const tuntas = computed(() => rows.value.filter((row) => row?.tuntas).length)
-const tertinggi = computed(() => Math.max(0, ...rows.value.map((row) => row?.final ?? 0)))
+const tertinggi = computed(() => (rows.value.length ? Math.max(...rows.value.map((row) => row?.final ?? 0)) : 0))
 const terendah = computed(() => (rows.value.length ? Math.min(...rows.value.map((row) => row?.final ?? 0)) : 0))
 
 const distribution = computed(() => {
@@ -90,7 +91,7 @@ const remedial = computed(() =>
 )
 
 const printLink = computed(() => {
-  const guru = data.value.guru.find((item) => item.mapelId === Number(selectedMapel.value))
+  const guru = myGuru.value ?? data.value.guru.find((item) => item.mapelId === Number(selectedMapel.value))
   return `/cetak/analisis-nilai?guruId=${guru?.id ?? 1}&kelas=${encodeURIComponent(selectedKelas.value)}`
 })
 </script>

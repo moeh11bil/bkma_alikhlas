@@ -259,14 +259,15 @@ export default defineEventHandler(async (event) => {
   if (action === 'update') {
     const id = Number(body?.id)
     if (!id) throw createError({ statusCode: 400, statusMessage: 'ID wajib diisi.' })
+    const existing = await model.findUnique({ where: { id } })
+    if (!existing) throw createError({ statusCode: 404, statusMessage: 'Data tidak ditemukan.' })
     if (teacherTable) {
-      const existing = await model.findUnique({ where: { id } })
       await enforceTeacherRow(table, existing, scope)
     }
     const payload = await sanitizePayload(table, normalizePayload(table, body?.payload || {}))
     if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     delete payload.id
-    const before = table === 'kelas' ? await prisma.kelas.findUnique({ where: { id } }) : null
+    const before = table === 'kelas' ? existing : null
     const row = await model.update({ where: { id }, data: payload })
     if (before && typeof payload.nama === 'string' && payload.nama && payload.nama !== before.nama) {
       await syncGuruKelas(before.nama, payload.nama)
@@ -277,11 +278,12 @@ export default defineEventHandler(async (event) => {
   if (action === 'delete') {
     const id = Number(body?.id)
     if (!id) throw createError({ statusCode: 400, statusMessage: 'ID wajib diisi.' })
+    const existing = await model.findUnique({ where: { id } })
+    if (!existing) throw createError({ statusCode: 404, statusMessage: 'Data tidak ditemukan.' })
     if (teacherTable) {
-      const existing = await model.findUnique({ where: { id } })
       await enforceTeacherRow(table, existing, scope)
     }
-    const before = table === 'kelas' ? await prisma.kelas.findUnique({ where: { id } }) : null
+    const before = table === 'kelas' ? existing : null
     await model.delete({ where: { id } })
     if (before) await syncGuruKelas(before.nama, null)
     return { ok: true }

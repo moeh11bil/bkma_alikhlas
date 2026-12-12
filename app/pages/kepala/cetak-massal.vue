@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { printDefinitions } from '~/utils/printDocs'
 import { formatDate } from '~/utils/format'
+import { nextId } from '~/composables/useData'
 
 definePageMeta({ roles: ['kepala'] })
 
@@ -91,8 +92,8 @@ async function openAll() {
     }))
     for (const item of selectedDefinitions.value) {
       const modul = printDefinitions.find((d) => d.slug === item.slug)?.configKey || item.slug.toUpperCase()
-      data.value.ttdAudit.unshift({ id: Math.max(0, ...data.value.ttdAudit.map((i:any)=>Number(i.id)||0))+1, userId: user.value?.id ?? 0, nama: user.value?.nama ?? 'Sistem', waktu: now, modul, aksi:'Cetak massal (pratinjau)' } as any)
-      data.value.pdfLogs.unshift({ id: Math.max(0, ...data.value.pdfLogs.map((i:any)=>Number(i.id)||0))+1, modul: item.label, guru: guruNama, waktu: now, ukuran:'-', status:'Pratinjau' } as any)
+      data.value.ttdAudit.unshift({ id: nextId(data.value.ttdAudit), userId: user.value?.id ?? 0, nama: user.value?.nama ?? 'Sistem', waktu: now, modul, aksi:'Cetak massal (pratinjau)' } as any)
+      data.value.pdfLogs.unshift({ id: nextId(data.value.pdfLogs), modul: item.label, guru: guruNama, waktu: now, ukuran:'-', status:'Pratinjau' } as any)
     }
   } catch {}
   selectedDefinitions.value.forEach((item, index) => {

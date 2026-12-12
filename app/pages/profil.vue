@@ -187,11 +187,11 @@ const stats = computed(() => [
 ])
 
 const linkedGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const myKelas = computed(() =>
-  linkedGuru.value
-    ? data.value.kelas.filter((item) => item.waliId === linkedGuru.value?.id).map((item) => item.nama)
-    : []
-)
+const myKelas = computed(() => {
+  const guru = linkedGuru.value
+  if (!guru) return []
+  return data.value.kelas.filter((item) => item.waliId === guru.id).map((item) => item.nama)
+})
 </script>
 
 <template>

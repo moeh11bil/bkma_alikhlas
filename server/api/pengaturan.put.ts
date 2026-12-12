@@ -5,7 +5,21 @@ import { kepalaFromUsers } from '../utils/pengaturan'
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   if (user.role !== 'ADMIN') throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
-  const body = await readBody<any>(event)
+  const body = await readBody<{
+    namaMadrasah?: string
+    namaSingkat?: string
+    alamat?: string
+    kontak?: string
+    website?: string
+    npsn?: string
+    logo?: string
+    kopSurat?: string | null
+    semester?: string
+    tahunAjaran?: string
+    tempatCetak?: string
+    kaldikAwal?: string
+    kaldikAkhir?: string
+  }>(event)
   // Nama/NIP kepala tidak lagi disimpan di pengaturan; nilainya diturunkan
   // dari akun ber-role KEPALA saat data dikirim ke klien.
   const data: any = {

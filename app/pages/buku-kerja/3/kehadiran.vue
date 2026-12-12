@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas'] })
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed, reactive, ref } from 'vue'
 import { percent } from '~/utils/format'
 import ImportExcelDialog from '~/components/ImportExcelDialog.vue'

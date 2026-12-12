@@ -1,7 +1,8 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['guru', 'wali_kelas'] })
+definePageMeta({ roles: ['guru', 'wali_kelas', 'kepala'] })
 import { computed, ref, watch } from 'vue'
 import { computeFinal, percent } from '~/utils/format'
+import { nextId } from '~/composables/useData'
 import ImportExcelDialog from '~/components/ImportExcelDialog.vue'
 
 const data = useData()
@@ -115,7 +116,7 @@ async function save() {
         updated += 1
       } else {
         const res = await $fetch<any>('/api/crud', { method:'POST', body:{ table:'nilai', action:'create', payload } })
-        data.value.nilai.push({ id: res?.row?.id ?? Math.max(0, ...data.value.nilai.map((item) => item.id)) + 1, ...payload })
+        data.value.nilai.push({ id: res?.row?.id ?? nextId(data.value.nilai), ...payload })
         created += 1
       }
     }
@@ -159,7 +160,7 @@ const uasLabel = computed(() => {
 })
 
 const printLink = computed(() => {
-  const guru = data.value.guru.find((item) => item.mapelId === Number(selectedMapel.value))
+  const guru = myGuru.value ?? data.value.guru.find((item) => item.mapelId === Number(selectedMapel.value))
   return `/cetak/nilai?guruId=${guru?.id ?? 1}&kelas=${encodeURIComponent(selectedKelas.value)}`
 })
 </script>

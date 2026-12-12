@@ -1,7 +1,7 @@
 import { DEMO_TTD } from './signature'
 
 export const DATA_KEY = 'bkma-data-v1'
-export const DATA_VERSION = 1
+export const DATA_VERSION = 2
 
 const mapel = [
   { id: 1, kode: 'MTK', nama: 'Matematika', kelompok: 'MIPA', jam: 4, guruId: 1 },

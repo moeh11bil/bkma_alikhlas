@@ -422,6 +422,7 @@ export const printDefinitions: PrintDefinition[] = [
     configKey: 'KODE_ETIK',
     build: (data, options) => {
       const guru = getGuru(data, options)
+      const rows = data.kodeEtik
       return {
         title: 'DOKUMEN KODE ETIK GURU',
         subtitle: `${guru?.mapel ?? ''} · ${data.pengaturan.tahunAjaran}`,
