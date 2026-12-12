@@ -29,9 +29,9 @@ const columns = [
 const fields = [
   { key: 'judul', label: 'Judul Dokumen', type: 'text' as const, required: true, span: 2 as const },
   { key: 'deskripsi', label: 'Deskripsi', type: 'textarea' as const, required: true, span: 2 as const },
-  { key: 'file', label: 'Nama Berkas', type: 'text' as const, placeholder: 'Kode-Etik-Guru-2026.pdf' },
-  { key: 'jenis', label: 'Jenis Berkas', type: 'select' as const, options: [{ value: 'PDF', label: 'PDF' }, { value: 'DOCX', label: 'DOCX' }] },
-  { key: 'updatedAt', label: 'Tanggal Diperbarui', type: 'date' as const },
+  { key: 'file', label: 'Nama Berkas', type: 'text' as const, hidden: true },
+  { key: 'jenis', label: 'Jenis Berkas', type: 'select' as const, hidden: true, options: [{ value: 'PDF', label: 'PDF' }, { value: 'DOCX', label: 'DOCX' }] },
+  { key: 'updatedAt', label: 'Tanggal Diperbarui', type: 'date' as const, hidden: true },
   { key: 'status', label: 'Status', type: 'select' as const, required: true, options: [{ value: 'Diunggah', label: 'Diunggah' }, { value: 'Belum diunggah', label: 'Belum diunggah' }] },
 ]
 
@@ -101,6 +101,7 @@ const principles = [
     :search-keys="['judul', 'deskripsi', 'file']"
     search-placeholder="Cari dokumen kode etik…"
     :initial="{ status: 'Belum diunggah', jenis: 'PDF' }"
+    form-description="Isi judul dan deskripsi dokumen kode etik secara manual. Unggah berkas PDF/DOCX opsional — nama, jenis, dan tanggal diperbarui otomatis jika berkas dipilih."
     @save="save"
     @delete="remove"
   >
@@ -144,7 +145,7 @@ const principles = [
     <template #form-extra="{ draft }">
       <div class="sm:col-span-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-3.5">
         <label for="kode-etik-upload" class="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-          <AppIcon name="upload-cloud" class="h-4 w-4" /> Unggah berkas Kode Etik (PDF/DOCX)
+          <AppIcon name="upload-cloud" class="h-4 w-4" /> Unggah berkas Kode Etik (PDF/DOCX) — opsional
         </label>
         <input
           id="kode-etik-upload"
@@ -154,8 +155,9 @@ const principles = [
           @change="applyFile(draft, $event)"
         />
         <p class="mt-1.5 text-[10px] leading-relaxed text-emerald-700">
-          Nama berkas, jenis, dan tanggal diperbarui otomatis mengikuti berkas yang dipilih. Mode demo: berkas belum
-          dikirim ke server, hanya metadatanya yang disimpan.
+          Nama berkas, jenis, dan tanggal diperbarui otomatis mengikuti berkas yang dipilih. Melewati unggah tidak masalah —
+          dokumen kode etik tetap dapat dicetak dari isian manual di atas. Mode demo: berkas belum dikirim ke server, hanya
+          metadatanya yang disimpan.
         </p>
         <dl v-if="draft.file" class="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg bg-white/80 p-2.5 text-[11px] ring-1 ring-emerald-200/70">
           <div>
@@ -171,6 +173,14 @@ const principles = [
             <dd class="font-medium text-slate-700">{{ draft.updatedAt ? formatDate(draft.updatedAt) : '-' }}</dd>
           </div>
         </dl>
+        <button
+          v-if="draft.file"
+          type="button"
+          class="mt-2 btn btn-ghost btn-sm text-rose-700"
+          @click="draft.file = draft.jenis = draft.updatedAt = draft.status = 'Belum diunggah'"
+        >
+          <AppIcon name="trash-2" class="h-3.5 w-3.5" /> Hapus berkas
+        </button>
       </div>
     </template>
   </CrudWorkspace>
