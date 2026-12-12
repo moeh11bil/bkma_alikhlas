@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { printDefinitions } from '~/utils/printDocs'
+import { seedData } from '~/utils/seed'
 
 definePageMeta({ roles: ['admin'] })
 
@@ -17,13 +18,14 @@ const kepalaUser = computed(
     data.value.users.find((item) => item.role === 'kepala' && item.status === 'Aktif') ??
     data.value.users.find((item) => item.role === 'kepala')
 )
-const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value.pengaturan.kepala)
-const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value.pengaturan.nipKepala)
+const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value?.pengaturan?.kepala ?? '')
+const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value?.pengaturan?.nipKepala ?? '')
 const kepalaNuptk = computed(() => (kepalaUser.value as any)?.nuptk ?? '')
 
 async function saveKop() {
   try {
     const res = await $fetch<any>('/api/pengaturan', { method:'PUT', body: kop })
+    if (!data.value.pengaturan) data.value.pengaturan = seedData().pengaturan
     if (res?.pengaturan) Object.assign(data.value.pengaturan, res.pengaturan)
     else Object.assign(data.value.pengaturan, kop)
     toast.success('Kop madrasah disimpan', 'Seluruh dokumen cetak akan memakai identitas terbaru.')
@@ -102,6 +104,7 @@ async function onLogoChange(event: Event) {
     form.append('logo', blob, 'logo.webp')
     const result = await $fetch<{ url: string; bytes: number }>('/api/pengaturan/logo', { method: 'POST', body: form })
     kop.logo = result.url
+    if (!data.value.pengaturan) data.value.pengaturan = seedData().pengaturan
     data.value.pengaturan.logo = result.url
     toast.success('Logo diperbarui', `WebP ${Math.max(1, Math.round(result.bytes / 1024))} KB, langsung dipakai di seluruh dokumen.`)
   } catch (error: any) {

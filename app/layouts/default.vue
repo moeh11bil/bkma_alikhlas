@@ -31,9 +31,20 @@ const pageTitle = computed(() => {
 })
 
 const semesterLabel = computed(() => {
-  const pengaturan = data.value.pengaturan
+  const pengaturan = data.value?.pengaturan
   return pengaturan ? `${pengaturan.semester} ${pengaturan.tahunAjaran}` : ''
 })
+
+const notifications = computed(() =>
+  data.value?.kegiatanTerbaru?.slice(0, 3).map((item) => ({
+    id: item.id,
+    icon: item.icon,
+    tone: toneClasses[item.tone] ?? 'bg-slate-100 text-slate-600',
+    title: item.judul,
+    detail: item.detail,
+    time: item.waktu ? formatDateTime(item.waktu) : '',
+  })) ?? []
+)
 
 useHead(() => ({
   title: `${pageTitle.value} - BKMA Al-Ikhlas`,
@@ -45,17 +56,6 @@ const toneClasses: Record<string, string> = {
   violet: 'bg-violet-50 text-violet-600',
   blue: 'bg-blue-50 text-blue-600',
 }
-
-const notifications = computed(() =>
-  data.value.kegiatanTerbaru.slice(0, 3).map((item) => ({
-    id: item.id,
-    icon: item.icon,
-    tone: toneClasses[item.tone] ?? 'bg-slate-100 text-slate-600',
-    title: item.judul,
-    detail: item.detail,
-    time: item.waktu ? formatDateTime(item.waktu) : '',
-  }))
-)
 
 function openDrawer() {
   drawer.value?.showModal()

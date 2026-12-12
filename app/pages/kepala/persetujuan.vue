@@ -58,7 +58,7 @@ async function logAudit(action: string) {
   data.value.ttdAudit.unshift({
     id: nextId(data.value.ttdAudit),
     userId: user.value?.id ?? 3,
-    nama: user.value?.nama ?? data.value.pengaturan.kepala,
+    nama: user.value?.nama ?? data.value?.pengaturan?.kepala ?? '',
     waktu: now(),
     modul: 'PERSETUJUAN',
     aksi: action,

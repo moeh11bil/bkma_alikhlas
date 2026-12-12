@@ -21,7 +21,7 @@ const groups = computed(() =>
     .filter((group) => group.items.length > 0)
 )
 
-const myProfile = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
+const myProfile = computed(() => data.value?.guru.find((item) => item.id === user.value?.guruId))
 const overall = computed(() => {
   const c = myProfile.value?.completeness
   if (!c) return null
@@ -29,11 +29,11 @@ const overall = computed(() => {
 })
 
 const semesterLabel = computed(() => {
-  const pengaturan = data.value.pengaturan
+  const pengaturan = data.value?.pengaturan
   return pengaturan ? `${pengaturan.semester} ${pengaturan.tahunAjaran}` : ''
 })
 
-const brandLogo = computed(() => data.value.pengaturan?.logo || '/logo.svg')
+const brandLogo = computed(() => data.value?.pengaturan?.logo || '/logo.svg')
 
 function groupProgress(label: string) {
   const c = myProfile.value?.completeness

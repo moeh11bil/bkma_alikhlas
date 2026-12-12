@@ -66,9 +66,9 @@ const editPeriod = ref(false)
 const period = reactive({ ...data.value.kaldik })
 async function savePeriod() {
   try {
-    await $fetch('/api/pengaturan', { method:'PUT', body: { ...data.value.pengaturan, semester: period.semester, tahunAjaran: period.tahun, kaldikAwal: period.awal, kaldikAkhir: period.akhir } })
+    await $fetch('/api/pengaturan', { method:'PUT', body: { ...(data.value?.pengaturan ?? {}), semester: period.semester, tahunAjaran: period.tahun, kaldikAwal: period.awal, kaldikAkhir: period.akhir } })
     Object.assign(data.value.kaldik, period)
-    Object.assign(data.value.pengaturan, { semester: period.semester, tahunAjaran: period.tahun })
+    Object.assign(data.value?.pengaturan ?? {}, { semester: period.semester, tahunAjaran: period.tahun })
     editPeriod.value = false
     toast.success('Periode semester diperbarui', `${formatDate(period.awal)} – ${formatDate(period.akhir)}`)
   } catch (e:any) {

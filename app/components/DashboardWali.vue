@@ -7,7 +7,7 @@ const data = useData()
 
 const kelasNama = computed(() => user.value?.kelasWali ?? 'X IPA 1')
 const periodeLabel = computed(() => {
-  const pengaturan = data.value.pengaturan
+  const pengaturan = data.value?.pengaturan
   return pengaturan ? `${pengaturan.semester} ${pengaturan.tahunAjaran}` : ''
 })
 const kelas = computed(() => data.value.kelas.find((item) => item.nama === kelasNama.value))

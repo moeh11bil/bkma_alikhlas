@@ -420,30 +420,36 @@ export const printDefinitions: PrintDefinition[] = [
     pihak: ['GURU', 'KEPALA_MADRASAH'],
     orientation: 'portrait',
     configKey: 'KODE_ETIK',
-    build: (data) => ({
-      title: 'DOKUMEN KODE ETIK GURU',
-      subtitle: 'Arsip dokumen pendukung Buku Kerja 2',
-      identity: [
-        { label: 'Guru', value: data.guru[0]?.nama ?? '-' },
-        { label: 'Tahun Ajaran', value: data.pengaturan.tahunAjaran },
-        { label: 'Madrasah', value: data.pengaturan.namaMadrasah },
-      ],
-      columns: [
-        { key: 'no', label: 'No', align: 'center', width: '6%' },
-        { key: 'judul', label: 'Dokumen', width: '28%' },
-        { key: 'deskripsi', label: 'Deskripsi', width: '40%' },
-        { key: 'updatedAt', label: 'Diperbarui', width: '14%' },
-        { key: 'status', label: 'Status', align: 'center', width: '12%' },
-      ],
-      rows: data.kodeEtik.map((item, index) => ({
-        no: index + 1,
-        judul: item.judul,
-        deskripsi: item.deskripsi,
-        updatedAt: item.updatedAt ? formatDate(item.updatedAt) : '-',
-        status: item.status,
-      })),
-      notes: ['Seluruh guru wajib memahami dan menandatangani kode etik pada awal tahun ajaran.'],
-    }),
+    build: (data, options) => {
+      const guru = getGuru(data, options)
+      return {
+        title: 'DOKUMEN KODE ETIK GURU',
+        subtitle: `${guru?.mapel ?? ''} · ${data.pengaturan.tahunAjaran}`,
+        identity: [
+          { label: 'Nama Guru', value: guru?.nama ?? '-' },
+          { label: 'Mata Pelajaran', value: guru?.mapel ?? '-' },
+          { label: 'NIP / NUPTK', value: guru?.nip ?? guru?.nuptk ?? '-' },
+          { label: 'Semester', value: options.semester },
+          { label: 'Tahun Ajaran', value: data.pengaturan.tahunAjaran },
+          { label: 'Madrasah', value: data.pengaturan.namaMadrasah },
+        ],
+        columns: [
+          { key: 'no', label: 'No', align: 'center', width: '6%' },
+          { key: 'judul', label: 'Dokumen', width: '30%' },
+          { key: 'deskripsi', label: 'Deskripsi', width: '42%' },
+          { key: 'updatedAt', label: 'Diperbarui', width: '14%' },
+          { key: 'status', label: 'Status', align: 'center', width: '12%' },
+        ],
+        rows: rows.map((item, index) => ({
+          no: index + 1,
+          judul: item.judul,
+          deskripsi: item.deskripsi,
+          updatedAt: item.updatedAt ? formatDate(item.updatedAt) : '-',
+          status: item.status,
+        })),
+        notes: ['Seluruh guru wajib memahami dan menandatangani kode etik pada awal tahun ajaran.'],
+      }
+    },
   },
   {
     slug: 'jurnal',

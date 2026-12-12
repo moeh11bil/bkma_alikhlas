@@ -92,7 +92,6 @@ const principles = [
     eyebrow="Buku Kerja 2 · Administrasi"
     entity="Dokumen"
     add-label="Tambah Dokumen"
-    print-to="/cetak/kode-etik"
     :rows="rows"
     :columns="columns"
     :fields="fields"
@@ -105,6 +104,22 @@ const principles = [
     @save="save"
     @delete="remove"
   >
+    <template #actions>
+      <NuxtLink
+        :to="{
+          name: 'cetak-modul',
+          params: { modul: 'kode-etik' },
+          query: {
+            guruId: myGuru?.id ?? 1,
+            kelas: kelasInfo?.nama ?? selectedKelas,
+            semester: data.value?.pengaturan?.semester ?? 'Ganjil',
+          },
+        }"
+        class="btn btn-outline"
+      >
+        <AppIcon name="printer" class="h-4 w-4" /> Cetak Kode Etik
+      </NuxtLink>
+    </template>
     <template #before>
       <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <div v-for="principle in principles" :key="principle.title" class="card p-3.5">

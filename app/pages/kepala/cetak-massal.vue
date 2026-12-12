@@ -10,9 +10,9 @@ const { user } = useAuth()
 const toast = useToast()
 
 const filters = reactive({
-  guruId: user.value?.guruId ?? data.value.guru[0]?.id ?? 1,
+  guruId: user.value?.guruId ?? data.value?.guru?.[0]?.id ?? 1,
   kelas: '',
-  semester: data.value.pengaturan.semester,
+  semester: data.value?.pengaturan?.semester ?? 'Ganjil',
 })
 
 const guru = computed(() => data.value.guru.find((item) => item.id === Number(filters.guruId)))
@@ -128,7 +128,7 @@ const stats = computed(() => [
     value: filters.kelas,
     icon: 'layers',
     tone: 'violet' as const,
-    hint: `Semester ${filters.semester} · ${data.value.pengaturan.tahunAjaran}`,
+    hint: `Semester ${filters.semester} · ${data.value?.pengaturan?.tahunAjaran ?? ''}`,
   },
   {
     label: 'Cetak Tercatat',

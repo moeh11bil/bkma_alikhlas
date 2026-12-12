@@ -1,4 +1,5 @@
 import { canAccess, type Role, type User } from '~/utils/navigation'
+import { seedData } from '~/utils/seed'
 
 export function useAuth() {
   const user = useSessionUser()
@@ -17,11 +18,13 @@ export function useAuth() {
   // profil/TTD disimpan, tanpa menunggu muat ulang aplikasi.
   function syncUser(fresh: any) {
     if (!fresh?.id) return
+    if (!data.value) data.value = seedData()
     const index = data.value.users.findIndex((item) => item.id === fresh.id)
     if (index >= 0) data.value.users[index] = { ...data.value.users[index], ...fresh }
     else data.value.users.push(fresh)
     // Nama kepala madrasah selalu mengikuti akun ber-role kepala.
     if (fresh.role === 'kepala') {
+      if (!data.value.pengaturan) data.value.pengaturan = seedData().pengaturan
       data.value.pengaturan.kepala = fresh.nama
       data.value.pengaturan.nipKepala = fresh.nip || data.value.pengaturan.nipKepala
     }

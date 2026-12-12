@@ -24,7 +24,7 @@ const guruId = ref(
     ? Number(route.query.guruId) || data.value.guru[0]?.id || null
     : selfGuruId.value || data.value.guru[0]?.id || null
 )
-const semester = ref(String(route.query.semester || data.value.pengaturan.semester))
+const semester = ref(String(route.query.semester || data.value?.pengaturan?.semester || 'Ganjil'))
 
 const guru = computed(
   () => data.value.guru.find((item) => item.id === Number(guruId.value || 0)) ?? data.value.guru[0] ?? null
@@ -96,9 +96,9 @@ function resolveTtd(
 
 const guruTtd = computed(() => resolveTtd(guruUser.value, guru.value?.nama))
 const waliTtd = computed(() => resolveTtd(waliUser.value, kelasInfo.value?.wali))
-const kepalaTtd = computed(() => resolveTtd(kepalaUser.value, kepalaUser.value?.nama ?? data.value.pengaturan.kepala))
-const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value.pengaturan.kepala)
-const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value.pengaturan.nipKepala)
+const kepalaTtd = computed(() => resolveTtd(kepalaUser.value, kepalaUser.value?.nama ?? data.value?.pengaturan?.kepala))
+const kepalaNama = computed(() => kepalaUser.value?.nama ?? data.value?.pengaturan?.kepala)
+const kepalaNip = computed(() => kepalaUser.value?.nip ?? data.value?.pengaturan?.nipKepala)
 const kepalaNuptk = computed(() => (kepalaUser.value as any)?.nuptk ?? '')
 
 const tanggal = computed(() => formatDate(new Date()))
@@ -118,7 +118,7 @@ const pageStyle = computed(
       color: #64748b;
     }
     @bottom-right {
-      content: "${data.value.pengaturan.tahunAjaran} / Semester ${semester.value}";
+      content: "${data.value?.pengaturan?.tahunAjaran ?? ''} / Semester ${semester.value}";
       font-size: 7pt;
       color: #94a3b8;
     }

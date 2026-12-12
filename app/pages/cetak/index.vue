@@ -15,7 +15,7 @@ const canSelectGuru = computed(() => isKepala.value || isAdmin.value)
 const filters = reactive({
   guruId: user.value?.guruId ?? data.value.guru[0]?.id ?? 1,
   kelas: '',
-  semester: data.value.pengaturan.semester,
+  semester: data.value?.pengaturan?.semester ?? 'Ganjil',
 })
 
 const guru = computed(() => data.value.guru.find((item) => item.id === Number(filters.guruId)))
