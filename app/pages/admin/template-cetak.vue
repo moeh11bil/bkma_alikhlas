@@ -421,12 +421,15 @@ async function removeConfig(config: Record<string, any>) {
       <div class="space-y-4">
         <SectionCard title="Pratinjau Kop" subtitle="Tampilan pada dokumen A4" icon="eye">
           <div class="rounded-xl border border-slate-200 bg-white p-4">
-            <div class="border-b-2 border-slate-800 pb-2">
+            <div
+              class="pb-2"
+              :class="kop.kopSurat ? '' : 'border-b-2 border-slate-800'"
+            >
               <img
                 v-if="kop.kopSurat"
                 :src="kop.kopSurat"
                 alt="Kop surat madrasah"
-                class="w-full h-auto object-contain max-h-32"
+                class="w-full h-auto object-contain max-w-[180mm] mx-auto"
               />
               <div v-else class="flex items-center gap-3">
                 <img :src="kop.logo" alt="Logo madrasah" class="h-14 w-14 object-contain" />
