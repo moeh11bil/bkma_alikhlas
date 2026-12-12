@@ -26,6 +26,13 @@ const tones: Record<Tone, { icon: string; bar: string; text: string }> = {
 }
 
 const style = computed(() => tones[props.tone])
+
+const valueTextSize = computed(() => {
+  const len = String(props.value ?? '').length
+  const base = len <= 2 ? 'text-2xl' : len <= 4 ? 'text-xl' : 'text-lg'
+  const sm = len <= 2 ? 'text-3xl' : len <= 4 ? 'text-2xl' : 'text-xl'
+  return `${base} font-bold leading-tight tracking-tight text-slate-900 sm:${sm}`
+})
 </script>
 
 <template>
@@ -42,7 +49,7 @@ const style = computed(() => tones[props.tone])
       </span>
     </div>
     <p class="mt-3 text-xs leading-snug text-slate-500 break-words">{{ label }}</p>
-    <p class="mt-1 break-words text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-xl [overflow-wrap:anywhere]">
+    <p class="mt-1 break-words [overflow-wrap:anywhere]" :class="valueTextSize">
       {{ value }}
     </p>
     <slot />
