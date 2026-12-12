@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
     website: body.website,
     npsn: body.npsn,
     logo: body.logo,
+    kopSurat: body.kopSurat,
     semester: body.semester,
     tahunAjaran: body.tahunAjaran,
     tempatCetak: body.tempatCetak,

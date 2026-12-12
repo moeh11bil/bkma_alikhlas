@@ -35,6 +35,7 @@ async function saveKop() {
 }
 
 const logoBusy = ref(false)
+const kopBusy = ref(false)
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -58,7 +59,7 @@ async function svgRatio(file: File) {
     : null
 }
 
-async function toWebp(file: File) {
+async function toWebp(file: File, maxSize = 512) {
   const objectUrl = URL.createObjectURL(file)
   try {
     const image = await loadImage(objectUrl)
@@ -66,7 +67,7 @@ async function toWebp(file: File) {
       width: image.naturalWidth || image.width || 512,
       height: image.naturalHeight || image.height || 512,
     }
-    const scale = Math.min(1, 512 / Math.max(ratio.width, ratio.height))
+    const scale = Math.min(1, maxSize / Math.max(ratio.width, ratio.height))
     const width = Math.max(1, Math.round(ratio.width * scale))
     const height = Math.max(1, Math.round(ratio.height * scale))
     const canvas = document.createElement('canvas')
@@ -111,6 +112,40 @@ async function onLogoChange(event: Event) {
     toast.error('Gagal memproses logo', error?.data?.statusMessage || error?.message || 'Coba berkas lain.')
   } finally {
     logoBusy.value = false
+    input.value = ''
+  }
+}
+
+async function onKopChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    toast.error('Berkas tidak didukung', 'Pilih gambar PNG, JPG, SVG, atau WebP.')
+    input.value = ''
+    return
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    toast.error('Ukuran terlalu besar', 'Maksimal 8 MB sebelum dikonversi.')
+    input.value = ''
+    return
+  }
+  kopBusy.value = true
+  try {
+    // Kop surat adalah cetak seluruh halaman, jadi gunakan resolusi lebih tinggi
+    // agar tetap tajam ketika dicetak pada kertas A4/F4/Legal.
+    const blob = await toWebp(file, 1600)
+    const form = new FormData()
+    form.append('kop', blob, 'kop-surat.webp')
+    const result = await $fetch<{ url: string; bytes: number }>('/api/pengaturan/kop', { method: 'POST', body: form })
+    kop.kopSurat = result.url
+    if (!data.value.pengaturan) data.value.pengaturan = seedData().pengaturan
+    data.value.pengaturan.kopSurat = result.url
+    toast.success('Kop surat diperbarui', `WebP ${Math.max(1, Math.round(result.bytes / 1024))} KB, akan digunakan pada seluruh dokumen cetak.`)
+  } catch (error: any) {
+    toast.error('Gagal memproses kop surat', error?.data?.statusMessage || error?.message || 'Coba berkas lain.')
+  } finally {
+    kopBusy.value = false
     input.value = ''
   }
 }
@@ -336,6 +371,45 @@ async function removeConfig(config: Record<string, any>) {
               </div>
             </div>
           </div>
+
+          <div class="sm:col-span-2">
+            <label for="kop-surat" class="form-label">Berkas Kop Surat (seluruh halaman)</label>
+            <div class="flex items-center gap-3">
+              <img
+                v-if="kop.kopSurat"
+                :src="kop.kopSurat"
+                alt="Pratinjau kop surat madrasah"
+                class="h-14 w-14 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1"
+              />
+              <img
+                v-else
+                :src="kop.logo || '/logo.svg'"
+                alt="Cadangan logo madrasah"
+                class="h-14 w-14 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 opacity-50"
+              />
+              <div class="min-w-0 flex-1">
+                <input
+                  id="kop-surat"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif"
+                  class="form-input cursor-pointer p-1.5 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-amber-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-amber-800"
+                  :disabled="kopBusy"
+                  @change="onKopChange"
+                />
+                <p class="form-hint">
+                  {{ kopBusy ? 'Mengonversi dan mengunggah…' : kop.kopSurat ? 'Kop surat aktif — isian kop manual (termasuk logo) akan diabaikan pada setiap cetak.' : 'PNG, JPG, SVG, GIF, atau WebP. Otomatis dikonversi ke WebP maks. 1600 px.' }}
+                </p>
+                <button
+                  v-if="kop.kopSurat"
+                  type="button"
+                  class="btn btn-ghost btn-sm text-[10px] text-rose-600 hover:bg-rose-50"
+                  @click="() => { kop.kopSurat = null; saveKop() }"
+                >
+                  <AppIcon name="trash-2" class="h-3 w-3" /> Hapus kop surat
+                </button>
+              </div>
+            </div>
+          </div>
         </form>
         <template #actions>
           <button type="submit" form="kop-form" class="btn btn-primary btn-sm">
@@ -347,13 +421,21 @@ async function removeConfig(config: Record<string, any>) {
       <div class="space-y-4">
         <SectionCard title="Pratinjau Kop" subtitle="Tampilan pada dokumen A4" icon="eye">
           <div class="rounded-xl border border-slate-200 bg-white p-4">
-            <div class="flex items-center gap-3 border-b-2 border-slate-800 pb-2">
-              <img :src="kop.logo" alt="Logo madrasah" class="h-14 w-14 object-contain" />
-              <div class="min-w-0 flex-1 text-center">
-                <p class="text-[9px] font-semibold uppercase tracking-widest text-slate-500">Kementerian Agama Republik Indonesia</p>
-                <p class="text-sm font-bold uppercase leading-tight text-slate-900">{{ kop.namaMadrasah }}</p>
-                <p class="mt-0.5 text-[9px] leading-snug text-slate-500">{{ kop.alamat }}</p>
-                <p class="text-[9px] text-slate-500">{{ kop.kontak }} · NPSN {{ kop.npsn }}</p>
+            <div class="border-b-2 border-slate-800 pb-2">
+              <img
+                v-if="kop.kopSurat"
+                :src="kop.kopSurat"
+                alt="Kop surat madrasah"
+                class="w-full h-auto object-contain max-h-32"
+              />
+              <div v-else class="flex items-center gap-3">
+                <img :src="kop.logo" alt="Logo madrasah" class="h-14 w-14 object-contain" />
+                <div class="min-w-0 flex-1 text-center">
+                  <p class="text-[9px] font-semibold uppercase tracking-widest text-slate-500">Kementerian Agama Republik Indonesia</p>
+                  <p class="text-sm font-bold uppercase leading-tight text-slate-900">{{ kop.namaMadrasah }}</p>
+                  <p class="mt-0.5 text-[9px] leading-snug text-slate-500">{{ kop.alamat }}</p>
+                  <p class="text-[9px] text-slate-500">{{ kop.kontak }} · NPSN {{ kop.npsn }}</p>
+                </div>
               </div>
             </div>
             <p class="mt-3 text-center text-[10px] font-bold uppercase tracking-wide text-slate-700">

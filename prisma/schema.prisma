@@ -401,6 +401,9 @@ model Pengaturan {
   semester     String
   tahunAjaran  String
   tempatCetak  String
+  // URL berkas kop surat yang diunggah. Jika diisi, seluruh isian kop manual
+  // (logo, nama, alamat, kontak, website, NPSN) diabaikan pada setiap dokumen cetak.
+  kopSurat     String?
   kaldikAwal   DateTime?
   kaldikAkhir  DateTime?
 }

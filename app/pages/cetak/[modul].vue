@@ -65,6 +65,7 @@ const isActive = computed(() => config.value?.aktif !== false)
 const pihak = computed(() => config.value?.pihak ?? definition.value?.pihak ?? [])
 const orientation = computed(() => config.value?.orientasi ?? definition.value?.orientation ?? 'portrait')
 const paper = computed(() => config.value?.kertas ?? 'A4')
+const kopSurat = computed(() => data.value?.pengaturan?.kopSurat || null)
 
 const kelasInfo = computed(() => data.value.kelas.find((item) => item.nama === kelas.value))
 const guruUser = computed(() => data.value.users.find((item) => item.guruId === guru.value?.id))
@@ -276,15 +277,20 @@ useHead(() => ({
 
       <article class="print-sheet" :class="{ landscape: orientation === 'landscape' }">
         <header class="print-kop">
-          <img :src="data.pengaturan.logo" alt="Logo madrasah" />
-          <div class="min-w-0 flex-1 text-center">
-            <p class="text-[8.5pt] font-semibold uppercase tracking-[0.12em]">Kementerian Agama Republik Indonesia</p>
-            <p class="text-[13pt] font-bold uppercase leading-tight">{{ data.pengaturan.namaMadrasah }}</p>
-            <p class="text-[8.5pt] leading-snug">{{ data.pengaturan.alamat }}</p>
-            <p class="text-[8.5pt]">
-              {{ data.pengaturan.kontak }} · {{ data.pengaturan.website }}
-            </p>
-            <p class="text-[8pt]">NPSN {{ data.pengaturan.npsn }}</p>
+          <!-- Kop surat yang diunggah menggantikan seluruh isian kop manual (logo, nama, alamat, kontak, website, NPSN). -->
+          <img v-if="kopSurat" :src="kopSurat" alt="Kop surat madrasah" class="kop-surat flex-1" />
+
+          <div v-else class="flex items-center gap-12">
+            <img :src="data.pengaturan.logo" alt="Logo madrasah" />
+            <div class="min-w-0 flex-1 text-center">
+              <p class="text-[8.5pt] font-semibold uppercase tracking-[0.12em]">Kementerian Agama Republik Indonesia</p>
+              <p class="text-[13pt] font-bold uppercase leading-tight">{{ data.pengaturan.namaMadrasah }}</p>
+              <p class="text-[8.5pt] leading-snug">{{ data.pengaturan.alamat }}</p>
+              <p class="text-[8.5pt]">
+                {{ data.pengaturan.kontak }} · {{ data.pengaturan.website }}
+              </p>
+              <p class="text-[8pt]">NPSN {{ data.pengaturan.npsn }}</p>
+            </div>
           </div>
           <div class="hidden w-16 sm:block" aria-hidden="true" />
         </header>
@@ -397,6 +403,13 @@ useHead(() => ({
 .print-sheet.landscape {
   width: min(297mm, 100%);
   min-height: 210mm;
+}
+
+.print-kop .kop-surat {
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
 }
 
 @media print {
