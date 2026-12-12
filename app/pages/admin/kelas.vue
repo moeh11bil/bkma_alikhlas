@@ -94,6 +94,7 @@ async function remove(row: Record<string, any>) {
     for (const guru of data.value.guru) {
       guru.kelas = guru.kelas.filter((nama) => nama !== row.nama)
     }
+    toast.success('Kelas dihapus', row.nama)
   } catch (e:any) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }

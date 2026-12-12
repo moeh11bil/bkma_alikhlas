@@ -276,7 +276,6 @@ async function remove(row: Record<string, any>) {
     }
   }
   emit('delete', row)
-  toast.success(`${props.entity} dihapus`, 'Perubahan tersimpan otomatis.')
 }
 
 function cellText(column: CrudColumn, row: Record<string, any>) {

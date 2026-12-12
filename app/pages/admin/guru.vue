@@ -90,6 +90,8 @@ async function remove(row: Record<string, any>) {
   try {
     await $fetch('/api/crud', { method:'POST', body:{ table:'guru', action:'delete', id: row.id } })
     data.value.guru = data.value.guru.filter((item) => item.id !== row.id)
+    data.value.users = data.value.users.filter((item) => item.guruId !== row.id)
+    toast.success('Guru dihapus', 'Data guru dan akun pengguna terkait telah dihapus.')
   } catch (e: any) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }

@@ -82,6 +82,7 @@ async function remove(row: Record<string, any>) {
     data.value.siswa = data.value.siswa.filter((item) => item.id !== row.id)
     data.value.kehadiranSiswa = data.value.kehadiranSiswa.filter((item) => item.siswaId !== row.id)
     data.value.nilai = data.value.nilai.filter((item) => item.siswaId !== row.id)
+    toast.success('Siswa dihapus', row.nama)
   } catch (e:any) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }

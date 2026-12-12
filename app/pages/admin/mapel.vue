@@ -86,6 +86,7 @@ async function remove(row: Record<string, any>) {
   try {
     await $fetch('/api/crud', { method:'POST', body:{ table:'mapel', action:'delete', id: row.id } })
     data.value.mapel = data.value.mapel.filter((item) => item.id !== row.id)
+    toast.success('Mapel dihapus', row.nama)
   } catch (e:any) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
