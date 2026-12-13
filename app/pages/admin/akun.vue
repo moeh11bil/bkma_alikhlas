@@ -98,8 +98,6 @@ async function remove(row: Record<string, any>) {
     toast.error('Tidak dapat menghapus akun sendiri', 'Gunakan akun admin lain jika perlu menghapus akun ini.')
     return
   }
-  const confirmed = await ask({ title: 'Hapus akun?', message: `Akun ${row.nama} akan dihapus.`, confirmLabel: 'Hapus', tone: 'danger' })
-  if (!confirmed) return
   try {
     await $fetch('/api/admin/user', { method:'POST', body:{ action:'delete', id: row.id } })
     data.value.users = data.value.users.filter((item) => item.id !== row.id)

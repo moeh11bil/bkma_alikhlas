@@ -10,9 +10,8 @@ interface ConfirmState extends Required<ConfirmOptions> {
   open: boolean
 }
 
-let resolver: ((value: boolean) => void) | null = null
-
 export function useConfirm() {
+  const nuxtApp = useNuxtApp() as any
   const state = useState<ConfirmState>('bkma-confirm', () => ({
     open: false,
     title: 'Konfirmasi tindakan',
@@ -22,8 +21,10 @@ export function useConfirm() {
     tone: 'danger',
   }))
 
+  // Resolver disimpan di instance Nuxt app, bukan variabel modul, supaya tetap
+  // sama walau composable ini di-bundling ke chunk yang berbeda.
   function ask(options: ConfirmOptions = {}): Promise<boolean> {
-    if (resolver) resolver(false)
+    if (nuxtApp._confirmResolver) nuxtApp._confirmResolver(false)
     state.value = {
       open: true,
       title: options.title ?? 'Konfirmasi tindakan',
@@ -33,14 +34,15 @@ export function useConfirm() {
       tone: options.tone ?? 'danger',
     }
     return new Promise<boolean>((resolve) => {
-      resolver = resolve
+      nuxtApp._confirmResolver = resolve
     })
   }
 
   function resolve(value: boolean) {
     state.value.open = false
-    if (resolver) resolver(value)
-    resolver = null
+    const current = nuxtApp._confirmResolver
+    nuxtApp._confirmResolver = null
+    if (current) current(value)
   }
 
   return { state, ask, resolve }
