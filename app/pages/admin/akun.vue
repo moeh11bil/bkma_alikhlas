@@ -9,7 +9,7 @@ definePageMeta({ roles: ['admin'] })
 const data = useData()
 const toast = useToast()
 const { ask } = useConfirm()
-const { user: currentUser, impersonate, syncUser } = useAuth()
+const { user: currentUser, impersonate, syncUser, refreshData } = useAuth()
 
 const roleOptions = (['admin', 'kepala'] as Role[]).map((value) => ({
   value,
@@ -102,6 +102,22 @@ async function remove(row: Record<string, any>) {
     await $fetch('/api/admin/user', { method:'POST', body:{ action:'delete', id: row.id } })
     data.value.users = data.value.users.filter((item) => item.id !== row.id)
     toast.success('Akun dihapus', row.nama)
+  } catch (e:any) {
+    toast.error('Gagal menghapus akun', e?.data?.statusMessage || 'Periksa koneksi server.')
+  }
+}
+
+async function bulkRemove(items: Record<string, any>[]) {
+  try {
+    const res = await $fetch<any>('/api/admin/user', {
+      method: 'POST',
+      body: { action: 'delete-many', ids: items.map((item) => item.id) },
+    })
+    await refreshData()
+    toast.success(
+      `${res?.count ?? items.length} akun dihapus`,
+      res?.skippedSelf ? 'Akun Anda sendiri tidak ikut dihapus.' : 'Daftar akun sudah diperbarui.'
+    )
   } catch (e:any) {
     toast.error('Gagal menghapus akun', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
@@ -324,8 +340,10 @@ async function importCsv() {
     search-placeholder="Cari nama, email, atau peran…"
     :initial="{ role: 'guru', status: 'Aktif', guruId: '', password: 'guru123' }"
     form-description="Akun guru/wali kelas dibuat otomatis saat data guru ditambahkan. Form ini hanya untuk akun Admin/Kepala."
+    bulk-delete
     @save="save"
     @delete="remove"
+    @bulk-delete="bulkRemove"
   >
     <template #actions>
       <button type="button" class="btn btn-outline" @click="openImport">

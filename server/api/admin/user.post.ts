@@ -11,11 +11,21 @@ function toRole(role: string) {
   return 'GURU'
 }
 
+function normalizeIds(value: any): number[] {
+  if (!Array.isArray(value)) return []
+  const ids = value
+    .map((item) => Number(item))
+    .filter((id) => Number.isInteger(id) && id > 0)
+  return [...new Set(ids)]
+}
+
+const BULK_DELETE_LIMIT = 500
+
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
   if (actor.role !== 'ADMIN') throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
-  const body = await readBody<{ action?: string; id?: number; payload?: any }>(event)
+  const body = await readBody<{ action?: string; id?: number; ids?: any; payload?: any }>(event)
   const action = String(body?.action || '')
   const payload = body?.payload || {}
 
@@ -66,6 +76,21 @@ export default defineEventHandler(async (event) => {
     if (id === actor.id) throw createError({ statusCode: 400, statusMessage: 'Tidak dapat menghapus akun sendiri.' })
     await prisma.user.delete({ where: { id } })
     return { ok: true }
+  }
+
+  if (action === 'delete-many') {
+    const ids = normalizeIds(body?.ids)
+    if (!ids.length) throw createError({ statusCode: 400, statusMessage: 'Pilih minimal satu akun.' })
+    if (ids.length > BULK_DELETE_LIMIT) {
+      throw createError({ statusCode: 400, statusMessage: `Maksimal ${BULK_DELETE_LIMIT} akun sekali hapus.` })
+    }
+    // Akun yang sedang dipakai tidak boleh ikut terhapus, walaupun terpilih.
+    const deletable = ids.filter((id) => id !== actor.id)
+    if (!deletable.length) {
+      throw createError({ statusCode: 400, statusMessage: 'Tidak dapat menghapus akun sendiri.' })
+    }
+    const result = await prisma.user.deleteMany({ where: { id: { in: deletable } } })
+    return { ok: true, count: result.count, skippedSelf: deletable.length !== ids.length }
   }
 
   if (action === 'reset-password') {

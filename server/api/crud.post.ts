@@ -38,6 +38,51 @@ function toInt(v: any) {
   return Number.isFinite(n) ? n : null
 }
 
+// Nilai yang biasa diketik pengguna untuk menandai "tidak ada". Field unik
+// seperti NIP/NUPTK harus dikosongkan (NULL), bukan disimpan sebagai teks,
+// agar tidak bentrok dengan baris lain yang juga memakai placeholder serupa.
+const EMPTY_PLACEHOLDERS = new Set(['', '-', '--', '—', '–', 'n/a', 'na', 'none', 'null', 'tidak ada'])
+
+function normalizeOptionalCode(value: any) {
+  if (value === null || value === undefined) return null
+  const text = String(value).trim()
+  return EMPTY_PLACEHOLDERS.has(text.toLowerCase()) ? null : text
+}
+
+// Kolom unik (NIP/NUPTK/email dsb.) menghasilkan error Prisma P2002 yang jika
+// dibiarkan tampil sebagai "Server Error" tanpa menjelaskan apa yang salah.
+function toFriendlyWriteError(error: any) {
+  if (error?.code === 'P2002') {
+    const target = String(error?.meta?.target || '')
+    const field = target.split('_').slice(1, -1).join('_') || target
+    const label = ({
+      nip: 'NIP',
+      nuptk: 'NUPTK',
+      email: 'Email',
+      kode: 'Kode',
+    } as Record<string, string>)[field] || field
+    return createError({
+      statusCode: 409,
+      statusMessage: `${label} sudah digunakan oleh data lain. Gunakan nilai yang berbeda atau kosongkan.`,
+    })
+  }
+  if (error?.code === 'P2003') {
+    return createError({
+      statusCode: 400,
+      statusMessage: 'Referensi data tidak valid. Pastikan kelas/guru terkait sudah terdaftar.',
+    })
+  }
+  return error
+}
+
+function normalizeIds(value: any): number[] {
+  if (!Array.isArray(value)) return []
+  const ids = value
+    .map((item) => Number(item))
+    .filter((id) => Number.isInteger(id) && id > 0)
+  return [...new Set(ids)]
+}
+
 function normalizePayload(table: string, payload: any) {
   const p = { ...payload }
   // convert date strings
@@ -59,9 +104,10 @@ function normalizePayload(table: string, payload: any) {
   }
   if (table === 'guru') {
     for (const key of ['nip', 'nuptk']) {
-      if (key in p && (p[key] === '' || p[key] === null)) p[key] = null
-      if (typeof p[key] === 'string') p[key] = p[key].trim() || null
+      if (!(key in p)) continue
+      p[key] = normalizeOptionalCode(p[key])
     }
+    if (typeof p.email === 'string') p.email = p.email.trim() || null
     if (typeof p.kelasText === 'string') {
       p.kelasAjar = p.kelasText.split(',').map((s: string) => s.trim()).filter(Boolean)
       delete p.kelasText
@@ -130,6 +176,8 @@ async function syncGuruKelas(oldName: string, newName: string | null) {
 }
 
 const ADMIN_TABLES = new Set(['guru', 'mapel', 'kelas', 'siswa', 'konfigurasiCetak', 'pengaturan'])
+const BULK_DELETE_TABLES = new Set(['guru', 'mapel', 'kelas', 'siswa'])
+const BULK_DELETE_LIMIT = 500
 const KEPALA_TABLES = new Set(['persetujuan'])
 const WALI_TABLES = new Set(['agendaKelas'])
 const TEACHER_TABLES = new Set([
@@ -304,7 +352,7 @@ async function syncUserForGuru(guru: any) {
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
-  const body = await readBody<{ table?: string; action?: string; id?: number; payload?: any; where?: any }>(event)
+  const body = await readBody<{ table?: string; action?: string; id?: number; ids?: any; payload?: any; where?: any }>(event)
   const table = String(body?.table || '')
   const action = String(body?.action || '')
   const model = tableMap[table]
@@ -319,7 +367,12 @@ export default defineEventHandler(async (event) => {
     if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     // remove id if falsy to allow autoincrement
     if (!payload.id) delete payload.id
-    const row = await model.create({ data: payload })
+    let row
+    try {
+      row = await model.create({ data: payload })
+    } catch (error) {
+      throw toFriendlyWriteError(error)
+    }
     if (table === 'guru') await syncUserForGuru(row)
     return { row }
   }
@@ -336,7 +389,12 @@ export default defineEventHandler(async (event) => {
     if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     delete payload.id
     const before = table === 'kelas' ? existing : null
-    const row = await model.update({ where: { id }, data: payload })
+    let row
+    try {
+      row = await model.update({ where: { id }, data: payload })
+    } catch (error) {
+      throw toFriendlyWriteError(error)
+    }
     if (table === 'guru') await syncUserForGuru(row)
     if (before && typeof payload.nama === 'string' && payload.nama && payload.nama !== before.nama) {
       await syncGuruKelas(before.nama, payload.nama)
@@ -365,6 +423,60 @@ export default defineEventHandler(async (event) => {
     }
     if (before) await syncGuruKelas(before.nama, null)
     return { ok: true }
+  }
+
+  if (action === 'deleteMany') {
+    if (!BULK_DELETE_TABLES.has(table)) {
+      throw createError({ statusCode: 400, statusMessage: 'Hapus massal tidak didukung untuk tabel ini.' })
+    }
+    const ids = normalizeIds(body?.ids)
+    if (!ids.length) throw createError({ statusCode: 400, statusMessage: 'Pilih minimal satu data.' })
+    if (ids.length > BULK_DELETE_LIMIT) {
+      throw createError({ statusCode: 400, statusMessage: `Maksimal ${BULK_DELETE_LIMIT} data sekali hapus.` })
+    }
+
+    if (table === 'guru') {
+      if (user.guruId && ids.includes(Number(user.guruId))) {
+        throw createError({
+          statusCode: 400,
+          statusMessage: 'Tidak dapat menghapus data guru yang terhubung dengan akun Anda sendiri.',
+        })
+      }
+      // Akun guru ikut terhapus bersama datanya, dibungkus transaksi agar tidak
+      // ada akun yang hilang tanpa data guru (atau sebaliknya).
+      const [users, gurus] = await prisma.$transaction([
+        prisma.user.deleteMany({ where: { guruId: { in: ids } } }),
+        prisma.guru.deleteMany({ where: { id: { in: ids } } }),
+      ])
+      return { ok: true, count: gurus.count, users: users.count }
+    }
+
+    if (table === 'kelas') {
+      const rows = await prisma.kelas.findMany({
+        where: { id: { in: ids } },
+        select: { nama: true },
+      })
+      const names = new Set(rows.map((row) => row.nama))
+      const result = await prisma.$transaction(async (tx) => {
+        const deleted = await tx.kelas.deleteMany({ where: { id: { in: ids } } })
+        if (names.size) {
+          const gurus = await tx.guru.findMany({ select: { id: true, kelasAjar: true } })
+          for (const guru of gurus) {
+            const list = Array.isArray(guru.kelasAjar) ? guru.kelasAjar.map(String) : []
+            if (!list.some((nama) => names.has(nama))) continue
+            await tx.guru.update({
+              where: { id: guru.id },
+              data: { kelasAjar: list.filter((nama) => !names.has(nama)) },
+            })
+          }
+        }
+        return deleted
+      })
+      return { ok: true, count: result.count }
+    }
+
+    const result = await model.deleteMany({ where: { id: { in: ids } } })
+    return { ok: true, count: result.count }
   }
 
   if (action === 'upsert') {

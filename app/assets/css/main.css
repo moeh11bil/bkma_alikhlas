@@ -382,6 +382,17 @@ body {
 .data-table .cell-actions {
   white-space: nowrap;
 }
+.data-table .cell-select {
+  width: 2.75rem;
+  padding-right: 0.25rem;
+  text-align: center;
+}
+.data-table tbody tr.is-selected {
+  background: #fff1f2;
+}
+.data-table tbody tr.is-selected:hover {
+  background: #ffe4e6;
+}
 
 @container (max-width: 720px) {
   .data-table,
@@ -436,6 +447,32 @@ body {
   }
   .data-table .num {
     text-align: right;
+  }
+  .data-table tbody tr.row-selectable {
+    position: relative;
+  }
+  .data-table tbody td.cell-select {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.55rem;
+    z-index: 2;
+    display: block;
+    width: auto;
+    padding: 0.25rem;
+    background: transparent;
+    border-bottom: 0;
+  }
+  .data-table tbody tr.row-selectable td:nth-child(2) {
+    padding-right: 2.75rem;
+    background: #f8fafc;
+    text-align: left;
+    font-weight: 600;
+  }
+  .data-table tbody tr.is-selected {
+    border-color: #fda4af;
+  }
+  .data-table tbody tr.is-selected td:not(.cell-select) {
+    background: #fff1f2;
   }
 }
 

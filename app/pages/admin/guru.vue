@@ -6,6 +6,7 @@ definePageMeta({ roles: ['admin'] })
 
 const data = useData()
 const toast = useToast()
+const { refreshData } = useAuth()
 
 const rows = computed(() =>
   data.value.guru.map((item) => ({
@@ -96,6 +97,19 @@ async function remove(row: Record<string, any>) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
 }
+
+async function bulkRemove(items: Record<string, any>[]) {
+  try {
+    await $fetch('/api/crud', {
+      method: 'POST',
+      body: { table: 'guru', action: 'deleteMany', ids: items.map((item) => item.id) },
+    })
+    await refreshData()
+    toast.success(`${items.length} guru dihapus`, 'Data guru dan akun pengguna terkait telah dihapus.')
+  } catch (e: any) {
+    toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
+  }
+}
 </script>
 
 <template>
@@ -124,8 +138,10 @@ async function remove(row: Record<string, any>) {
     :initial="{ status: 'Aktif', kelas: [] }"
     form-description="Data guru digunakan pada seluruh dokumen buku kerja dan blok tanda tangan cetak."
     :page-size="8"
+    bulk-delete
     @save="save"
     @delete="remove"
+    @bulk-delete="bulkRemove"
   >
     <template #before>
       <div class="grid gap-3 lg:grid-cols-[1.6fr_1fr]">

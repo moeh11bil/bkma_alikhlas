@@ -76,6 +76,7 @@ const props = withDefaults(
     extra?: Record<string, any>
     importType?: ImportType
     importLabel?: string
+    bulkDelete?: boolean
   }>(),
   {
     entity: 'Data',
@@ -93,19 +94,21 @@ const props = withDefaults(
     modalSize: 'lg',
     idKey: 'id',
     extra: () => ({}),
+    bulkDelete: false,
   }
 )
 
 const emit = defineEmits<{
   (event: 'save', payload: Record<string, any>, row: Record<string, any> | null): void
   (event: 'delete', row: Record<string, any>): void
+  (event: 'bulk-delete', rows: Record<string, any>[]): void
   (event: 'row-click', row: Record<string, any>): void
   (event: 'imported'): void
 }>()
 
 const toast = useToast()
 const { ask } = useConfirm()
-const { crud } = useApi()
+const { crud, deleteMany } = useApi()
 const { role, refreshData } = useAuth()
 
 const isReadOnly = computed(() => role.value === 'kepala')
@@ -281,6 +284,99 @@ async function remove(row: Record<string, any>) {
   emit('delete', row)
 }
 
+const selectable = computed(() => props.bulkDelete && allowDelete)
+const selected = ref<Set<number>>(new Set())
+
+// Baris di halaman bisa berupa computed turunan, jadi identitas baris selalu
+// dibaca dari idKey milik tabel, bukan dari referensi objek.
+function rowId(row: Record<string, any>) {
+  return Number(row[props.idKey])
+}
+
+function isSelected(row: Record<string, any>) {
+  return selected.value.has(rowId(row))
+}
+
+function toggleSelect(row: Record<string, any>) {
+  const id = rowId(row)
+  const next = new Set(selected.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  selected.value = next
+}
+
+const allVisibleSelected = computed(() => {
+  const visible = visibleRows.value
+  return visible.length > 0 && visible.every((row) => selected.value.has(rowId(row)))
+})
+
+const someVisibleSelected = computed(() => {
+  const visible = visibleRows.value
+  const count = visible.filter((row) => selected.value.has(rowId(row))).length
+  return count > 0 && count < visible.length
+})
+
+function toggleSelectAllVisible() {
+  const next = new Set(selected.value)
+  if (allVisibleSelected.value) {
+    for (const row of visibleRows.value) next.delete(rowId(row))
+  } else {
+    for (const row of visibleRows.value) next.add(rowId(row))
+  }
+  selected.value = next
+}
+
+const selectedRows = computed(() =>
+  props.rows.filter((row) => selected.value.has(rowId(row)))
+)
+
+const selectedCount = computed(() => selectedRows.value.length)
+
+function clearSelection() {
+  selected.value = new Set()
+}
+
+// Setelah data dimuat ulang dari server, kosongkan pilihan supaya toolbar tidak
+// terus menghitung baris yang sudah berubah atau terhapus.
+watch(
+  () => props.rows,
+  () => {
+    if (selected.value.size) selected.value = new Set()
+  }
+)
+
+async function bulkRemove() {
+  if (!selectedCount.value) return
+  const count = selectedCount.value
+  const rowsToDelete = [...selectedRows.value]
+  const confirmed = await ask({
+    title: `Hapus ${count} ${props.entity.toLowerCase()}?`,
+    message: `${count} data terpilih akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
+    confirmLabel: `Hapus ${count}`,
+    cancelLabel: 'Batal',
+    tone: 'danger',
+  })
+  if (!confirmed) return
+
+  if (props.persistTable) {
+    try {
+      await deleteMany(
+        props.persistTable,
+        rowsToDelete.map((row) => rowId(row))
+      )
+      await refreshData()
+      toast.success(`${count} ${props.entity.toLowerCase()} dihapus`, 'Perubahan tersimpan.')
+    } catch (e: any) {
+      toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
+    }
+    return
+  }
+
+  // Halaman yang memakai data bersama menangani API dan memuat ulang data,
+  // lalu watch di atas merapikan pilihan yang sudah terhapus.
+  emit('bulk-delete', rowsToDelete)
+}
+
 function cellText(column: CrudColumn, row: Record<string, any>) {
   if (column.display) return column.display(row)
   const value = row[column.key]
@@ -387,6 +483,23 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
         </div>
       </div>
 
+      <div
+        v-if="selectable && selectedCount"
+        class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/70 px-4 py-2.5"
+      >
+        <p class="text-xs font-semibold text-rose-800" aria-live="polite">
+          {{ selectedCount }} {{ entity.toLowerCase() }} dipilih
+        </p>
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="btn btn-ghost btn-sm" @click="clearSelection">
+            Batalkan pilihan
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" @click="bulkRemove">
+            <AppIcon name="trash-2" class="h-3.5 w-3.5" /> Hapus terpilih
+          </button>
+        </div>
+      </div>
+
       <EmptyState
         v-if="!filtered.length"
         :title="hasFilters ? 'Tidak ada hasil' : emptyTitle"
@@ -419,6 +532,16 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
           </caption>
           <thead>
             <tr>
+              <th v-if="selectable" scope="col" class="cell-select">
+                <input
+                  type="checkbox"
+                  class="form-check"
+                  :checked="allVisibleSelected"
+                  :indeterminate.prop="someVisibleSelected"
+                  aria-label="Pilih semua data di halaman ini"
+                  @change="toggleSelectAllVisible"
+                />
+              </th>
               <th
                 v-for="column in columns"
                 :key="column.key"
@@ -444,9 +567,23 @@ function progressTone(column: CrudColumn, row: Record<string, any>) {
             <tr
               v-for="row in visibleRows"
               :key="row[idKey]"
-              :class="{ 'cursor-pointer': $attrs.onRowClick }"
+              :class="{
+                'cursor-pointer': $attrs.onRowClick,
+                'row-selectable': selectable,
+                'is-selected': selectable && isSelected(row),
+              }"
               @click="$attrs.onRowClick ? emit('row-click', row) : undefined"
             >
+              <td v-if="selectable" class="cell-select" data-label="">
+                <input
+                  type="checkbox"
+                  class="form-check"
+                  :checked="isSelected(row)"
+                  :aria-label="`Pilih ${row.nama ?? entity}`"
+                  @click.stop
+                  @change="toggleSelect(row)"
+                />
+              </td>
               <td
                 v-for="(column, index) in columns"
                 :key="column.key"

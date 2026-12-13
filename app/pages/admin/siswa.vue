@@ -6,6 +6,7 @@ definePageMeta({ roles: ['admin'] })
 
 const data = useData()
 const toast = useToast()
+const { refreshData } = useAuth()
 
 const rows = computed(() =>
   data.value.siswa.map((item) => ({
@@ -87,6 +88,19 @@ async function remove(row: Record<string, any>) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
 }
+
+async function bulkRemove(items: Record<string, any>[]) {
+  try {
+    await $fetch('/api/crud', {
+      method: 'POST',
+      body: { table: 'siswa', action: 'deleteMany', ids: items.map((item) => item.id) },
+    })
+    await refreshData()
+    toast.success(`${items.length} siswa dihapus`, 'Catatan kehadiran dan nilai terkait juga dihapus.')
+  } catch (e: any) {
+    toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
+  }
+}
 </script>
 
 <template>
@@ -108,8 +122,10 @@ async function remove(row: Record<string, any>) {
     :initial="{ kelasId: data.kelas[0]?.id ?? 1, gender: 'L', status: 'Aktif' }"
     form-description="Menghapus siswa juga menghapus catatan kehadiran dan nilai yang terkait."
     :page-size="10"
+    bulk-delete
     @save="save"
     @delete="remove"
+    @bulk-delete="bulkRemove"
   >
     <template #before>
       <div class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">

@@ -6,6 +6,7 @@ definePageMeta({ roles: ['admin'] })
 
 const data = useData()
 const toast = useToast()
+const { refreshData } = useAuth()
 
 const rows = computed(() =>
   data.value.mapel.map((item) => ({
@@ -91,6 +92,19 @@ async function remove(row: Record<string, any>) {
     toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
   }
 }
+
+async function bulkRemove(items: Record<string, any>[]) {
+  try {
+    await $fetch('/api/crud', {
+      method: 'POST',
+      body: { table: 'mapel', action: 'deleteMany', ids: items.map((item) => item.id) },
+    })
+    await refreshData()
+    toast.success(`${items.length} mata pelajaran dihapus`, 'Daftar mapel sudah diperbarui.')
+  } catch (e: any) {
+    toast.error('Gagal menghapus', e?.data?.statusMessage || 'Periksa koneksi server.')
+  }
+}
 </script>
 
 <template>
@@ -111,8 +125,10 @@ async function remove(row: Record<string, any>) {
     search-placeholder="Cari mapel, kode, atau guru…"
     :initial="{ kelompok: 'MIPA', jam: 3, guruId: data.guru[0]?.id ?? 1 }"
     form-description="Kode mapel dipakai pada ringkasan jadwal dan dokumen cetak."
+    bulk-delete
     @save="save"
     @delete="remove"
+    @bulk-delete="bulkRemove"
   >
     <template #before>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

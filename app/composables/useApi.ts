@@ -5,5 +5,13 @@ export function useApi() {
       body: { table, action, payload, id, where },
     })
   }
-  return { crud }
+
+  async function deleteMany(table: string, ids: number[]) {
+    return $fetch<any>('/api/crud', {
+      method: 'POST',
+      body: { table, action: 'deleteMany', ids },
+    })
+  }
+
+  return { crud, deleteMany }
 }
