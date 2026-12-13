@@ -55,14 +55,11 @@ export function useAuth() {
 
   async function updateUser(patch: Partial<User>) {
     if (!user.value) return
-    try {
-      const res = await $fetch<{ user: User }>('/api/profile', { method: 'PUT', body: patch })
-      user.value = res.user
-      syncUser(res.user)
-    } catch {
-      // fallback local
-      user.value = { ...user.value, ...patch }
-    }
+    // Jangan menelan error: pemanggil harus tahu kalau server menolak perubahan,
+    // supaya tidak menampilkan pesan "berhasil" palsu.
+    const res = await $fetch<{ user: User }>('/api/profile', { method: 'PUT', body: patch })
+    user.value = res.user
+    syncUser(res.user)
   }
 
   async function impersonate(targetId: number): Promise<User | null> {

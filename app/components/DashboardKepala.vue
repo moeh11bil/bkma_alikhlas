@@ -30,12 +30,21 @@ const sortedGuru = computed(() =>
     .sort((a, b) => a.total - b.total)
 )
 
-function approve(id: number) {
+async function approve(id: number) {
   const target = data.value.persetujuan.find((item) => item.id === id)
   if (!target) return
-  target.status = 'Disetujui'
-  target.catatan = 'Disetujui oleh kepala madrasah.'
-  toast.success('Buku kerja disetujui', `${target.guru} · ${target.modul}`)
+  const catatan = 'Disetujui oleh kepala madrasah.'
+  try {
+    await $fetch('/api/crud', {
+      method: 'POST',
+      body: { table: 'persetujuan', action: 'update', id, payload: { status: 'Disetujui', catatan } },
+    })
+    target.status = 'Disetujui'
+    target.catatan = catatan
+    toast.success('Buku kerja disetujui', `${target.guru} · ${target.modul}`)
+  } catch (e: any) {
+    toast.error('Gagal menyetujui', e?.data?.statusMessage || 'Periksa koneksi server.')
+  }
 }
 </script>
 

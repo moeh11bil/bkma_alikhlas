@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { formatDate } from '~/utils/format'
-import { nextId } from '~/composables/useData'
 
 export interface CrudColumn {
   key: string
@@ -107,7 +106,7 @@ const emit = defineEmits<{
 const toast = useToast()
 const { ask } = useConfirm()
 const { crud } = useApi()
-const { role } = useAuth()
+const { role, refreshData } = useAuth()
 
 const isReadOnly = computed(() => role.value === 'kepala')
 const allowAdd = computed(() => props.canAdd && !isReadOnly.value)
@@ -234,14 +233,17 @@ async function submit() {
     try {
       if (editing.value) {
         await crud(props.persistTable, 'update', payload, Number(editing.value[props.idKey]))
-        Object.assign(editing.value, payload)
-        toast.success(`${props.entity} diperbarui`, 'Perubahan tersimpan.')
       } else {
-        const res = await crud(props.persistTable, 'create', payload)
-        const created = res?.row || { ...payload, [props.idKey]: nextId(props.rows as any) }
-        props.rows.unshift(created)
-        toast.success(`${props.entity} ditambahkan`, 'Data tersimpan.')
+        await crud(props.persistTable, 'create', payload)
       }
+      // `rows` biasanya berupa computed turunan dari data bersama, jadi menambah
+      // atau mengubah array di sini tidak memperbarui sumbernya. Muat ulang data
+      // dari server agar tabel, statistik, dan halaman lain ikut sinkron.
+      await refreshData()
+      toast.success(
+        editing.value ? `${props.entity} diperbarui` : `${props.entity} ditambahkan`,
+        'Data tersimpan.'
+      )
       open.value = false
       return
     } catch (e: any) {
@@ -266,8 +268,9 @@ async function remove(row: Record<string, any>) {
   if (props.persistTable) {
     try {
       await crud(props.persistTable, 'delete', {}, Number(row[props.idKey]))
-      const idx = props.rows.findIndex((item) => item[props.idKey] === row[props.idKey])
-      if (idx >= 0) props.rows.splice(idx, 1)
+      // Sama seperti simpan: sinkronkan ulang dari server karena `rows` adalah
+      // computed turunan, bukan sumber data yang bisa diubah langsung.
+      await refreshData()
       toast.success(`${props.entity} dihapus`, 'Perubahan tersimpan.')
       return
     } catch (e: any) {

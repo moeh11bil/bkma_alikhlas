@@ -302,11 +302,6 @@ async function syncUserForGuru(guru: any) {
   })
 }
 
-async function deleteUserForGuru(guruId: number) {
-  const existing = await prisma.user.findUnique({ where: { guruId } })
-  if (existing) await prisma.user.delete({ where: { id: existing.id } })
-}
-
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const body = await readBody<{ table?: string; action?: string; id?: number; payload?: any; where?: any }>(event)
@@ -358,8 +353,16 @@ export default defineEventHandler(async (event) => {
       await enforceTeacherRow(table, existing, scope)
     }
     const before = table === 'kelas' ? existing : null
-    if (table === 'guru') await deleteUserForGuru(id)
-    await model.delete({ where: { id } })
+    if (table === 'guru') {
+      // Akun dan data guru harus hilang bersama. Transaksi mencegah akun sudah
+      // terhapus sementara data guru gagal dihapus (atau sebaliknya).
+      await prisma.$transaction([
+        prisma.user.deleteMany({ where: { guruId: id } }),
+        prisma.guru.delete({ where: { id } }),
+      ])
+    } else {
+      await model.delete({ where: { id } })
+    }
     if (before) await syncGuruKelas(before.nama, null)
     return { ok: true }
   }

@@ -25,6 +25,20 @@ const roleLabel: Record<string, string> = {
   kepala: 'Kepala',
   admin: 'Admin',
 }
+
+function downloadBackup() {
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
+  const payload = { dibuat: new Date().toISOString(), data: data.value }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = `bkma-backup-${stamp}.json`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(link.href)
+  toast.success('Cadangan diunduh', link.download)
+}
 </script>
 
 <template>
@@ -158,26 +172,17 @@ const roleLabel: Record<string, string> = {
         </div>
 
         <div class="card p-5">
-          <p class="text-xs font-semibold text-slate-800">Cadangan & pemeliharaan</p>
+          <p class="text-xs font-semibold text-slate-800">Cadangan data</p>
           <p class="mt-1 text-[11px] leading-relaxed text-slate-500">
-            Data contoh tersimpan pada peramban ini. Gunakan tombol di bawah untuk memulihkan data demo awal.
+            Unduh salinan data yang saat ini tampil dalam format JSON untuk arsip manual.
           </p>
-          <div class="mt-3 flex gap-2">
-            <button
-              type="button"
-              class="btn btn-ghost btn-sm flex-1"
-              @click="toast.success('Cadangan dibuat', 'Berkas JSON demo disiapkan.')"
-            >
-              <AppIcon name="download" class="h-3.5 w-3.5" /> Cadangkan
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline btn-sm flex-1"
-              @click="toast.info('Pemeliharaan', 'Pemulihan data demo tersedia di halaman Pengaturan.')"
-            >
-              <AppIcon name="refresh-cw" class="h-3.5 w-3.5" /> Pulihkan
-            </button>
-          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm mt-3 w-full"
+            @click="downloadBackup"
+          >
+            <AppIcon name="download" class="h-3.5 w-3.5" /> Unduh Cadangan JSON
+          </button>
         </div>
       </div>
     </div>
