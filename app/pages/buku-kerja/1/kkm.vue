@@ -98,8 +98,8 @@ async function remove(row: Record<string, any>) {
   <CrudWorkspace
     :persist-table="'kkm'"
     :extra="{ mapel: myMapel }"
-    title="KKM / KKTP"
-    subtitle="Tetapkan kriteria ketuntasan minimal dan ketercapaian tujuan pembelajaran per kelas."
+    title="Kriteria Ketuntasan Tujuan Pembelajaran (KKTP)"
+    subtitle="Tetapkan kriteria ketuntasan tujuan pembelajaran (KKTP) per kelas dan mata pelajaran."
     eyebrow="Buku Kerja 1 · Perencanaan"
     entity="KKM"
     add-label="Tambah KKM"

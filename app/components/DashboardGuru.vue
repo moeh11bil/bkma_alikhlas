@@ -24,7 +24,7 @@ const buku = computed(() => [
     title: 'Perencanaan Pembelajaran',
     value: completeness.value.bk1,
     tone: 'amber',
-    to: '/buku-kerja/1/analisis',
+    to: '/buku-kerja/1/cp',
   },
   {
     code: 'BK2',

@@ -87,8 +87,8 @@ const principles = [
 <template>
   <CrudWorkspace
     :persist-table="'kodeEtik'"
-    title="Kode Etik Guru"
-    subtitle="Arsip kode etik, ikrar, dan tata tertib yang menjadi pedoman profesional guru."
+    title="Kode Etik, Ikrar, Tatib & Pembiasaan"
+    subtitle="Pedoman kode etik, ikrar guru, tata tertib, dan pembiasaan/keteladanan guru di madrasah."
     eyebrow="Buku Kerja 2 · Administrasi"
     entity="Dokumen"
     add-label="Tambah Dokumen"

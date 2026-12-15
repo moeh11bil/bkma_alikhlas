@@ -113,8 +113,8 @@ function applyFile(draft: Record<string, any>, event: Event) {
 <template>
   <CrudWorkspace
     :extra="{ guruId: user?.guruId ?? 1, mapel: myGuru?.mapel }"
-    title="RPP / Modul Ajar"
-    subtitle="Kelola rencana pelaksanaan pembelajaran dan modul ajar per pertemuan."
+    title="Modul Ajar"
+    subtitle="Rencana pelaksanaan pembelajaran yang memuat tujuan, langkah kegiatan, dan asesmen (Kurikulum Merdeka)."
     eyebrow="Buku Kerja 1 · Perencanaan"
     entity="RPP"
     add-label="Tambah RPP"

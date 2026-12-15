@@ -162,28 +162,36 @@ model Jadwal {
   @@index([guruId])
 }
 
-model Analisis {
-  id         Int    @id @default(autoincrement())
-  mapel      String
-  kelas      String
-  semester   String
-  kd         String
-  kompetensi String @db.Text
-  indikator  String @db.Text
-  status     String
+model Cp {
+  id        Int    @id @default(autoincrement())
+  elemen    String
+  kode      String
+  deskripsi String @db.Text
 }
 
-model Silabus {
-  id        Int    @id @default(autoincrement())
-  mapel     String
-  kelas     String
-  semester  String
-  kd        String
-  materi    String @db.Text
-  kegiatan  String @db.Text
-  penilaian String
-  alokasi   Int
-  status    String
+model Tp {
+  id            Int    @id @default(autoincrement())
+  kodeCp        String
+  kodeTp        String
+  lingkupMateri String
+  tujuan        String @db.Text
+}
+
+model Atp {
+  id       Int    @id @default(autoincrement())
+  kodeTp   String
+  alur     String @db.Text
+  jp       Int
+  semester String
+}
+
+model P5 {
+  id          Int    @id @default(autoincrement())
+  tema        String
+  judulProyek String
+  dimensiP5   String @db.Text
+  nilaiPPRA   String @db.Text
+  aktivitas   String @db.Text
 }
 
 model Rpp {
@@ -260,6 +268,29 @@ model KodeEtik {
   jenis     String?
   updatedAt DateTime?
   status    String
+}
+
+model BukuPegangan {
+  id        Int     @id @default(autoincrement())
+  judul     String
+  pengarang String
+  penerbit  String
+  tahun     String
+  jenis     String
+  fileName  String?
+  fileUrl   String?
+  fileType  String?
+  fileSize  String?
+}
+
+model KisiKisi {
+  id            Int    @id @default(autoincrement())
+  kodeTp        String
+  materi        String
+  indikatorSoal String @db.Text
+  levelKognitif String
+  bentukSoal    String
+  noSoal        String
 }
 
 model Nilai {

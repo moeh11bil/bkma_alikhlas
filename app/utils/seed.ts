@@ -451,96 +451,6 @@ const jadwal = [
   { id: 6, guruId: 1, hari: 'Jumat', jam: '08.30–10.00', kelas: 'X IPA 2', mapel: 'Matematika', ruang: 'R-102' },
 ]
 
-const analisis = [
-  {
-    id: 1,
-    mapel: 'Matematika',
-    kelas: 'X IPA 1',
-    semester: 'Ganjil',
-    kd: '3.1',
-    kompetensi: 'Menjelaskan persamaan dan fungsi kuadrat serta karakteristiknya',
-    indikator: 'Mengidentifikasi bentuk umum persamaan kuadrat',
-    status: 'Selesai',
-  },
-  {
-    id: 2,
-    mapel: 'Matematika',
-    kelas: 'X IPA 1',
-    semester: 'Ganjil',
-    kd: '3.2',
-    kompetensi: 'Menjelaskan hubungan koefisien dengan grafik fungsi kuadrat',
-    indikator: 'Menentukan titik puncak dan sumbu simetri',
-    status: 'Selesai',
-  },
-  {
-    id: 3,
-    mapel: 'Matematika',
-    kelas: 'XI IPA 1',
-    semester: 'Ganjil',
-    kd: '3.3',
-    kompetensi: 'Menjelaskan limit fungsi aljabar',
-    indikator: 'Menentukan nilai limit dengan substitusi',
-    status: 'Draft',
-  },
-  {
-    id: 4,
-    mapel: 'Matematika',
-    kelas: 'X IPA 2',
-    semester: 'Ganjil',
-    kd: '4.1',
-    kompetensi: 'Menyelesaikan masalah kontekstual persamaan kuadrat',
-    indikator: 'Menyusun model matematika dari masalah nyata',
-    status: 'Draft',
-  },
-]
-
-const silabus = [
-  {
-    id: 1,
-    mapel: 'Matematika',
-    kelas: 'X IPA 1',
-    kd: '3.1',
-    materi: 'Eksponen dan Logaritma',
-    kegiatan: 'Mengamati bentuk eksponen, diskusi sifat-sifat, latihan soal kontekstual',
-    penilaian: 'Tes tertulis & penugasan',
-    alokasi: 8,
-    status: 'Selesai',
-  },
-  {
-    id: 2,
-    mapel: 'Matematika',
-    kelas: 'X IPA 1',
-    kd: '3.2',
-    materi: 'Persamaan dan Fungsi Kuadrat',
-    kegiatan: 'Menemukan rumus abc, menggambar grafik, proyek mini',
-    penilaian: 'Tes tertulis & unjuk kerja',
-    alokasi: 12,
-    status: 'Selesai',
-  },
-  {
-    id: 3,
-    mapel: 'Matematika',
-    kelas: 'XI IPA 1',
-    kd: '3.3',
-    materi: 'Limit Fungsi Aljabar',
-    kegiatan: 'Eksplorasi limit, diskusi strategi penyelesaian, kuis',
-    penilaian: 'Tes tertulis',
-    alokasi: 10,
-    status: 'Draft',
-  },
-  {
-    id: 4,
-    mapel: 'Matematika',
-    kelas: 'X IPA 2',
-    kd: '3.4',
-    materi: 'Sistem Persamaan Linear',
-    kegiatan: 'Pemodelan masalah, penyelesaian dengan eliminasi dan substitusi',
-    penilaian: 'Tugas proyek & tes tertulis',
-    alokasi: 10,
-    status: 'Draft',
-  },
-]
-
 const rpp = [
   { id: 1, guruId: 1, pertemuan: 1, mapel: 'Matematika', kelas: 'X IPA 1', materi: 'Eksponen', file: 'RPP-01-Eksponen.pdf', tipe: 'PDF', ukuran: '1,2 MB', tanggal: '2026-07-20', status: 'Ada' },
   { id: 2, guruId: 1, pertemuan: 2, mapel: 'Matematika', kelas: 'X IPA 1', materi: 'Logaritma', file: 'RPP-02-Logaritma.pdf', tipe: 'PDF', ukuran: '980 KB', tanggal: '2026-07-27', status: 'Ada' },
@@ -598,6 +508,41 @@ const kodeEtik = [
   { id: 1, judul: 'Kode Etik Guru Indonesia', deskripsi: 'Pedoman perilaku dan etika profesi guru madrasah.', file: 'Kode-Etik-Guru-2026.pdf', jenis: 'PDF', updatedAt: '2026-07-15', status: 'Diunggah' },
   { id: 2, judul: 'Ikrar Guru Madrasah', deskripsi: 'Naskah ikrar yang dibacakan pada awal tahun ajaran.', file: 'Ikrar-Guru-MA-Al-Ikhlas.pdf', jenis: 'PDF', updatedAt: '2026-07-16', status: 'Diunggah' },
   { id: 3, judul: 'Tata Tertib Guru & Tenaga Kependidikan', deskripsi: 'Aturan kedisiplinan, kehadiran, dan pelaksanaan tugas.', file: '', jenis: '', updatedAt: '', status: 'Belum diunggah' },
+  { id: 4, judul: 'Pembiasaan & Keteladanan Guru', deskripsi: 'Program pembiasaan 5S, tadarus, shalat berjamaah, dan keteladanan di lingkungan madrasah.', file: '', jenis: '', updatedAt: '', status: 'Belum diunggah' },
+]
+
+const bukuPegangan = [
+  { id: 1, judul: 'Akidah Akhlak MA Kelas X (KMA 183 / Kurikulum Merdeka)', pengarang: 'Direktorat KSKK Madrasah Kemenag RI', penerbit: 'Kementerian Agama RI', tahun: '2023', jenis: 'Buku Pegangan Guru & Siswa', fileName: '', fileUrl: '', fileType: '', fileSize: '' },
+  { id: 2, judul: 'Al-Qur\'an Hadis MA Kelas X', pengarang: 'Tim Kemenag', penerbit: 'Kementerian Agama RI', tahun: '2023', jenis: 'Buku Pegangan Guru & Siswa', fileName: '', fileUrl: '', fileType: '', fileSize: '' },
+  { id: 3, judul: 'Modul Ajar Kurikulum Merdeka', pengarang: 'Guru Mata Pelajaran', penerbit: 'MA Al Ikhlas', tahun: '2026', jenis: 'Modul Ajar', fileName: '', fileUrl: '', fileType: '', fileSize: '' },
+]
+
+const kisiKisi = [
+  { id: 1, kodeTp: 'TP.10.1', materi: 'Eksponen dan Logaritma', indikatorSoal: 'Peserta didik dapat menentukan hasil operasi eksponen dengan benar.', levelKognitif: 'L2 (Aplikasi)', bentukSoal: 'Pilihan Ganda', noSoal: '1-3' },
+  { id: 2, kodeTp: 'TP.10.2', materi: 'Persamaan Kuadrat', indikatorSoal: 'Peserta didik dapat menyelesaikan masalah kontekstual persamaan kuadrat.', levelKognitif: 'L3 (Penalaran)', bentukSoal: 'Uraian', noSoal: '4-5' },
+  { id: 3, kodeTp: 'TP.10.3', materi: 'Fungsi Kuadrat', indikatorSoal: 'Peserta didik dapat menentukan titik puncak dan grafik fungsi kuadrat.', levelKognitif: 'L2 (Aplikasi)', bentukSoal: 'Pilihan Ganda', noSoal: '6-8' },
+]
+
+const cp = [
+  { id: 1, elemen: 'Al-Qur\'an Hadis', kode: 'CP-01', deskripsi: 'Peserta didik mampu membaca, menghafal, memahami, dan mengamalkan ayat Al-Qur\'an dan hadis terkait pokok ajaran Islam serta menampilkan perilaku yang mencerminkan kandungannya.' },
+  { id: 2, elemen: 'Akidah', kode: 'CP-02', deskripsi: 'Peserta didik mampu memahami dan menginternalisasi akidah Islam yang benar sehingga terwujud keimanan yang kokoh dalam kehidupan sehari-hari.' },
+  { id: 3, elemen: 'Akhlak', kode: 'CP-03', deskripsi: 'Peserta didik mampu membiasakan akhlak terpuji dan menjauhi akhlak tercela dalam kehidupan pribadi, bermasyarakat, berbangsa, dan bernegara.' },
+]
+
+const tp = [
+  { id: 1, kodeCp: 'CP-01', kodeTp: 'TP.10.1', lingkupMateri: 'Al-Qur\'an & Hadis', tujuan: 'Peserta didik dapat membaca dan mengidentifikasi hukum bacaan pada ayat yang dipelajari dengan tepat.' },
+  { id: 2, kodeCp: 'CP-02', kodeTp: 'TP.10.2', lingkupMateri: 'Akidah Islam', tujuan: 'Peserta didik dapat menjelaskan makna iman kepada Allah dan sifat-sifat-Nya serta mengaitkannya dengan perilaku sehari-hari.' },
+  { id: 3, kodeCp: 'CP-03', kodeTp: 'TP.10.3', lingkupMateri: 'Akhlak Terpuji', tujuan: 'Peserta didik dapat menganalisis contoh akhlak terpuji dan menerapkannya dalam interaksi di madrasah.' },
+]
+
+const atp = [
+  { id: 1, kodeTp: 'TP.10.1', alur: 'Membaca ayat, mengidentifikasi hukum tajwid, diskusi makna, dan presentasi hasil kajian.', jp: 8, semester: 'Ganjil' },
+  { id: 2, kodeTp: 'TP.10.2', alur: 'Menggali konsep iman, studi dalil, diskusi kasus, dan refleksi penerapan dalam kehidupan.', jp: 8, semester: 'Ganjil' },
+  { id: 3, kodeTp: 'TP.10.3', alur: 'Observasi perilaku, analisis kasus akhlak, proyek keteladanan, dan asesmen formatif.', jp: 6, semester: 'Genap' },
+]
+
+const p5 = [
+  { id: 1, tema: 'Gaya Hidup Berkelanjutan', judulProyek: 'Madrasah Bersih, Hati Jernih', dimensiP5: 'Beriman dan bertakwa, Bergotong royong, Bernalar kritis', nilaiPPRA: 'Qudwah (keteladanan), Muwathanah (cinta tanah air), Tasamuh (toleransi)', aktivitas: 'Pengenalan: observasi lingkungan madrasah. Kontekstualisasi: diskusi masalah kebersihan. Aksi: program piket dan daur ulang. Refleksi: presentasi dampak perubahan perilaku.' },
 ]
 
 const butirSoal = [
@@ -663,30 +608,33 @@ const persetujuan = [
   { id: 1, guruId: 2, guru: 'Dewi Lestari, S.Pd', mapel: 'Bahasa Indonesia', modul: 'Buku Kerja 2 — Jurnal Agenda Guru', periode: 'Ganjil 2026/2027', diajukan: '2026-12-06 10:20', status: 'Menunggu', catatan: '' },
   { id: 2, guruId: 4, guru: 'Rina Marlina, S.Pd', mapel: 'Biologi', modul: 'Buku Kerja 3 — Daftar Nilai', periode: 'Ganjil 2026/2027', diajukan: '2026-12-05 14:05', status: 'Menunggu', catatan: '' },
   { id: 3, guruId: 7, guru: 'Muhammad Yusuf, S.Ag', mapel: 'PAI', modul: 'Buku Kerja 4 — Evaluasi Diri', periode: 'Ganjil 2026/2027', diajukan: '2026-12-04 09:40', status: 'Disetujui', catatan: 'Dokumen lengkap.' },
-  { id: 4, guruId: 3, guru: 'Ahmad Fauzi, S.Pd', mapel: 'Fisika', modul: 'Buku Kerja 1 — Silabus', periode: 'Ganjil 2026/2027', diajukan: '2026-12-03 16:15', status: 'Revisi', catatan: 'Lengkapi kolom penilaian pada KD 3.2.' },
+  { id: 4, guruId: 3, guru: 'Ahmad Fauzi, S.Pd', mapel: 'Fisika', modul: 'Buku Kerja 1 — Modul Ajar', periode: 'Ganjil 2026/2027', diajukan: '2026-12-03 16:15', status: 'Revisi', catatan: 'Lengkapi langkah kegiatan pada pertemuan 2.' },
   { id: 5, guruId: 6, guru: 'Nur Hidayah, S.Pd', mapel: 'Bahasa Inggris', modul: 'Buku Kerja 3 — Analisis Butir Soal', periode: 'Ganjil 2026/2027', diajukan: '2026-12-02 11:00', status: 'Disetujui', catatan: '' },
   { id: 6, guruId: 5, guru: 'Budi Santoso, S.Pd', mapel: 'Kimia', modul: 'Buku Kerja 2 — Program Semester', periode: 'Ganjil 2026/2027', diajukan: '2026-12-01 08:30', status: 'Menunggu', catatan: '' },
 ]
 
 const konfigurasiCetak = [
-  { modul: 'ANALISIS', label: 'Analisis SKL, KI, KD', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
-  { modul: 'SILABUS', label: 'Silabus', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
-  { modul: 'RPP', label: 'RPP / Modul Ajar', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'KKM', label: 'KKM / KKTP', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'CP', label: 'Capaian Pembelajaran (CP)', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'TP', label: 'Tujuan Pembelajaran (TP)', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'ATP', label: 'Alur Tujuan Pembelajaran (ATP)', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'RPP', label: 'Modul Ajar', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'P5', label: 'Modul P5 / P5PPRA', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'KKM', label: 'Kriteria Ketuntasan (KKTP)', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'KODE_ETIK', label: 'Kode Etik, Ikrar, Tatib & Pembiasaan', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
   { modul: 'KALENDER', label: 'Kalender Pendidikan', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
   { modul: 'ALOKASI_WAKTU', label: 'Analisis Alokasi Waktu', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'PROTA', label: 'Program Tahunan', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'PROMES', label: 'Program Semester', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
-  { modul: 'KODE_ETIK', label: 'Kode Etik Guru', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'JURNAL', label: 'Jurnal Agenda Guru', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'ABSENSI', label: 'Daftar Hadir', pihak: ['GURU', 'WALI_KELAS', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'NILAI', label: 'Daftar Nilai', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
-  { modul: 'ANALISIS_NILAI', label: 'Analisis Nilai', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'REMEDIAL', label: 'Program Remedial & Pengayaan', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
+  { modul: 'PROTA', label: 'Program Tahunan (Prota)', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'PROMES', label: 'Program Semester (Promes)', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
+  { modul: 'JURNAL', label: 'Agenda Kerja / Jurnal Mengajar', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'ABSENSI', label: 'Daftar Hadir Peserta Didik', pihak: ['GURU', 'WALI_KELAS', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'NILAI', label: 'Daftar Nilai Peserta Didik', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
+  { modul: 'REMEDIAL', label: 'Program Perbaikan & Pengayaan', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
+  { modul: 'KISI_KISI', label: 'Kumpulan Kisi-Kisi Soal', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'landscape', kertas: 'A4', aktif: true },
   { modul: 'DAYA_SERAP', label: 'Daya Serap Siswa', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
   { modul: 'JADWAL', label: 'Jadwal Mengajar', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'EVALUASI_DIRI', label: 'Evaluasi Diri Kinerja Guru', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
-  { modul: 'TINDAK_LANJUT', label: 'Rencana Tindak Lanjut', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'BUKU_PEGANGAN', label: 'Daftar Buku Pegangan Guru', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'EVALUASI_DIRI', label: 'Evaluasi Diri Guru', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
+  { modul: 'TINDAK_LANJUT', label: 'Program Tindak Lanjut', pihak: ['GURU', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
   { modul: 'AGENDA_KELAS', label: 'Agenda Kelas', pihak: ['WALI_KELAS', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
   { modul: 'REKAP_KEHADIRAN', label: 'Rekap Kehadiran Siswa', pihak: ['WALI_KELAS', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
   { modul: 'REKAP_KELAS', label: 'Rekap Nilai Kelas', pihak: ['WALI_KELAS', 'KEPALA_MADRASAH'], orientasi: 'portrait', kertas: 'A4', aktif: true },
@@ -712,7 +660,7 @@ const kegiatanTerbaru = [
   { id: 1, icon: 'notebook-pen', tone: 'emerald', judul: 'Jurnal mengajar kelas X IPA 1 disimpan', detail: 'Materi Fungsi Kuadrat · 32 dari 34 siswa hadir', waktu: '2026-12-05T09:14:00' },
   { id: 2, icon: 'clipboard-edit', tone: 'amber', judul: 'Nilai STS Matematika kelas XI IPS 2 diinput', detail: '30 siswa · rata-rata 78,4', waktu: '2026-12-04T14:02:00' },
   { id: 3, icon: 'signature', tone: 'violet', judul: 'Tanda tangan diperbarui', detail: 'Tanda tangan elektronik tersimpan untuk seluruh cetak PDF', waktu: '2026-11-28T10:30:00' },
-  { id: 4, icon: 'file-check-2', tone: 'blue', judul: 'Silabus diverifikasi kepala madrasah', detail: 'Buku Kerja 1 · Matematika X IPA 1', waktu: '2026-11-25T08:20:00' },
+  { id: 4, icon: 'file-check-2', tone: 'blue', judul: 'Modul Ajar diverifikasi kepala madrasah', detail: 'Buku Kerja 1 · Matematika X IPA 1', waktu: '2026-11-25T08:20:00' },
 ]
 
 const ttdAudit = [
@@ -854,8 +802,6 @@ const subjectTopics: Record<string, SubjectTopic> = {
 
 function buildSubjectData() {
   const extra = {
-    analisis: [] as Array<Record<string, any>>,
-    silabus: [] as Array<Record<string, any>>,
     kkm: [] as Array<Record<string, any>>,
     rpp: [] as Array<Record<string, any>>,
     jurnal: [] as Array<Record<string, any>>,
@@ -893,27 +839,6 @@ function buildSubjectData() {
     const totalSiswa = primarySiswa.length || 8
 
     topic.materi.forEach((materi, i) => {
-      extra.analisis.push({
-        id: nid(),
-        mapel: g.mapel,
-        kelas: pick(kelasAjar, i),
-        semester: i < 2 ? 'Ganjil' : 'Genap',
-        kd: `3.${i + 1}`,
-        kompetensi: `Memahami ${materi.toLowerCase()}`,
-        indikator: pick(topic.indikator, i),
-        status: pick(statuses, i),
-      })
-      extra.silabus.push({
-        id: nid(),
-        mapel: g.mapel,
-        kelas: pick(kelasAjar, i),
-        kd: `3.${i + 1}`,
-        materi,
-        kegiatan: `Menganalisis ${materi.toLowerCase()} melalui diskusi dan latihan kontekstual`,
-        penilaian: pick(['Tes tertulis & penugasan', 'Unjuk kerja & observasi', 'Kuis & tugas mandiri', 'Proyek kelompok'], i),
-        alokasi: 8 + i * 2,
-        status: pick(statuses, i),
-      })
       extra.prota.push({
         id: nid(),
         mapel: g.mapel,
@@ -1064,8 +989,6 @@ export function seedData() {
     users,
     jurnal: [...jurnal, ...subjectData.jurnal],
     jadwal: [...jadwal, ...subjectData.jadwal],
-    analisis: [...analisis, ...subjectData.analisis],
-    silabus: [...silabus, ...subjectData.silabus],
     rpp: [...rpp, ...subjectData.rpp],
     kkm: [...kkm, ...subjectData.kkm],
     kaldik,
@@ -1073,6 +996,12 @@ export function seedData() {
     prota: [...prota, ...subjectData.prota],
     promes: [...promes, ...subjectData.promes],
     kodeEtik,
+    bukuPegangan,
+    kisiKisi,
+    cp,
+    tp,
+    atp,
+    p5,
     nilai: [...nilai, ...subjectData.nilai],
     kehadiranSiswa,
     butirSoal: [...butirSoal, ...subjectData.butirSoal],

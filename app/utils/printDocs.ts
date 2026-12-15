@@ -83,101 +83,126 @@ function mapelIdForGuru(data: SeedData, options: PrintOptions) {
 
 export const printDefinitions: PrintDefinition[] = [
   {
-    slug: 'analisis',
-    label: 'Analisis SKL, KI, KD',
+    slug: 'cp',
+    label: 'Capaian Pembelajaran (CP)',
     group: 'Buku Kerja 1',
-    icon: 'list-checks',
-    description: 'Analisis keterkaitan SKL, KI, KD, indikator, dan status validasi.',
+    icon: 'target',
+    description: 'Capaian pembelajaran per elemen pada fase yang diajarkan.',
     pihak: ['GURU', 'KEPALA_MADRASAH'],
-    orientation: 'landscape',
-    configKey: 'ANALISIS',
+    orientation: 'portrait',
+    configKey: 'CP',
     build: (data, options) => {
       const guru = getGuru(data, options)
-      const rows = data.analisis.filter(
-        (item) =>
-          item.mapel === guru?.mapel &&
-          (!options.kelas || item.kelas === options.kelas) &&
-          item.semester === options.semester
-      )
+      const rows = (data as any).cp ?? []
       return {
-        title: 'ANALISIS SKL, KI, DAN KD',
-        subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas}`,
-        identity: baseIdentity(data, options),
+        title: 'CAPAIAN PEMBELAJARAN (CP)',
+        subtitle: `${guru?.mapel ?? ''} · ${data.pengaturan.tahunAjaran}`,
+        identity: baseIdentity(data, options, false),
         columns: [
           { key: 'no', label: 'No', align: 'center', width: '6%' },
-          { key: 'kd', label: 'KD', width: '9%' },
-          { key: 'kompetensi', label: 'Kompetensi Dasar', width: '31%' },
-          { key: 'indikator', label: 'Indikator Pencapaian', width: '34%' },
-          { key: 'semester', label: 'Semester', align: 'center', width: '10%' },
-          { key: 'status', label: 'Status', align: 'center', width: '10%' },
+          { key: 'elemen', label: 'Elemen', width: '22%' },
+          { key: 'kode', label: 'Kode CP', align: 'center', width: '12%' },
+          { key: 'deskripsi', label: 'Rumusan Capaian Pembelajaran', width: '60%' },
         ],
-        rows: rows.map((item, index) => ({
-          no: index + 1,
-          kd: item.kd,
-          kompetensi: item.kompetensi,
-          indikator: item.indikator,
-          semester: item.semester,
-          status: item.status,
-        })),
-        notes: [
-          'Dokumen ini merupakan bagian dari Buku Kerja 1 guru mata pelajaran.',
-          'Analisis digunakan sebagai dasar penyusunan silabus dan modul ajar.',
-        ],
+        rows: rows.map((item: any, index: number) => ({ no: index + 1, elemen: item.elemen, kode: item.kode, deskripsi: item.deskripsi })),
       }
     },
   },
   {
-    slug: 'silabus',
-    label: 'Silabus',
+    slug: 'tp',
+    label: 'Tujuan Pembelajaran (TP)',
     group: 'Buku Kerja 1',
-    icon: 'file-text',
-    description: 'Silabus pembelajaran per kompetensi dasar, kegiatan, dan penilaian.',
+    icon: 'list-checks',
+    description: 'Penjabaran tujuan pembelajaran dan lingkup materi dari CP.',
     pihak: ['GURU', 'KEPALA_MADRASAH'],
-    orientation: 'landscape',
-    configKey: 'SILABUS',
+    orientation: 'portrait',
+    configKey: 'TP',
     build: (data, options) => {
       const guru = getGuru(data, options)
-      const rows = data.silabus.filter(
-        (item) =>
-          item.mapel === guru?.mapel && (!options.kelas || item.kelas === options.kelas)
-      )
-      const totalJp = rows.reduce((sum, item) => sum + Number(item.alokasi), 0)
+      const rows = (data as any).tp ?? []
       return {
-        title: 'SILABUS PEMBELAJARAN',
-        subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas}`,
-        identity: baseIdentity(data, options),
+        title: 'TUJUAN PEMBELAJARAN (TP)',
+        subtitle: `${guru?.mapel ?? ''} · ${data.pengaturan.tahunAjaran}`,
+        identity: baseIdentity(data, options, false),
+        columns: [
+          { key: 'no', label: 'No', align: 'center', width: '6%' },
+          { key: 'kodeCp', label: 'Kode CP', align: 'center', width: '10%' },
+          { key: 'kodeTp', label: 'Kode TP', align: 'center', width: '10%' },
+          { key: 'lingkupMateri', label: 'Lingkup Materi', width: '24%' },
+          { key: 'tujuan', label: 'Rumusan Tujuan Pembelajaran', width: '50%' },
+        ],
+        rows: rows.map((item: any, index: number) => ({ no: index + 1, kodeCp: item.kodeCp, kodeTp: item.kodeTp, lingkupMateri: item.lingkupMateri, tujuan: item.tujuan })),
+      }
+    },
+  },
+  {
+    slug: 'atp',
+    label: 'Alur Tujuan Pembelajaran (ATP)',
+    group: 'Buku Kerja 1',
+    icon: 'arrow-up-right',
+    description: 'Alur tujuan pembelajaran yang tersusun sistematis per fase.',
+    pihak: ['GURU', 'KEPALA_MADRASAH'],
+    orientation: 'portrait',
+    configKey: 'ATP',
+    build: (data, options) => {
+      const guru = getGuru(data, options)
+      const rows = (data as any).atp ?? []
+      const totalJp = rows.reduce((s: number, r: any) => s + Number(r.jp || 0), 0)
+      return {
+        title: 'ALUR TUJUAN PEMBELAJARAN (ATP)',
+        subtitle: `${guru?.mapel ?? ''} · ${data.pengaturan.tahunAjaran}`,
+        identity: baseIdentity(data, options, false),
+        columns: [
+          { key: 'no', label: 'Urutan', align: 'center', width: '8%' },
+          { key: 'kodeTp', label: 'Kode TP', align: 'center', width: '12%' },
+          { key: 'alur', label: 'Alur & Aktivitas Pembelajaran', width: '52%' },
+          { key: 'jp', label: 'JP', align: 'center', width: '10%' },
+          { key: 'semester', label: 'Semester', align: 'center', width: '18%' },
+        ],
+        rows: rows.map((item: any, index: number) => ({ no: index + 1, kodeTp: item.kodeTp, alur: item.alur, jp: item.jp, semester: item.semester })),
+        summary: [{ label: 'Total Alokasi JP', value: `${totalJp} JP` }],
+      }
+    },
+  },
+  {
+    slug: 'p5',
+    label: 'Modul P5 / P5PPRA',
+    group: 'Buku Kerja 1',
+    icon: 'sparkles',
+    description: 'Proyek Penguatan Profil Pelajar Pancasila dan PPRA.',
+    pihak: ['GURU', 'KEPALA_MADRASAH'],
+    orientation: 'portrait',
+    configKey: 'P5',
+    build: (data, options) => {
+      const guru = getGuru(data, options)
+      const rows = (data as any).p5 ?? []
+      return {
+        title: 'MODUL P5 / P5PPRA',
+        subtitle: `${data.pengaturan.namaMadrasah} · ${data.pengaturan.tahunAjaran}`,
+        identity: baseIdentity(data, options, false),
         columns: [
           { key: 'no', label: 'No', align: 'center', width: '5%' },
-          { key: 'kd', label: 'KD', width: '8%' },
-          { key: 'materi', label: 'Materi Pokok', width: '18%' },
-          { key: 'kegiatan', label: 'Kegiatan Pembelajaran', width: '34%' },
-          { key: 'penilaian', label: 'Penilaian', width: '20%' },
-          { key: 'alokasi', label: 'JP', align: 'center', width: '7%' },
-          { key: 'status', label: 'Status', align: 'center', width: '8%' },
+          { key: 'tema', label: 'Tema / Judul Proyek', width: '25%' },
+          { key: 'dimensiP5', label: 'Dimensi P5', width: '20%' },
+          { key: 'nilaiPPRA', label: 'Nilai PPRA', width: '20%' },
+          { key: 'aktivitas', label: 'Alur Aktivitas Proyek', width: '30%' },
         ],
-        rows: rows.map((item, index) => ({
+        rows: rows.map((item: any, index: number) => ({
           no: index + 1,
-          kd: item.kd,
-          materi: item.materi,
-          kegiatan: item.kegiatan,
-          penilaian: item.penilaian,
-          alokasi: item.alokasi,
-          status: item.status,
+          tema: `${item.tema}\n${item.judulProyek}`.trim(),
+          dimensiP5: item.dimensiP5,
+          nilaiPPRA: item.nilaiPPRA,
+          aktivitas: item.aktivitas,
         })),
-        summary: [
-          { label: 'Jumlah KD', value: String(rows.length) },
-          { label: 'Total Alokasi', value: `${totalJp} JP` },
-          { label: 'Rata-rata per KD', value: rows.length ? `${Math.round(totalJp / rows.length)} JP` : '0 JP' },
-        ],
       }
     },
   },
   {
     slug: 'rpp',
-    label: 'RPP / Modul Ajar',
+    label: 'Modul Ajar',
     group: 'Buku Kerja 1',
     icon: 'file-pen-line',
-    description: 'Cetak rencana pelaksanaan pembelajaran per pertemuan dengan tujuan, langkah kegiatan, dan penilaian.',
+    description: 'Cetak modul ajar / rencana pembelajaran per pertemuan (Kurikulum Merdeka).',
     pihak: ['GURU', 'KEPALA_MADRASAH'],
     orientation: 'portrait',
     configKey: 'RPP',
@@ -188,7 +213,7 @@ export const printDefinitions: PrintDefinition[] = [
           item.guruId === guru?.id && (!options.kelas || item.kelas === options.kelas)
       )
       return {
-        title: 'RPP / MODUL AJAR',
+        title: 'MODUL AJAR',
         subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas} · Semester ${options.semester}`,
         identity: baseIdentity(data, options),
         sections: rows.map((item) => ({
@@ -221,10 +246,10 @@ export const printDefinitions: PrintDefinition[] = [
   },
   {
     slug: 'kkm',
-    label: 'KKM / KKTP',
+    label: 'Kriteria Ketuntasan (KKTP)',
     group: 'Buku Kerja 1',
     icon: 'target',
-    description: 'Penetapan KKM dan KKTP berdasarkan kompleksitas, daya dukung, dan intake.',
+    description: 'Penetapan Kriteria Ketuntasan Tujuan Pembelajaran (KKTP).',
     pihak: ['GURU', 'KEPALA_MADRASAH'],
     orientation: 'portrait',
     configKey: 'KKM',
@@ -234,7 +259,7 @@ export const printDefinitions: PrintDefinition[] = [
         (item) => item.mapel === guru?.mapel && (!options.kelas || item.kelas === options.kelas)
       )
       return {
-        title: 'PENETAPAN KKM / KKTP',
+        title: 'KRITERIA KETUNTASAN TUJUAN PEMBELAJARAN (KKTP)',
         subtitle: `${guru?.mapel ?? ''} · Semester ${options.semester}`,
         identity: baseIdentity(data, options),
         columns: [
@@ -413,10 +438,10 @@ export const printDefinitions: PrintDefinition[] = [
   },
   {
     slug: 'kode-etik',
-    label: 'Kode Etik Guru',
+    label: 'Kode Etik, Ikrar, Tatib & Pembiasaan',
     group: 'Buku Kerja 2',
     icon: 'shield-check',
-    description: 'Dokumen kode etik, ikrar, dan tata tertib yang wajib dimiliki guru.',
+    description: 'Kode etik, ikrar guru, tata tertib, dan pembiasaan guru di madrasah.',
     pihak: ['GURU', 'KEPALA_MADRASAH'],
     orientation: 'portrait',
     configKey: 'KODE_ETIK',
@@ -424,7 +449,7 @@ export const printDefinitions: PrintDefinition[] = [
       const guru = getGuru(data, options)
       const rows = data.kodeEtik
       return {
-        title: 'DOKUMEN KODE ETIK GURU',
+        title: 'KODE ETIK, IKRAR, TATIB & PEMBIASAAN GURU',
         subtitle: `${guru?.mapel ?? ''} · ${data.pengaturan.tahunAjaran}`,
         identity: [
           { label: 'Nama Guru', value: guru?.nama ?? '-' },
@@ -596,68 +621,6 @@ export const printDefinitions: PrintDefinition[] = [
     },
   },
   {
-    slug: 'analisis-nilai',
-    label: 'Analisis Hasil Penilaian',
-    group: 'Buku Kerja 3',
-    icon: 'bar-chart-3',
-    description: 'Analisis ketuntasan, distribusi nilai, dan rekomendasi tindak lanjut.',
-    pihak: ['GURU', 'KEPALA_MADRASAH'],
-    orientation: 'portrait',
-    build: (data, options) => {
-      const mapelId = mapelIdForGuru(data, options)
-      const kkm = data.kkm.find(
-        (item) => item.mapel === getGuru(data, options)?.mapel && item.kelas === options.kelas
-      )?.kkm ?? 75
-      const rows = classStudents(data, options)
-        .map((student) => {
-          const score = data.nilai.find(
-            (item) => item.siswaId === student.id && item.mapelId === mapelId
-          )
-          if (!score) return null
-          const final = computeFinal(score.tugas, score.uts, score.uas)
-          return {
-            no: 0,
-            nama: student.nama,
-            nilai: final,
-            predikat: predikat(final),
-            keterangan: final >= kkm ? 'Tuntas' : 'Belum tuntas',
-          }
-        })
-        .filter(Boolean)
-        .map((item, index) => ({ ...item!, no: index + 1 }))
-      const tuntas = rows.filter((item) => Number(item.nilai) >= kkm).length
-      return {
-        title: 'ANALISIS HASIL PENILAIAN',
-        subtitle: `Kelas ${options.kelas} · KKM ${kkm} · Semester ${options.semester}`,
-        identity: baseIdentity(data, options),
-        columns: [
-          { key: 'no', label: 'No', align: 'center', width: '6%' },
-          { key: 'nama', label: 'Nama Siswa', width: '44%' },
-          { key: 'nilai', label: 'Nilai', align: 'center', width: '12%' },
-          { key: 'predikat', label: 'Predikat', align: 'center', width: '12%' },
-          { key: 'keterangan', label: 'Keterangan', align: 'center', width: '26%' },
-        ],
-        rows,
-        summary: [
-          { label: 'KKM / KKTP', value: String(kkm) },
-          { label: 'Jumlah Siswa', value: String(rows.length) },
-          { label: 'Tuntas', value: `${tuntas} siswa` },
-          { label: 'Belum Tuntas', value: `${rows.length - tuntas} siswa` },
-          { label: 'Ketuntasan', value: `${percent(tuntas, rows.length)}%` },
-        ],
-        sections: [
-          {
-            heading: 'Rekomendasi',
-            body:
-              rows.length - tuntas > 0
-                ? `Sebanyak ${rows.length - tuntas} siswa belum mencapai KKM. Disarankan mengikuti program remedial dan pendampingan tutor sebaya sebelum asesmen berikutnya.`
-                : 'Seluruh siswa telah mencapai KKM. Program pengayaan dapat diberikan untuk memperkuat pemahaman materi.',
-          },
-        ],
-      }
-    },
-  },
-  {
     slug: 'butir-soal',
     label: 'Analisis Butir Soal',
     group: 'Buku Kerja 3',
@@ -817,6 +780,79 @@ export const printDefinitions: PrintDefinition[] = [
           ruang: item.ruang,
         })),
         notes: [`Total jam mengajar: ${rows.length} sesi per minggu.`],
+      }
+    },
+  },
+  {
+    slug: 'buku-pegangan',
+    label: 'Daftar Buku Pegangan Guru',
+    group: 'Buku Kerja 3',
+    icon: 'book-open',
+    description: 'Inventaris buku teks utama, kitab rujukan, modul, dan referensi pembelajaran.',
+    pihak: ['GURU', 'KEPALA_MADRASAH'],
+    orientation: 'portrait',
+    configKey: 'BUKU_PEGANGAN',
+    build: (data, options) => {
+      const guru = getGuru(data, options)
+      const rows = data.bukuPegangan ?? []
+      return {
+        title: 'DAFTAR BUKU PEGANGAN GURU & SISWA',
+        subtitle: `${guru?.mapel ?? ''} · ${data.pengaturan.tahunAjaran}`,
+        identity: baseIdentity(data, options, false),
+        columns: [
+          { key: 'no', label: 'No', align: 'center', width: '6%' },
+          { key: 'judul', label: 'Judul Buku / Referensi', width: '34%' },
+          { key: 'pengarang', label: 'Pengarang / Penyusun', width: '18%' },
+          { key: 'penerbit', label: 'Penerbit', width: '18%' },
+          { key: 'tahun', label: 'Tahun', align: 'center', width: '8%' },
+          { key: 'jenis', label: 'Keterangan Jenis', width: '16%' },
+        ],
+        rows: rows.map((item: any, index: number) => ({
+          no: index + 1,
+          judul: item.judul,
+          pengarang: item.pengarang,
+          penerbit: item.penerbit,
+          tahun: item.tahun,
+          jenis: item.jenis,
+        })),
+        notes: ['Cantumkan seluruh buku pegangan guru/siswa dan referensi utama yang digunakan pada tahun ajaran berjalan.'],
+      }
+    },
+  },
+  {
+    slug: 'kisi-kisi',
+    label: 'Kumpulan Kisi-Kisi Soal',
+    group: 'Buku Kerja 3',
+    icon: 'file-spreadsheet',
+    description: 'Matriks kisi-kisi soal asesmen formatif dan sumatif berbasis indikator pencapaian.',
+    pihak: ['GURU', 'KEPALA_MADRASAH'],
+    orientation: 'landscape',
+    configKey: 'KISI_KISI',
+    build: (data, options) => {
+      const guru = getGuru(data, options)
+      const rows = data.kisiKisi ?? []
+      return {
+        title: 'KUMPULAN KISI-KISI SOAL',
+        subtitle: `${guru?.mapel ?? ''} · Kelas ${options.kelas} · Semester ${options.semester}`,
+        identity: baseIdentity(data, options),
+        columns: [
+          { key: 'no', label: 'No', align: 'center', width: '5%' },
+          { key: 'kodeTp', label: 'Kode TP', width: '10%' },
+          { key: 'materi', label: 'Lingkup Materi', width: '16%' },
+          { key: 'indikatorSoal', label: 'Indikator Soal', width: '33%' },
+          { key: 'levelKognitif', label: 'Level Kognitif', width: '14%' },
+          { key: 'bentukSoal', label: 'Bentuk Soal', width: '14%' },
+          { key: 'noSoal', label: 'No Soal', align: 'center', width: '8%' },
+        ],
+        rows: rows.map((item: any, index: number) => ({
+          no: index + 1,
+          kodeTp: item.kodeTp,
+          materi: item.materi,
+          indikatorSoal: item.indikatorSoal,
+          levelKognitif: item.levelKognitif,
+          bentukSoal: item.bentukSoal,
+          noSoal: item.noSoal,
+        })),
       }
     },
   },

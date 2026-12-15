@@ -9,8 +9,10 @@ const tableMap: Record<string, any> = {
   siswa: prisma.siswa,
   jurnal: prisma.jurnal,
   jadwal: prisma.jadwal,
-  analisis: prisma.analisis,
-  silabus: prisma.silabus,
+  cp: prisma.cp,
+  tp: prisma.tp,
+  atp: prisma.atp,
+  p5: prisma.p5,
   rpp: prisma.rpp,
   kkm: prisma.kkm,
   kaldikEvent: prisma.kaldikEvent,
@@ -19,6 +21,8 @@ const tableMap: Record<string, any> = {
   prota: prisma.prota,
   promes: prisma.promes,
   kodeEtik: prisma.kodeEtik,
+  bukuPegangan: prisma.bukuPegangan,
+  kisiKisi: prisma.kisiKisi,
   nilai: prisma.nilai,
   kehadiranSiswa: prisma.kehadiranSiswa,
   butirSoal: prisma.butirSoal,
@@ -181,19 +185,19 @@ const BULK_DELETE_LIMIT = 500
 const KEPALA_TABLES = new Set(['persetujuan'])
 const WALI_TABLES = new Set(['agendaKelas'])
 const TEACHER_TABLES = new Set([
-  'jurnal', 'jadwal', 'analisis', 'silabus', 'rpp', 'kkm', 'kaldikEvent',
-  'alokasi', 'alokasiWaktu', 'prota', 'promes', 'kodeEtik', 'nilai',
+  'jurnal', 'jadwal', 'cp', 'tp', 'atp', 'p5', 'rpp', 'kkm', 'kaldikEvent',
+  'alokasi', 'alokasiWaktu', 'prota', 'promes', 'kodeEtik', 'bukuPegangan', 'kisiKisi', 'nilai',
   'kehadiranSiswa', 'butirSoal', 'remedial', 'dayaSerap', 'evaluasiDiri',
   'tindakLanjut',
 ])
 
 const GURU_ID_TABLES = new Set(['jurnal', 'jadwal', 'rpp', 'evaluasiDiri', 'tindakLanjut', 'agendaKelas'])
 const CLASS_TABLES = new Set([
-  'jurnal', 'jadwal', 'rpp', 'analisis', 'silabus', 'kkm', 'butirSoal',
+  'jurnal', 'jadwal', 'rpp', 'kkm', 'butirSoal',
   'remedial', 'dayaSerap', 'agendaKelas',
 ])
 const MAPEL_NAME_TABLES = new Set([
-  'jurnal', 'jadwal', 'rpp', 'analisis', 'silabus', 'kkm', 'butirSoal',
+  'jurnal', 'jadwal', 'rpp', 'kkm', 'butirSoal',
   'remedial', 'dayaSerap', 'prota', 'promes',
 ])
 

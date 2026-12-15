@@ -8,7 +8,7 @@ function toRole(role: string) { return role.toLowerCase() }
 export default defineEventHandler(async (event) => {
   const sessionUser = await requireUser(event)
   const impersonator = await getImpersonator(event)
-  const [mapel, kelas, siswa, guru, users, jurnal, jadwal, analisis, silabus, rpp, kkm, kaldikEvents, alokasi, prota, promes, kodeEtik, nilai, kehadiranSiswa, butirSoal, remedial, dayaSerap, evaluasi, tindakLanjut, agendaKelas, persetujuan, konfigurasiCetak, pengaturan, ttdAudit, pdfLogs] = await Promise.all([
+  const [mapel, kelas, siswa, guru, users, jurnal, jadwal, cp, tp, atp, p5, rpp, kkm, kaldikEvents, alokasi, prota, promes, kodeEtik, bukuPegangan, kisiKisi, nilai, kehadiranSiswa, butirSoal, remedial, dayaSerap, evaluasi, tindakLanjut, agendaKelas, persetujuan, konfigurasiCetak, pengaturan, ttdAudit, pdfLogs] = await Promise.all([
     prisma.mapel.findMany({ orderBy: { id: 'asc' } }),
     prisma.kelas.findMany({ orderBy: { id: 'asc' } }),
     prisma.siswa.findMany({ orderBy: { id: 'asc' } }),
@@ -16,8 +16,10 @@ export default defineEventHandler(async (event) => {
     prisma.user.findMany({ include: { guru: true, ttd: true }, orderBy: { id: 'asc' } }),
     prisma.jurnal.findMany({ orderBy: { tanggal: 'desc' } }),
     prisma.jadwal.findMany({ orderBy: [{ hari: 'asc' }, { jam: 'asc' }] }),
-    prisma.analisis.findMany({ orderBy: { id: 'asc' } }),
-    prisma.silabus.findMany({ orderBy: { id: 'asc' } }),
+    prisma.cp.findMany({ orderBy: { id: 'asc' } }),
+    prisma.tp.findMany({ orderBy: { id: 'asc' } }),
+    prisma.atp.findMany({ orderBy: { id: 'asc' } }),
+    prisma.p5.findMany({ orderBy: { id: 'asc' } }),
     prisma.rpp.findMany({ orderBy: { id: 'asc' } }),
     prisma.kkm.findMany({ orderBy: { id: 'asc' } }),
     prisma.kaldikEvent.findMany({ orderBy: { tanggal: 'asc' } }),
@@ -25,6 +27,8 @@ export default defineEventHandler(async (event) => {
     prisma.prota.findMany({ orderBy: { id: 'asc' } }),
     prisma.promes.findMany({ orderBy: { id: 'asc' } }),
     prisma.kodeEtik.findMany({ orderBy: { id: 'asc' } }),
+    prisma.bukuPegangan.findMany({ orderBy: { id: 'asc' } }),
+    prisma.kisiKisi.findMany({ orderBy: { id: 'asc' } }),
     prisma.nilai.findMany({ orderBy: { id: 'asc' } }),
     prisma.kehadiranSiswa.findMany({ orderBy: { id: 'asc' } }),
     prisma.butirSoal.findMany({ orderBy: { id: 'asc' } }),
@@ -67,8 +71,6 @@ export default defineEventHandler(async (event) => {
   const visJurnal = isTeacher ? jurnal.filter(j => j.guruId === scopeGuruId) : jurnal
   const visJadwal = isTeacher ? jadwal.filter(j => j.guruId === scopeGuruId) : jadwal
   const visRpp = isTeacher ? rpp.filter(r => r.guruId === scopeGuruId) : rpp
-  const visAnalisis = isTeacher ? analisis.filter(inOwnMapelKelas) : analisis
-  const visSilabus = isTeacher ? silabus.filter(inOwnMapelKelas) : silabus
   const visKkm = isTeacher ? kkm.filter(inOwnMapelKelas) : kkm
   const visButirSoal = isTeacher ? butirSoal.filter(inOwnMapelKelas) : butirSoal
   const visRemedial = isTeacher ? remedial.filter(inOwnMapelKelas) : remedial
@@ -185,8 +187,10 @@ export default defineEventHandler(async (event) => {
       }),
       jurnal: visJurnal.map(j => ({ id: j.id, guruId: j.guruId, tanggal: j.tanggal.toISOString().slice(0,10), kelas: j.kelas, mapel: j.mapel, materi: j.materi, metode: j.metode || '', hadir: j.hadir, total: j.total, catatan: j.catatan || '' })),
       jadwal: visJadwal.map(j => ({ id: j.id, guruId: j.guruId, hari: j.hari, jam: j.jam, kelas: j.kelas, mapel: j.mapel, ruang: j.ruang || '' })),
-      analisis: visAnalisis.map(a => ({ ...a })),
-      silabus: visSilabus.map(s => ({ ...s })),
+      cp: cp.map((c: any) => ({ id: c.id, elemen: c.elemen, kode: c.kode, deskripsi: c.deskripsi })),
+      tp: tp.map((t: any) => ({ id: t.id, kodeCp: t.kodeCp, kodeTp: t.kodeTp, lingkupMateri: t.lingkupMateri, tujuan: t.tujuan })),
+      atp: atp.map((a: any) => ({ id: a.id, kodeTp: a.kodeTp, alur: a.alur, jp: a.jp, semester: a.semester })),
+      p5: p5.map((p: any) => ({ id: p.id, tema: p.tema, judulProyek: p.judulProyek, dimensiP5: p.dimensiP5, nilaiPPRA: p.nilaiPPRA, aktivitas: p.aktivitas })),
       rpp: visRpp.map(r => ({ id: r.id, guruId: r.guruId, kelas: r.kelas, mapel: r.mapel, pertemuan: r.pertemuan, materi: r.materi, file: r.file || '', tipe: r.tipe || '', ukuran: r.ukuran || '', tanggal: r.tanggal ? r.tanggal.toISOString().slice(0,10) : '', status: r.status })),
       kkm: visKkm.map(k => ({ ...k })),
       kaldik: {
@@ -200,6 +204,8 @@ export default defineEventHandler(async (event) => {
       prota: visProta.map(p => ({ ...p })),
       promes: visPromes.map(p => ({ ...p })),
       kodeEtik: kodeEtik.map(k => ({ id: k.id, judul: k.judul, deskripsi: k.deskripsi, file: k.file || '', jenis: k.jenis || '', updatedAt: k.updatedAt ? k.updatedAt.toISOString().slice(0,10) : '', status: k.status })),
+      bukuPegangan: bukuPegangan.map((b: any) => ({ id: b.id, judul: b.judul, pengarang: b.pengarang, penerbit: b.penerbit, tahun: b.tahun, jenis: b.jenis, fileName: b.fileName || '', fileUrl: b.fileUrl || '', fileType: b.fileType || '', fileSize: b.fileSize || '' })),
+      kisiKisi: kisiKisi.map(k => ({ id: k.id, kodeTp: k.kodeTp, materi: k.materi, indikatorSoal: k.indikatorSoal, levelKognitif: k.levelKognitif, bentukSoal: k.bentukSoal, noSoal: k.noSoal })),
       nilai: visNilai.map(n => ({ id: n.id, siswaId: n.siswaId, kelasId: n.kelasId, mapelId: n.mapelId, tugas: n.tugas, uts: n.uts, uas: n.uas })),
       kehadiranSiswa: visKehadiran.map(k => ({ siswaId: k.siswaId, hadir: k.hadir, sakit: k.sakit, izin: k.izin, alpa: k.alpa })),
       butirSoal: visButirSoal.map(b => ({ ...b })),
