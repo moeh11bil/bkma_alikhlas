@@ -59,9 +59,11 @@ model Guru {
   mapel        String
   mapelId      Int?
   mapelRef     Mapel?         @relation(fields: [mapelId], references: [id], onDelete: SetNull)
+  mapelAjar    GuruMapel[]
   status       StatusUmum     @default(AKTIF)
   kelasAjar    Json?
   completeness Json?
+  rdm_guru_id  String?
   user         User?
   waliKelas    Kelas[]        @relation("WaliKelas")
   jurnal       Jurnal[]
@@ -89,45 +91,61 @@ model TandaTangan {
 }
 
 model Mapel {
-  id       Int     @id @default(autoincrement())
-  kode     String  @unique
-  nama     String
-  kelompok String
-  jam      Int     @default(2)
-  guruId   Int?
-  guru     Guru[]
-  nilai    Nilai[]
+  id          Int        @id @default(autoincrement())
+  kode        String     @unique
+  nama        String
+  kelompok    String
+  jam         Int        @default(2)
+  guruId      Int?
+  rdm_mapel_id String?
+  guru        Guru[]
+  guruAjar    GuruMapel[]
+  nilai       Nilai[]
+}
+
+model GuruMapel {
+  id      Int   @id @default(autoincrement())
+  guruId  Int
+  mapelId Int
+  guru    Guru  @relation(fields: [guruId], references: [id], onDelete: Cascade)
+  mapel   Mapel @relation(fields: [mapelId], references: [id], onDelete: Cascade)
+
+  @@unique([guruId, mapelId])
+  @@index([guruId])
+  @@index([mapelId])
 }
 
 model Kelas {
-  id        Int              @id @default(autoincrement())
-  nama      String           @unique
-  tingkat   String
-  wali      String?
-  waliId    Int?
-  waliGuru  Guru?            @relation("WaliKelas", fields: [waliId], references: [id], onDelete: SetNull)
-  jumlah    Int              @default(0)
-  ruang     String?
-  siswa     Siswa[]
-  nilai     Nilai[]
-  kehadiran KehadiranSiswa[]
+  id           Int              @id @default(autoincrement())
+  nama         String           @unique
+  tingkat      String
+  wali         String?
+  waliId       Int?
+  waliGuru     Guru?            @relation("WaliKelas", fields: [waliId], references: [id], onDelete: SetNull)
+  jumlah       Int              @default(0)
+  ruang        String?
+  rdm_kelas_id String?
+  siswa        Siswa[]
+  nilai        Nilai[]
+  kehadiran    KehadiranSiswa[]
 
   @@index([waliId])
 }
 
 model Siswa {
-  id        Int              @id @default(autoincrement())
-  nis       String           @unique
-  nisn      String?          @unique
-  nama      String
-  kelasId   Int
-  kelas     Kelas            @relation(fields: [kelasId], references: [id], onDelete: Cascade)
-  gender    Gender
-  status    StatusUmum       @default(AKTIF)
-  telepon   String?
-  nilai     Nilai[]
-  kehadiran KehadiranSiswa[]
-  remedial  Remedial[]
+  id          Int              @id @default(autoincrement())
+  nis         String           @unique
+  nisn        String?          @unique
+  nama        String
+  kelasId     Int
+  kelas       Kelas            @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  gender      Gender
+  status      StatusUmum       @default(AKTIF)
+  telepon     String?
+  rdm_siswa_id String?
+  nilai       Nilai[]
+  kehadiran   KehadiranSiswa[]
+  remedial    Remedial[]
 
   @@index([kelasId])
 }

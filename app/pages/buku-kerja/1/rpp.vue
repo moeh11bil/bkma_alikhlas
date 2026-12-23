@@ -35,11 +35,17 @@ const kelasOptions = computed(() => {
   const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
   return source.map((item) => ({ value: item.nama, label: item.nama }))
 })
-const mapelOptions = computed(() =>
-  myGuru.value?.mapel
-    ? [{ value: myGuru.value.mapel, label: myGuru.value.mapel }]
-    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
-)
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const mapelOptions = computed(() => {
+  const list = myMapelList.value
+  const source = list.length ? list : data.value.mapel.map((item) => item.nama)
+  return source.map((nama) => ({ value: nama, label: nama }))
+})
 
 const columns = [
   { key: 'pertemuan', label: 'Pertemuan', align: 'center' as const, kind: 'number' as const, width: '8%' },
@@ -49,7 +55,7 @@ const columns = [
   { key: 'status', label: 'Status', kind: 'badge' as const, align: 'center' as const },
 ]
 
-const fields = [
+const fields = computed(() => [
   { key: 'mapel', label: 'Mata Pelajaran', type: 'select' as const, options: mapelOptions.value, required: true },
   { key: 'kelas', label: 'Kelas', type: 'select' as const, options: kelasOptions.value, required: true },
   { key: 'pertemuan', label: 'Pertemuan Ke-', type: 'number' as const, required: true, min: 1 },
@@ -64,7 +70,7 @@ const fields = [
   { key: 'ukuran', label: 'Ukuran Berkas', type: 'text' as const, hidden: true },
   { key: 'tanggal', label: 'Tanggal Unggah', type: 'date' as const, hidden: true },
   { key: 'status', label: 'Status', type: 'select' as const, options: [{ value: 'Ada', label: 'Ada' }, { value: 'Kosong', label: 'Kosong' }], required: true },
-]
+])
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
   try {
@@ -112,7 +118,7 @@ function applyFile(draft: Record<string, any>, event: Event) {
 
 <template>
   <CrudWorkspace
-    :extra="{ guruId: user?.guruId ?? 1, mapel: myGuru?.mapel }"
+        :extra="{ guruId: user?.guruId ?? 1 }"
     title="Modul Ajar"
     subtitle="Rencana pelaksanaan pembelajaran yang memuat tujuan, langkah kegiatan, dan asesmen (Kurikulum Merdeka)."
     eyebrow="Buku Kerja 1 · Perencanaan"
@@ -129,7 +135,7 @@ function applyFile(draft: Record<string, any>, event: Event) {
     ]"
     :search-keys="['materi', 'file', 'kelas', 'mapel']"
     search-placeholder="Cari materi atau nama berkas…"
-    :initial="{ mapel: myGuru?.mapel, kelas: myGuru?.kelas?.[0] ?? '', pertemuan: 1, status: 'Kosong', tipe: 'PDF' }"
+        :initial="{ mapel: myMapelList[0] || '', kelas: myGuru?.kelas?.[0] ?? '', pertemuan: 1, status: 'Kosong', tipe: 'PDF' }"
     form-description="Isi manual (materi, tujuan, langkah kegiatan, dll.) cukup untuk mencetak RPP. Unggah berkas PDF/DOCX opsional — nama, jenis, ukuran, dan tanggal terisi otomatis jika berkas dipilih."
     @save="save"
     @delete="remove"
@@ -151,7 +157,7 @@ function applyFile(draft: Record<string, any>, event: Event) {
         <div class="card p-4">
           <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Guru pemilik</p>
           <p class="mt-1 text-sm font-semibold text-slate-800">{{ myGuru?.nama }}</p>
-          <p class="text-[11px] text-slate-500">{{ myGuru?.mapel }} · {{ myGuru?.kelas?.join(', ') }}</p>
+          <p class="text-[11px] text-slate-500">{{ myMapelList.join(', ') || myGuru?.mapel }} · {{ myGuru?.kelas?.join(', ') }}</p>
         </div>
       </div>
     </template>

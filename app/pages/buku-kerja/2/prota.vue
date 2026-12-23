@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
-import { computed } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { nextId } from '~/composables/useData'
 
 const data = useData()
@@ -8,11 +8,20 @@ const { user } = useAuth()
 const toast = useToast()
 
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const myMapel = computed(() => myGuru.value?.mapel ?? '')
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const selectedMapel = ref('')
+watchEffect(() => { if (!selectedMapel.value && myMapelList.value.length) selectedMapel.value = myMapelList.value[0] || '' })
+const myMapel = computed(() => selectedMapel.value || myMapelList.value[0] || '')
 
 const rows = computed(() => {
-  const source = myMapel.value
-    ? data.value.prota.filter((item) => item.mapel === myMapel.value)
+  const list = myMapelList.value
+  const source = list.length
+    ? data.value.prota.filter((item) => list.includes(item.mapel))
     : data.value.prota
   return source.map((item) => ({ ...item }))
 })
@@ -28,6 +37,12 @@ const stats = computed(() => [
   { label: 'Total Alokasi', value: `${totals.value.ganjil + totals.value.genap} JP`, icon: 'clock', tone: 'amber' as const },
 ])
 
+const mapelOptions = computed(() => {
+  const list = myMapelList.value
+  const source = list.length ? list : data.value.mapel.map((item) => item.nama)
+  return source.map((nama) => ({ value: nama, label: nama }))
+})
+
 const columns = [
   { key: 'mapel', label: 'Mata Pelajaran' },
   { key: 'semester', label: 'Semester', kind: 'badge' as const },
@@ -36,12 +51,13 @@ const columns = [
   { key: 'status', label: 'Status', kind: 'badge' as const, align: 'center' as const },
 ]
 
-const fields = [
+const fields = computed(() => [
+  { key: 'mapel', label: 'Mata Pelajaran', type: 'select' as const, required: true, options: mapelOptions.value },
   { key: 'semester', label: 'Semester', type: 'select' as const, required: true, options: [{ value: 'Ganjil', label: 'Ganjil' }, { value: 'Genap', label: 'Genap' }] },
   { key: 'materi', label: 'Materi Pokok', type: 'text' as const, required: true },
   { key: 'alokasi', label: 'Alokasi (JP)', type: 'number' as const, required: true, min: 1 },
   { key: 'status', label: 'Status', type: 'select' as const, required: true, options: [{ value: 'Draft', label: 'Draft' }, { value: 'Selesai', label: 'Selesai' }] },
-]
+])
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
   try {
@@ -87,7 +103,7 @@ async function remove(row: Record<string, any>) {
     :filters="[{ key: 'semester', label: 'Semester', options: [{ value: 'Ganjil', label: 'Ganjil' }, { value: 'Genap', label: 'Genap' }] }]"
     :search-keys="['materi', 'semester', 'mapel']"
     search-placeholder="Cari materi pokok…"
-    :initial="{ semester: 'Ganjil', alokasi: 16, status: 'Draft' }"
+    :initial="{ semester: 'Ganjil', alokasi: 16, status: 'Draft', mapel: myMapel }"
     @save="save"
     @delete="remove"
   >

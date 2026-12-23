@@ -118,6 +118,8 @@ function normalizePayload(table: string, payload: any) {
     }
     if (Array.isArray(p.kelas)) { p.kelasAjar = p.kelas; delete p.kelas }
     if (typeof p.status === 'string') p.status = p.status.toUpperCase() === 'AKTIF' ? 'AKTIF' : 'NONAKTIF'
+    // mapelIds ditangani terpisah (relasi many-to-many), jangan dikirim ke Prisma.
+    delete p.mapelIds
     delete p.kelengkapan
     delete p.completeness
     delete p.guruNama
@@ -135,6 +137,8 @@ function normalizePayload(table: string, payload: any) {
   if (table === 'mapel') {
     if (p.guruId === '' || p.guruId === undefined) p.guruId = null
     if (typeof p.kode === 'string') p.kode = p.kode.toUpperCase()
+    // guruIds ditangani terpisah (relasi many-to-many)
+    delete p.guruIds
     delete p.guruNama
     delete p.jadwal
     delete p.kelasCount
@@ -179,6 +183,69 @@ async function syncGuruKelas(oldName: string, newName: string | null) {
   }
 }
 
+function normalizeIdList(value: any): number[] {
+  if (!Array.isArray(value)) return []
+  const ids = value.map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0)
+  return [...new Set(ids)]
+}
+
+async function syncGuruMapelLinks(guruId: number, mapelIds: number[]) {
+  const wanted = [...new Set(mapelIds.filter((n) => Number.isInteger(n) && n > 0))]
+  const existing = await prisma.guruMapel.findMany({ where: { guruId }, select: { mapelId: true } })
+  const existingIds = existing.map((r) => r.mapelId)
+  const toDelete = existingIds.filter((id) => !wanted.includes(id))
+  const toAdd = wanted.filter((id) => !existingIds.includes(id))
+  if (toDelete.length) await prisma.guruMapel.deleteMany({ where: { guruId, mapelId: { in: toDelete } } })
+  for (const mapelId of toAdd) {
+    await prisma.guruMapel.create({ data: { guruId, mapelId } }).catch(() => {})
+  }
+  const mapels = wanted.length ? await prisma.mapel.findMany({ where: { id: { in: wanted } }, select: { id: true, nama: true } }) : []
+  const nameById = new Map(mapels.map((m) => [m.id, m.nama]))
+  const names = wanted.map((id) => nameById.get(id)).filter(Boolean) as string[]
+  await prisma.guru.update({
+    where: { id: guruId },
+    data: {
+      mapelId: wanted[0] ?? null,
+      mapel: names.length ? names.join(', ') : '-',
+    },
+  })
+  // keep Mapel.guruId as a convenient primary pointer (first linked guru) for compat
+  for (const mapelId of toDelete) {
+    const first = await prisma.guruMapel.findFirst({ where: { mapelId }, select: { guruId: true }, orderBy: { guruId: 'asc' } })
+    await prisma.mapel.update({ where: { id: mapelId }, data: { guruId: first?.guruId ?? null } }).catch(() => {})
+  }
+  for (const mapelId of toAdd) {
+    const current = await prisma.mapel.findUnique({ where: { id: mapelId }, select: { guruId: true } })
+    if (!current?.guruId) await prisma.mapel.update({ where: { id: mapelId }, data: { guruId } }).catch(() => {})
+  }
+  return { mapelIds: wanted, mapelNames: names }
+}
+
+async function syncMapelGuruLinks(mapelId: number, guruIds: number[]) {
+  const wanted = [...new Set(guruIds.filter((n) => Number.isInteger(n) && n > 0))]
+  const existing = await prisma.guruMapel.findMany({ where: { mapelId }, select: { guruId: true } })
+  const existingIds = existing.map((r) => r.guruId)
+  const toDelete = existingIds.filter((id) => !wanted.includes(id))
+  const toAdd = wanted.filter((id) => !existingIds.includes(id))
+  if (toDelete.length) await prisma.guruMapel.deleteMany({ where: { mapelId, guruId: { in: toDelete } } })
+  for (const guruId of toAdd) {
+    await prisma.guruMapel.create({ data: { guruId, mapelId } }).catch(() => {})
+  }
+  // refresh denormalized fields for affected gurus
+  const affected = [...new Set([...toDelete, ...toAdd, ...wanted])]
+  for (const guruId of affected) {
+    const links = await prisma.guruMapel.findMany({ where: { guruId }, select: { mapelId: true } })
+    const ids = links.map((l) => l.mapelId)
+    const mapels = ids.length ? await prisma.mapel.findMany({ where: { id: { in: ids } }, select: { id: true, nama: true } }) : []
+    const nameById = new Map(mapels.map((m) => [m.id, m.nama]))
+    const names = ids.map((id) => nameById.get(id)).filter(Boolean) as string[]
+    await prisma.guru.update({ where: { id: guruId }, data: { mapelId: ids[0] ?? null, mapel: names.length ? names.join(', ') : '-' } }).catch(() => {})
+  }
+  const first = wanted[0] ?? null
+  await prisma.mapel.update({ where: { id: mapelId }, data: { guruId: first } }).catch(() => {})
+  return { guruIds: wanted }
+}
+
 const ADMIN_TABLES = new Set(['guru', 'mapel', 'kelas', 'siswa', 'konfigurasiCetak', 'pengaturan'])
 const BULK_DELETE_TABLES = new Set(['guru', 'mapel', 'kelas', 'siswa'])
 const BULK_DELETE_LIMIT = 500
@@ -215,7 +282,7 @@ function canWrite(table: string, role: string) {
 
 async function buildScope(user: any) {
   if (!user.guruId) return null
-  const guru = await prisma.guru.findUnique({ where: { id: user.guruId } })
+  const guru = await prisma.guru.findUnique({ where: { id: user.guruId }, include: { mapelAjar: { select: { mapelId: true } } } })
   if (!guru) return null
   const ajar = Array.isArray(guru.kelasAjar) ? guru.kelasAjar.map(String) : []
   const waliRows = await prisma.kelas.findMany({
@@ -225,11 +292,22 @@ async function buildScope(user: any) {
   const ajarRows = ajar.length
     ? await prisma.kelas.findMany({ where: { nama: { in: ajar } }, select: { id: true, nama: true } })
     : []
+  const mapelIds = Array.isArray((guru as any).mapelAjar)
+    ? (guru as any).mapelAjar.map((x: any) => Number(x.mapelId)).filter((n: number) => Number.isFinite(n))
+    : (guru.mapelId ? [Number(guru.mapelId)] : [])
+  const mapelRows = mapelIds.length ? await prisma.mapel.findMany({ where: { id: { in: mapelIds } }, select: { id: true, nama: true } }) : []
+  const mapelNames = mapelRows.map((m) => m.nama)
+  // fallback compat
+  if (!mapelNames.length && guru.mapel && guru.mapel !== '-') {
+    guru.mapel.split(',').map((s) => s.trim()).filter(Boolean).forEach((n) => mapelNames.push(n))
+  }
   return {
     guru,
     kelasNames: [...new Set([...ajar, ...waliRows.map((k) => k.nama)])],
     kelasIds: [...new Set([...ajarRows.map((k) => k.id), ...waliRows.map((k) => k.id)])],
     waliNames: waliRows.map((k) => k.nama),
+    mapelIds,
+    mapelNames: [...new Set(mapelNames)],
   }
 }
 
@@ -250,13 +328,23 @@ function assertKelasId(scope: any, value: any) {
 
 function assertMapelName(scope: any, value: any) {
   if (!value) return
-  if (String(value) !== String(scope.guru.mapel)) deny('Mata pelajaran bukan mata pelajaran Anda.')
+  const allowed = Array.isArray(scope.mapelNames) && scope.mapelNames.length
+    ? scope.mapelNames
+    : String(scope.guru.mapel || '').split(',').map((s: string) => s.trim()).filter(Boolean)
+  if (!allowed.includes(String(value))) deny('Mata pelajaran bukan mata pelajaran Anda.')
 }
 
 async function assertMapelId(scope: any, value: any) {
   if (value === null || value === undefined || value === '') return
-  const mapel = await prisma.mapel.findUnique({ where: { id: Number(value) } })
-  if (!mapel || mapel.nama !== scope.guru.mapel) deny('Mata pelajaran bukan mata pelajaran Anda.')
+  const id = Number(value)
+  const allowedIds: number[] = Array.isArray(scope.mapelIds) ? scope.mapelIds : []
+  if (allowedIds.length) {
+    if (!allowedIds.includes(id)) deny('Mata pelajaran bukan mata pelajaran Anda.')
+    return
+  }
+  const mapel = await prisma.mapel.findUnique({ where: { id } })
+  const allowedNames = String(scope.guru.mapel || '').split(',').map((s: string) => s.trim()).filter(Boolean)
+  if (!mapel || !allowedNames.includes(mapel.nama)) deny('Mata pelajaran bukan mata pelajaran Anda.')
 }
 
 async function assertSiswa(scope: any, value: any) {
@@ -367,7 +455,8 @@ export default defineEventHandler(async (event) => {
   const scope = teacherTable ? assertGuruScope(await buildScope(user)) : null
 
   if (action === 'create') {
-    const payload = await sanitizePayload(table, normalizePayload(table, body?.payload || {}))
+    const raw = (body?.payload || {}) as Record<string, any>
+    const payload = await sanitizePayload(table, normalizePayload(table, raw))
     if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     // remove id if falsy to allow autoincrement
     if (!payload.id) delete payload.id
@@ -377,7 +466,21 @@ export default defineEventHandler(async (event) => {
     } catch (error) {
       throw toFriendlyWriteError(error)
     }
-    if (table === 'guru') await syncUserForGuru(row)
+    if (table === 'guru') {
+      await syncUserForGuru(row)
+      const mapelIds = raw.mapelIds !== undefined
+        ? normalizeIdList(raw.mapelIds)
+        : (row.mapelId ? [Number(row.mapelId)] : [])
+      await syncGuruMapelLinks(row.id, mapelIds)
+      row = await prisma.guru.findUnique({ where: { id: row.id } })
+    }
+    if (table === 'mapel') {
+      const guruIds = raw.guruIds !== undefined
+        ? normalizeIdList(raw.guruIds)
+        : (row.guruId ? [Number(row.guruId)] : [])
+      await syncMapelGuruLinks(row.id, guruIds)
+      row = await prisma.mapel.findUnique({ where: { id: row.id } })
+    }
     return { row }
   }
 
@@ -389,7 +492,8 @@ export default defineEventHandler(async (event) => {
     if (teacherTable) {
       await enforceTeacherRow(table, existing, scope)
     }
-    const payload = await sanitizePayload(table, normalizePayload(table, body?.payload || {}))
+    const raw = (body?.payload || {}) as Record<string, any>
+    const payload = await sanitizePayload(table, normalizePayload(table, raw))
     if (teacherTable) await enforceTeacherPayload(table, payload, scope)
     delete payload.id
     const before = table === 'kelas' ? existing : null
@@ -399,7 +503,31 @@ export default defineEventHandler(async (event) => {
     } catch (error) {
       throw toFriendlyWriteError(error)
     }
-    if (table === 'guru') await syncUserForGuru(row)
+    if (table === 'guru') {
+      await syncUserForGuru(row)
+      const mapelIds = raw.mapelIds !== undefined
+        ? normalizeIdList(raw.mapelIds)
+        : (row.mapelId ? [Number(row.mapelId)] : [])
+      await syncGuruMapelLinks(row.id, mapelIds)
+      row = await prisma.guru.findUnique({ where: { id: row.id } })
+    }
+    if (table === 'mapel') {
+      const guruIds = raw.guruIds !== undefined
+        ? normalizeIdList(raw.guruIds)
+        : (row.guruId ? [Number(row.guruId)] : [])
+      await syncMapelGuruLinks(row.id, guruIds)
+      // Jaga nama mapel di data guru yang terhubung tetap sinkron saat mapel direname.
+      const linked = await prisma.guruMapel.findMany({ where: { mapelId: row.id }, select: { guruId: true } })
+      for (const g of linked) {
+        const links = await prisma.guruMapel.findMany({ where: { guruId: g.guruId }, select: { mapelId: true } })
+        const ids = links.map((l) => l.mapelId)
+        const mapels = ids.length ? await prisma.mapel.findMany({ where: { id: { in: ids } }, select: { id: true, nama: true } }) : []
+        const nameById = new Map(mapels.map((m) => [m.id, m.nama]))
+        const names = ids.map((mid) => nameById.get(mid)).filter(Boolean) as string[]
+        await prisma.guru.update({ where: { id: g.guruId }, data: { mapel: names.length ? names.join(', ') : '-', mapelId: ids[0] ?? null } }).catch(() => {})
+      }
+      row = await prisma.mapel.findUnique({ where: { id: row.id } })
+    }
     if (before && typeof payload.nama === 'string' && payload.nama && payload.nama !== before.nama) {
       await syncGuruKelas(before.nama, payload.nama)
     }
@@ -416,12 +544,29 @@ export default defineEventHandler(async (event) => {
     }
     const before = table === 'kelas' ? existing : null
     if (table === 'guru') {
+      const affected = await prisma.guruMapel.findMany({ where: { guruId: id }, select: { mapelId: true } })
       // Akun dan data guru harus hilang bersama. Transaksi mencegah akun sudah
       // terhapus sementara data guru gagal dihapus (atau sebaliknya).
       await prisma.$transaction([
+        prisma.mapel.updateMany({ where: { guruId: id }, data: { guruId: null } }),
         prisma.user.deleteMany({ where: { guruId: id } }),
         prisma.guru.delete({ where: { id } }),
       ])
+      for (const a of affected) {
+        const first = await prisma.guruMapel.findFirst({ where: { mapelId: a.mapelId }, select: { guruId: true }, orderBy: { guruId: 'asc' } })
+        await prisma.mapel.update({ where: { id: a.mapelId }, data: { guruId: first?.guruId ?? null } }).catch(() => {})
+      }
+    } else if (table === 'mapel') {
+      const affected = await prisma.guruMapel.findMany({ where: { mapelId: id }, select: { guruId: true } })
+      await prisma.mapel.delete({ where: { id } }) // GuruMapel cascade
+      for (const g of affected) {
+        const links = await prisma.guruMapel.findMany({ where: { guruId: g.guruId }, select: { mapelId: true } })
+        const ids = links.map((l) => l.mapelId)
+        const mapels = ids.length ? await prisma.mapel.findMany({ where: { id: { in: ids } }, select: { id: true, nama: true } }) : []
+        const nameById = new Map(mapels.map((m) => [m.id, m.nama]))
+        const names = ids.map((mid) => nameById.get(mid)).filter(Boolean) as string[]
+        await prisma.guru.update({ where: { id: g.guruId }, data: { mapelId: ids[0] ?? null, mapel: names.length ? names.join(', ') : '-' } }).catch(() => {})
+      }
     } else {
       await model.delete({ where: { id } })
     }
@@ -448,10 +593,17 @@ export default defineEventHandler(async (event) => {
       }
       // Akun guru ikut terhapus bersama datanya, dibungkus transaksi agar tidak
       // ada akun yang hilang tanpa data guru (atau sebaliknya).
-      const [users, gurus] = await prisma.$transaction([
+      const affected = await prisma.guruMapel.findMany({ where: { guruId: { in: ids } }, select: { mapelId: true } })
+      const affectedMapelIds = [...new Set(affected.map((a) => a.mapelId))]
+      const [clearedMapel, users, gurus] = await prisma.$transaction([
+        prisma.mapel.updateMany({ where: { guruId: { in: ids } }, data: { guruId: null } }),
         prisma.user.deleteMany({ where: { guruId: { in: ids } } }),
         prisma.guru.deleteMany({ where: { id: { in: ids } } }),
       ])
+      for (const mapelId of affectedMapelIds) {
+        const first = await prisma.guruMapel.findFirst({ where: { mapelId }, select: { guruId: true }, orderBy: { guruId: 'asc' } })
+        await prisma.mapel.update({ where: { id: mapelId }, data: { guruId: first?.guruId ?? null } }).catch(() => {})
+      }
       return { ok: true, count: gurus.count, users: users.count }
     }
 
@@ -476,6 +628,21 @@ export default defineEventHandler(async (event) => {
         }
         return deleted
       })
+      return { ok: true, count: result.count }
+    }
+
+    if (table === 'mapel') {
+      const affected = await prisma.guruMapel.findMany({ where: { mapelId: { in: ids } }, select: { guruId: true } })
+      const affectedIds = [...new Set(affected.map((a) => a.guruId))]
+      const result = await prisma.mapel.deleteMany({ where: { id: { in: ids } } }) // cascade GuruMapel
+      for (const guruId of affectedIds) {
+        const links = await prisma.guruMapel.findMany({ where: { guruId }, select: { mapelId: true } })
+        const mids = links.map((l) => l.mapelId)
+        const mapels = mids.length ? await prisma.mapel.findMany({ where: { id: { in: mids } }, select: { id: true, nama: true } }) : []
+        const nameById = new Map(mapels.map((m) => [m.id, m.nama]))
+        const names = mids.map((mid) => nameById.get(mid)).filter(Boolean) as string[]
+        await prisma.guru.update({ where: { id: guruId }, data: { mapelId: mids[0] ?? null, mapel: names.length ? names.join(', ') : '-' } }).catch(() => {})
+      }
       return { ok: true, count: result.count }
     }
 

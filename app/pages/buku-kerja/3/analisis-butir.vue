@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
-import { computed } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { nextId } from '~/composables/useData'
 import { percent } from '~/utils/format'
 
@@ -9,11 +9,19 @@ const { user } = useAuth()
 const toast = useToast()
 
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const myMapel = computed(() => myGuru.value?.mapel)
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const selectedMapel = ref('')
+watchEffect(() => { if (!selectedMapel.value && myMapelList.value.length) selectedMapel.value = myMapelList.value[0] || '' })
+const myMapel = computed(() => selectedMapel.value || myMapelList.value[0] || '')
 
 const rows = computed(() =>
   data.value.butirSoal
-    .filter((item) => !myMapel.value || item.mapel === myMapel.value)
+    .filter((item) => !myMapelList.value.length || myMapelList.value.includes(item.mapel))
     .map((item) => ({ ...item, persen: percent(item.benar, item.total) }))
 )
 
@@ -46,7 +54,7 @@ const columns = [
   { key: 'persen', label: '% Benar', align: 'center' as const, kind: 'progress' as const },
 ]
 
-const fields = [
+const fields = computed(() => [
   { key: 'no', label: 'Nomor Soal', type: 'number' as const, required: true, min: 1 },
   { key: 'kelas', label: 'Kelas', type: 'select' as const, options: kelasOptions.value, required: true },
   { key: 'indikator', label: 'Indikator Soal', type: 'textarea' as const, required: true, span: 2 as const },
@@ -55,7 +63,7 @@ const fields = [
   { key: 'validitas', label: 'Validitas', type: 'select' as const, required: true, options: [{ value: 'Valid', label: 'Valid' }, { value: 'Revisi', label: 'Perlu revisi' }] },
   { key: 'benar', label: 'Jumlah Benar', type: 'number' as const, required: true, min: 0 },
   { key: 'total', label: 'Jumlah Siswa', type: 'number' as const, required: true, min: 1 },
-]
+])
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
   try {

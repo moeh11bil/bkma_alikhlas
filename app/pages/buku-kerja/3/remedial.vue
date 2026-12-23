@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
-import { computed } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { nextId } from '~/composables/useData'
 
 const data = useData()
@@ -8,7 +8,15 @@ const { user } = useAuth()
 const toast = useToast()
 
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const myMapel = computed(() => myGuru.value?.mapel)
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const selectedMapel = ref('')
+watchEffect(() => { if (!selectedMapel.value && myMapelList.value.length) selectedMapel.value = myMapelList.value[0] || '' })
+const myMapel = computed(() => selectedMapel.value || myMapelList.value[0] || '')
 const myKelasIds = computed(() => {
   const owned = myGuru.value?.kelas ?? []
   return data.value.kelas.filter((item) => owned.includes(item.nama)).map((item) => item.id)
@@ -16,7 +24,7 @@ const myKelasIds = computed(() => {
 
 const rows = computed(() =>
   data.value.remedial
-    .filter((item) => !myMapel.value || item.mapel === myMapel.value)
+    .filter((item) => !myMapelList.value.length || myMapelList.value.includes(item.mapel))
     .map((item) => ({
       ...item,
       nama: data.value.siswa.find((student) => student.id === item.siswaId)?.nama ?? '-',
@@ -36,11 +44,11 @@ const kelasOptions = computed(() => {
   const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
   return source.map((item) => ({ value: item.nama, label: item.nama }))
 })
-const mapelOptions = computed(() =>
-  myMapel.value
-    ? [{ value: myMapel.value, label: myMapel.value }]
-    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
-)
+const mapelOptions = computed(() => {
+  const list = myMapelList.value
+  const source = list.length ? list : data.value.mapel.map((item) => item.nama)
+  return source.map((nama) => ({ value: nama, label: nama }))
+})
 const siswaOptions = computed(() => {
   const source = myKelasIds.value.length ? data.value.siswa.filter((item) => myKelasIds.value.includes(item.kelasId)) : data.value.siswa
   return source.map((item) => ({ value: item.id, label: `${item.nama} · ${data.value.kelas.find((k) => k.id === item.kelasId)?.nama ?? ''}` }))
@@ -56,7 +64,7 @@ const columns = [
   { key: 'tanggal', label: 'Tanggal', kind: 'date' as const },
 ]
 
-const fields = [
+const fields = computed(() => [
   { key: 'siswaId', label: 'Siswa', type: 'select' as const, options: siswaOptions.value, required: true, span: 2 as const },
   { key: 'mapel', label: 'Mata Pelajaran', type: 'select' as const, options: mapelOptions.value, required: true },
   { key: 'kelas', label: 'Kelas', type: 'select' as const, options: kelasOptions.value, required: true },
@@ -65,7 +73,7 @@ const fields = [
   { key: 'nilaiAwal', label: 'Nilai Awal', type: 'number' as const, required: true, min: 0, max: 100 },
   { key: 'nilaiAkhir', label: 'Nilai Akhir', type: 'number' as const, required: true, min: 0, max: 100 },
   { key: 'tanggal', label: 'Tanggal Pelaksanaan', type: 'date' as const, required: true },
-]
+])
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
   try {

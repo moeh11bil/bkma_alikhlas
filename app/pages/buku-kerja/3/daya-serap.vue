@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
-import { computed } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { nextId } from '~/composables/useData'
 import { percent } from '~/utils/format'
 
@@ -9,11 +9,19 @@ const { user } = useAuth()
 const toast = useToast()
 
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const myMapel = computed(() => myGuru.value?.mapel)
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const selectedMapel = ref('')
+watchEffect(() => { if (!selectedMapel.value && myMapelList.value.length) selectedMapel.value = myMapelList.value[0] || '' })
+const myMapel = computed(() => selectedMapel.value || myMapelList.value[0] || '')
 
 const rows = computed(() =>
   data.value.dayaSerap
-    .filter((item) => !myMapel.value || item.mapel === myMapel.value)
+    .filter((item) => !myMapelList.value.length || myMapelList.value.includes(item.mapel))
     .map((item) => ({
       ...item,
       kriteria: item.persen >= 80 ? 'Sangat baik' : item.persen >= 70 ? 'Baik' : item.persen >= 60 ? 'Cukup' : 'Perlu perbaikan',
@@ -36,11 +44,11 @@ const kelasOptions = computed(() => {
   const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
   return source.map((item) => ({ value: item.nama, label: item.nama }))
 })
-const mapelOptions = computed(() =>
-  myMapel.value
-    ? [{ value: myMapel.value, label: myMapel.value }]
-    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
-)
+const mapelOptions = computed(() => {
+  const list = myMapelList.value
+  const source = list.length ? list : data.value.mapel.map((item) => item.nama)
+  return source.map((nama) => ({ value: nama, label: nama }))
+})
 
 const columns = [
   { key: 'materi', label: 'Materi Pokok', kind: 'sub' as const, subKey: 'mapel' },
@@ -51,14 +59,14 @@ const columns = [
   { key: 'kriteria', label: 'Kriteria', kind: 'badge' as const, align: 'center' as const },
 ]
 
-const fields = [
+const fields = computed(() => [
   { key: 'mapel', label: 'Mata Pelajaran', type: 'select' as const, options: mapelOptions.value, required: true },
   { key: 'kelas', label: 'Kelas', type: 'select' as const, options: kelasOptions.value, required: true },
   { key: 'materi', label: 'Materi Pokok', type: 'text' as const, required: true, span: 2 as const },
   { key: 'tuntas', label: 'Jumlah Siswa Tuntas', type: 'number' as const, required: true, min: 0 },
   { key: 'total', label: 'Jumlah Siswa', type: 'number' as const, required: true, min: 1 },
   { key: 'persen', label: 'Daya Serap (%)', type: 'number' as const, required: true, min: 0, max: 100 },
-]
+])
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
   try {

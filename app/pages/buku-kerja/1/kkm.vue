@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ roles: ['guru', 'wali_kelas'] })
-import { computed } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { nextId } from '~/composables/useData'
 
 const data = useData()
@@ -8,12 +8,20 @@ const { user, role } = useAuth()
 const toast = useToast()
 
 const myGuru = computed(() => data.value.guru.find((item) => item.id === user.value?.guruId))
-const myMapel = computed(() => myGuru.value?.mapel)
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const selectedMapel = ref('')
+watchEffect(() => { if (!selectedMapel.value && myMapelList.value.length) selectedMapel.value = myMapelList.value[0] || '' })
+const myMapel = computed(() => selectedMapel.value || myMapelList.value[0] || '')
 
 const rows = computed(() => {
   const source =
-    myMapel.value && role.value !== 'kepala' && role.value !== 'admin'
-      ? data.value.kkm.filter((item) => item.mapel === myMapel.value)
+    myMapelList.value.length && role.value !== 'kepala' && role.value !== 'admin'
+      ? data.value.kkm.filter((item) => myMapelList.value.includes(item.mapel))
       : data.value.kkm
   return source.map((item) => ({
     ...item,
@@ -42,11 +50,11 @@ const kelasOptions = computed(() => {
   const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
   return source.map((item) => ({ value: item.nama, label: item.nama }))
 })
-const mapelOptions = computed(() =>
-  myMapel.value
-    ? [{ value: myMapel.value, label: myMapel.value }]
-    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
-)
+const mapelOptions = computed(() => {
+  const list = myMapelList.value
+  const source = list.length ? list : data.value.mapel.map((item) => item.nama)
+  return source.map((nama) => ({ value: nama, label: nama }))
+})
 
 const columns = [
   { key: 'kelas', label: 'Kelas', kind: 'sub' as const, subKey: 'mapel' },
@@ -58,14 +66,14 @@ const columns = [
   { key: 'kriteria', label: 'Kriteria', align: 'center' as const, kind: 'badge' as const },
 ]
 
-const fields = [
+const fields = computed(() => [
   { key: 'mapel', label: 'Mata Pelajaran', type: 'select' as const, options: mapelOptions.value, required: true },
   { key: 'kelas', label: 'Kelas', type: 'select' as const, options: kelasOptions.value, required: true },
   { key: 'kkm', label: 'Nilai KKM', type: 'number' as const, required: true, min: 0, max: 100 },
   { key: 'kompleksitas', label: 'Kompleksitas', type: 'number' as const, required: true, min: 0, max: 100, hint: 'Semakin tinggi semakin kompleks' },
   { key: 'dayaDukung', label: 'Daya Dukung', type: 'number' as const, required: true, min: 0, max: 100 },
   { key: 'intake', label: 'Intake Siswa', type: 'number' as const, required: true, min: 0, max: 100 },
-]
+])
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
   try {
@@ -138,16 +146,6 @@ async function remove(row: Record<string, any>) {
           <p class="mt-1 text-[11px] text-emerald-100">dari {{ rows.length }} kelas aktif</p>
         </div>
       </div>
-    </template>
-    <template #cell-kelas="{ row }">
-      <p class="font-medium text-slate-700">{{ row.kelas }}</p>
-      <p class="text-[10px] text-slate-600">{{ row.mapel }}</p>
-    </template>
-    <template #cell-kktp="{ value }">
-      <span class="badge badge-blue">{{ value }}</span>
-    </template>
-    <template #cell-kriteria="{ row }">
-      <StatusBadge :status="row.kkm >= 78 ? 'Tinggi' : row.kkm >= 75 ? 'Sedang' : 'Rendah'" />
     </template>
   </CrudWorkspace>
 </template>

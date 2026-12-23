@@ -8,23 +8,42 @@ const data = useData()
 const toast = useToast()
 const { refreshData } = useAuth()
 
+function pengampuFor(item: any) {
+  const ids = Array.isArray(item.guruIds) ? item.guruIds.map(Number) : []
+  if (ids.length) {
+    const byIds = ids.map((id: number) => data.value.guru.find((g) => g.id === id)).filter(Boolean) as any[]
+    if (byIds.length) return byIds
+  }
+  const byId = item.guruId ? data.value.guru.find((guru) => guru.id === item.guruId) : null
+  if (byId && (!byId.mapelId || byId.mapelId === item.id || String(byId.mapel || '').split(',').map((s:string)=>s.trim()).includes(item.nama))) return [byId]
+  return data.value.guru.filter((guru) => {
+    const mids = Array.isArray((guru as any).mapelIds) ? (guru as any).mapelIds.map(Number) : []
+    if (mids.includes(item.id)) return true
+    return String((guru as any).mapel || '').split(',').map((s: string) => s.trim()).includes(item.nama)
+  })
+}
+
 const rows = computed(() =>
-  data.value.mapel.map((item) => ({
-    ...item,
-    guruNama: data.value.guru.find((guru) => guru.id === item.guruId)?.nama ?? 'Belum ditetapkan',
-    jadwal: data.value.jadwal.filter((jadwal) => jadwal.mapel === item.nama).length,
-    kelasCount: data.value.guru.find((guru) => guru.id === item.guruId)?.kelas.length ?? 0,
-  }))
+  data.value.mapel.map((item) => {
+    const pengampu = pengampuFor(item)
+    return {
+      ...item,
+      guruIds: Array.isArray(item.guruIds) && item.guruIds.length ? item.guruIds : pengampu.map((g: any) => g.id),
+      guruNama: pengampu.length ? pengampu.map((guru: any) => guru.nama).join(', ') : 'Belum ditetapkan',
+      jadwal: data.value.jadwal.filter((jadwal) => jadwal.mapel === item.nama).length,
+      kelasCount: pengampu.reduce((sum: number, guru: any) => sum + (Array.isArray(guru.kelas) ? guru.kelas.length : 0), 0),
+    }
+  })
 )
 
 const stats = computed(() => {
   const totalJam = data.value.mapel.reduce((sum, item) => sum + Number(item.jam), 0)
-  const pengampu = new Set(data.value.mapel.map((item) => item.guruId)).size
+  const pengampu = data.value.mapel.filter((item) => pengampuFor(item).length > 0).length
   const kelompok = new Set(data.value.mapel.map((item) => item.kelompok)).size
   return [
     { label: 'Mata Pelajaran', value: data.value.mapel.length, icon: 'book-open', tone: 'emerald' as const, hint: 'mapel aktif' },
     { label: 'Total Jam / Minggu', value: `${totalJam} JP`, icon: 'clock', tone: 'blue' as const, hint: 'seluruh kelas' },
-    { label: 'Guru Pengampu', value: pengampu, icon: 'users', tone: 'violet' as const, hint: 'guru terhubung' },
+    { label: 'Guru Pengampu', value: pengampu, icon: 'users', tone: 'violet' as const, hint: 'mapel terhubung ke guru' },
     { label: 'Kelompok', value: kelompok, icon: 'layers', tone: 'amber' as const, hint: 'rumpun mapel' },
   ]
 })
@@ -46,7 +65,7 @@ const fields = computed(() => [
   { key: 'nama', label: 'Nama Mata Pelajaran', type: 'text' as const, required: true, span: 2 as const },
   { key: 'kelompok', label: 'Kelompok', type: 'select' as const, required: true, options: kelompokOptions },
   { key: 'jam', label: 'Jam per Minggu', type: 'number' as const, required: true, min: 1, max: 12 },
-  { key: 'guruId', label: 'Guru Pengampu', type: 'select' as const, options: guruOptions.value, span: 2 as const },
+  { key: 'guruIds', label: 'Guru Pengampu', type: 'checkbox-group' as const, options: guruOptions.value, span: 2 as const, hint: 'Bisa pilih lebih dari satu guru (mis. beda kelas).' },
 ])
 
 const columns = [
@@ -59,24 +78,29 @@ const columns = [
 ]
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
+  const guruIds = Array.isArray(payload.guruIds) ? payload.guruIds.map(Number).filter(Boolean) : []
   const patch: any = {
     kode: String(payload.kode).toUpperCase(),
     nama: payload.nama,
     kelompok: payload.kelompok,
     jam: Number(payload.jam),
-    guruId: Number(payload.guruId) || null,
+    guruId: guruIds[0] ?? null,
+    guruIds,
   }
   try {
     if (row) {
       await $fetch('/api/crud', { method:'POST', body:{ table:'mapel', action:'update', id: row.id, payload: patch } })
       const target = data.value.mapel.find((item) => item.id === row.id)
       if (target) Object.assign(target, patch)
+      // refresh guru mapelIds in local store (server synced denormalized fields)
+      await refreshData()
       toast.success('Mata pelajaran diperbarui', payload.nama)
       return
     }
     const res = await $fetch<any>('/api/crud', { method:'POST', body:{ table:'mapel', action:'create', payload: patch } })
     const created = res?.row
     data.value.mapel.push({ id: created?.id ?? nextId(data.value.mapel), ...patch } as any)
+    await refreshData()
     toast.success('Mata pelajaran ditambahkan', payload.nama)
   } catch (e:any) {
     toast.error('Gagal menyimpan', e?.data?.statusMessage || 'Periksa koneksi server.')

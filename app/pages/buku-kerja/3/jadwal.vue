@@ -32,11 +32,17 @@ const kelasOptions = computed(() => {
   const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
   return source.map((item) => ({ value: item.nama, label: item.nama }))
 })
-const mapelOptions = computed(() =>
-  myGuru.value?.mapel
-    ? [{ value: myGuru.value.mapel, label: myGuru.value.mapel }]
-    : data.value.mapel.map((item) => ({ value: item.nama, label: item.nama }))
-)
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const mapelOptions = computed(() => {
+  const list = myMapelList.value
+  const source = list.length ? list : data.value.mapel.map((item) => item.nama)
+  return source.map((nama) => ({ value: nama, label: nama }))
+})
 const columns = [
   { key: 'hari', label: 'Hari' },
   { key: 'jam', label: 'Jam' },
@@ -83,7 +89,7 @@ async function remove(row: Record<string, any>) {
 <template>
   <CrudWorkspace
     :persist-table="'jadwal'"
-    :extra="{ guruId: myGuruId, mapel: myGuru?.mapel }"
+    :extra="{ guruId: myGuruId }"
     title="Jadwal Mengajar"
     subtitle="Atur jadwal mingguan mengajar per kelas, jam, dan ruang."
     eyebrow="Buku Kerja 3 · Pelaksanaan"
@@ -97,7 +103,7 @@ async function remove(row: Record<string, any>) {
     :filters="[{ key: 'hari', label: 'Semua Hari', options: days.map((day) => ({ value: day, label: day })) }]"
     :search-keys="['hari', 'jam', 'kelas', 'mapel', 'ruang']"
     search-placeholder="Cari kelas, mapel, atau ruang…"
-    :initial="{ hari: 'Senin', jam: '07.00–08.30', kelas: myGuru?.kelas?.[0] ?? '', mapel: myGuru?.mapel, ruang: 'R-101' }"
+    :initial="{ hari: 'Senin', jam: '07.00–08.30', kelas: myGuru?.kelas?.[0] ?? '', mapel: myMapelList[0] || '', ruang: 'R-101' }"
     @save="save"
     @delete="remove"
   >
@@ -106,7 +112,7 @@ async function remove(row: Record<string, any>) {
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
           <div>
             <p class="text-sm font-semibold text-slate-900">Papan Jadwal Mingguan</p>
-            <p class="text-[11px] text-slate-500">{{ myGuru?.nama }} · {{ myGuru?.mapel }}</p>
+            <p class="text-[11px] text-slate-500">{{ myGuru?.nama }} · {{ myMapelList.join(', ') || myGuru?.mapel }}</p>
           </div>
           <span class="badge badge-green">{{ rows.length }} sesi</span>
         </div>

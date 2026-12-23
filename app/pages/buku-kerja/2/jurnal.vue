@@ -38,26 +38,39 @@ const kelasOptions = computed(() => {
   const source = owned.length ? data.value.kelas.filter((item) => owned.includes(item.nama)) : data.value.kelas
   return source.map((item) => ({ value: item.nama, label: item.nama }))
 })
+const myMapelList = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  const byIds = data.value.mapel.filter((m) => ids.includes(m.id)).map((m) => m.nama)
+  if (byIds.length) return byIds
+  return String(myGuru.value?.mapel || '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+const mapelOptions = computed(() => {
+  const list = myMapelList.value
+  const source = list.length ? list : data.value.mapel.map((item) => item.nama)
+  return source.map((nama) => ({ value: nama, label: nama }))
+})
 const columns = [
   { key: 'tanggal', label: 'Tanggal', kind: 'date' as const, width: '14%' },
   { key: 'kelas', label: 'Kelas', width: '10%' },
+  { key: 'mapel', label: 'Mapel', width: '14%' },
   { key: 'materi', label: 'Materi / Kegiatan', kind: 'sub' as const, subKey: 'metode' },
   { key: 'hadir', label: 'Hadir', align: 'center' as const, display: (row: Record<string, any>) => `${row.hadir}/${row.total}` },
   { key: 'catatan', label: 'Catatan' },
 ]
 
-const fields = [
+const fields = computed(() => [
   { key: 'tanggal', label: 'Tanggal', type: 'date' as const, required: true },
   { key: 'kelas', label: 'Kelas', type: 'select' as const, options: kelasOptions.value, required: true },
+  { key: 'mapel', label: 'Mata Pelajaran', type: 'select' as const, options: mapelOptions.value, required: true },
   { key: 'materi', label: 'Materi / Kegiatan', type: 'text' as const, required: true, span: 2 as const },
   { key: 'metode', label: 'Metode Pembelajaran', type: 'text' as const, required: true, placeholder: 'Diskusi kelompok, PBL, …' },
   { key: 'hadir', label: 'Jumlah Hadir', type: 'number' as const, required: true, min: 0 },
   { key: 'total', label: 'Jumlah Siswa', type: 'number' as const, required: true, min: 1 },
   { key: 'catatan', label: 'Catatan / Refleksi', type: 'textarea' as const, span: 2 as const, placeholder: 'Catatan singkat pelaksanaan pembelajaran…' },
-]
+])
 
 async function save(payload: Record<string, any>, row: Record<string, any> | null) {
-  const body = { ...payload, guruId: row?.guruId ?? myGuruId.value, mapel: row?.mapel ?? myGuru.value?.mapel ?? '' }
+  const body = { ...payload, guruId: row?.guruId ?? myGuruId.value, mapel: payload.mapel || row?.mapel || myMapelList.value[0] || myGuru.value?.mapel || '' }
   try {
     if (row) {
       await $fetch('/api/crud', { method:'POST', body:{ table:'jurnal', action:'update', id: row.id, payload: body } })
@@ -102,7 +115,7 @@ const todayCount = computed(() => rows.value.filter((item) => item.tanggal === n
     :filters="[{ key: 'kelas', label: 'Semua Kelas', options: kelasOptions }]"
     :search-keys="['materi', 'metode', 'catatan', 'kelas', 'tanggal']"
     search-placeholder="Cari materi, metode, atau catatan…"
-    :initial="{ tanggal: new Date().toISOString().slice(0, 10), kelas: myGuru?.kelas?.[0] ?? '', hadir: 30, total: 34 }"
+    :initial="{ tanggal: new Date().toISOString().slice(0, 10), kelas: myGuru?.kelas?.[0] ?? '', mapel: myMapelList[0] || '', hadir: 30, total: 34 }"
     form-description="Jurnal yang lengkap menjadi bukti pelaksanaan pembelajaran dan dasar penyusunan laporan."
     @save="save"
     @delete="remove"

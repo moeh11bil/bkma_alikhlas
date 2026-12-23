@@ -9,10 +9,10 @@ export default defineEventHandler(async (event) => {
   const sessionUser = await requireUser(event)
   const impersonator = await getImpersonator(event)
   const [mapel, kelas, siswa, guru, users, jurnal, jadwal, cp, tp, atp, p5, rpp, kkm, kaldikEvents, alokasi, prota, promes, kodeEtik, bukuPegangan, kisiKisi, nilai, kehadiranSiswa, butirSoal, remedial, dayaSerap, evaluasi, tindakLanjut, agendaKelas, persetujuan, konfigurasiCetak, pengaturan, ttdAudit, pdfLogs] = await Promise.all([
-    prisma.mapel.findMany({ orderBy: { id: 'asc' } }),
+    prisma.mapel.findMany({ orderBy: { id: 'asc' }, include: { guruAjar: { select: { guruId: true } } } }),
     prisma.kelas.findMany({ orderBy: { id: 'asc' } }),
     prisma.siswa.findMany({ orderBy: { id: 'asc' } }),
-    prisma.guru.findMany({ orderBy: { id: 'asc' } }),
+    prisma.guru.findMany({ orderBy: { id: 'asc' }, include: { mapelAjar: { select: { mapelId: true } } } }),
     prisma.user.findMany({ include: { guru: true, ttd: true }, orderBy: { id: 'asc' } }),
     prisma.jurnal.findMany({ orderBy: { tanggal: 'desc' } }),
     prisma.jadwal.findMany({ orderBy: [{ hari: 'asc' }, { jam: 'asc' }] }),
@@ -58,14 +58,22 @@ export default defineEventHandler(async (event) => {
   const scopedKelasIds = new Set(kelas.filter(k => scopedKelasNames.includes(k.nama)).map(k => k.id))
   const scopedSiswa = siswa.filter(s => scopedKelasIds.has(s.kelasId))
   const scopedSiswaIds = new Set(scopedSiswa.map(s => s.id))
-  const ownMapelName = scopeGuru?.mapel || ''
-  const ownMapelIds = new Set(
-    mapel.filter(m => m.id === scopeGuru?.mapelId || m.nama === ownMapelName).map(m => m.id)
+  const ownMapelIdsArr = Array.isArray((scopeGuru as any)?.mapelAjar)
+    ? (scopeGuru as any).mapelAjar.map((x: any) => Number(x.mapelId)).filter((n: number) => Number.isFinite(n))
+    : (scopeGuru?.mapelId ? [Number(scopeGuru.mapelId)] : [])
+  const ownMapelIds = new Set<number>(ownMapelIdsArr)
+  const ownMapelNames = new Set<string>(
+    mapel.filter((m) => ownMapelIds.has(m.id)).map((m) => m.nama)
   )
+  // fallback compat: guru.mapel string lama (bisa koma-separated)
+  if (scopeGuru?.mapel) {
+    String(scopeGuru.mapel).split(',').map((s) => s.trim()).filter(Boolean).forEach((n) => ownMapelNames.add(n))
+  }
+  const ownMapelName = scopeGuru?.mapel || ''
   const inOwnKelas = (row: { kelas?: string | null }) =>
     !row.kelas || scopedKelasNames.includes(String(row.kelas))
   const inOwnMapelKelas = (row: { mapel?: string | null; kelas?: string | null }) =>
-    String(row.mapel ?? '') === ownMapelName && inOwnKelas(row)
+    (row.mapel ? ownMapelNames.has(String(row.mapel)) : false) && inOwnKelas(row)
 
   const visSiswa = isTeacher ? scopedSiswa : siswa
   const visJurnal = isTeacher ? jurnal.filter(j => j.guruId === scopeGuruId) : jurnal
@@ -78,8 +86,8 @@ export default defineEventHandler(async (event) => {
   const visNilai = isTeacher
     ? nilai.filter(n => scopedKelasIds.has(n.kelasId) && (isWali || ownMapelIds.has(n.mapelId)))
     : nilai
-  const visProta = isTeacher ? prota.filter(p => String(p.mapel ?? '') === ownMapelName) : prota
-  const visPromes = isTeacher ? promes.filter(p => String(p.mapel ?? '') === ownMapelName) : promes
+  const visProta = isTeacher ? prota.filter(p => ownMapelNames.has(String(p.mapel ?? ''))) : prota
+  const visPromes = isTeacher ? promes.filter(p => ownMapelNames.has(String(p.mapel ?? ''))) : promes
   const visKehadiran = isTeacher ? kehadiranSiswa.filter(k => scopedSiswaIds.has(k.siswaId)) : kehadiranSiswa
   const visEvaluasi = isTeacher
     ? evaluasi.find(e => e.guruId === scopeGuruId) ?? null
@@ -176,10 +184,31 @@ export default defineEventHandler(async (event) => {
     impersonator: impersonator ? serializeUser(impersonator) : null,
     data: {
       version: 2,
-      mapel: mapel.map(m => ({ id: m.id, kode: m.kode, nama: m.nama, kelompok: m.kelompok, jam: m.jam, guruId: m.guruId })),
+      mapel: mapel.map(m => {
+        const guruIds = Array.isArray((m as any).guruAjar) ? (m as any).guruAjar.map((x: any) => Number(x.guruId)).filter(Boolean) : []
+        return { id: m.id, kode: m.kode, nama: m.nama, kelompok: m.kelompok, jam: m.jam, guruId: m.guruId, guruIds }
+      }),
       kelas: kelas.map(k => ({ id: k.id, nama: k.nama, tingkat: k.tingkat, wali: k.wali || '', waliId: k.waliId, jumlah: k.jumlah, ruang: k.ruang || '' })),
       siswa: visSiswa.map(s => ({ id: s.id, nis: s.nis, nisn: s.nisn || '', nama: s.nama, kelasId: s.kelasId, gender: s.gender, status: s.status === 'AKTIF' ? 'Aktif' : 'Nonaktif', telepon: s.telepon || '' })),
-      guru: guru.map(g => ({ id: g.id, nama: g.nama, nip: g.nip || '', nuptk: g.nuptk || '', email: g.email || '', mapel: g.mapel, mapelId: g.mapelId || 0, kelas: Array.isArray(g.kelasAjar) ? g.kelasAjar : [], status: g.status === 'AKTIF' ? 'Aktif' : 'Cuti', completeness: (g.completeness as any) || { bk1: 0, bk2: 0, bk3: 0, bk4: 0 } })),
+      guru: guru.map(g => {
+        const mapelIds = Array.isArray((g as any).mapelAjar) ? (g as any).mapelAjar.map((x: any) => Number(x.mapelId)).filter(Boolean) : (g.mapelId ? [Number(g.mapelId)] : [])
+        const mapelNama = mapelIds.length
+          ? mapel.filter((m) => mapelIds.includes(m.id)).map((m) => m.nama)
+          : (g.mapel && g.mapel !== '-' ? [String(g.mapel)] : [])
+        return {
+          id: g.id,
+          nama: g.nama,
+          nip: g.nip || '',
+          nuptk: g.nuptk || '',
+          email: g.email || '',
+          mapel: mapelNama.join(', ') || '-',
+          mapelId: g.mapelId || 0,
+          mapelIds,
+          kelas: Array.isArray(g.kelasAjar) ? g.kelasAjar : [],
+          status: g.status === 'AKTIF' ? 'Aktif' : 'Cuti',
+          completeness: (g.completeness as any) || { bk1: 0, bk2: 0, bk3: 0, bk4: 0 },
+        }
+      }),
       users: visUsers.map(u => {
         const base = serializeUser(u)
         const waliKelas = kelas.find(k => k.waliId === u.guruId)?.nama

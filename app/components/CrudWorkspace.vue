@@ -149,8 +149,11 @@ const filtered = computed(() => {
     }
     for (const filter of props.filters ?? []) {
       const value = filterState[filter.key]
-      if (value !== '' && value !== null && value !== undefined && String(row[filter.key]) !== String(value)) {
-        return false
+      if (value !== '' && value !== null && value !== undefined) {
+        const rowVal = String(row[filter.key] ?? '')
+        const filterVal = String(value)
+        const match = rowVal === filterVal || rowVal.split(',').map((s) => s.trim()).includes(filterVal)
+        if (!match) return false
       }
     }
     return true

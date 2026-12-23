@@ -22,13 +22,16 @@ const kelasOptions = computed(() => {
     .map((item) => ({ value: item.nama, label: item.nama }))
 })
 
+const myMapelIds = computed(() => {
+  const ids = Array.isArray((myGuru.value as any)?.mapelIds) ? (myGuru.value as any).mapelIds.map(Number) : []
+  if (ids.length) return ids
+  return myGuru.value?.mapelId ? [Number(myGuru.value.mapelId)] : []
+})
 const mapelOptions = computed(() => {
   if (role.value === 'kepala') {
     return data.value.mapel.map((item) => ({ value: String(item.id), label: item.nama }))
   }
-  const owned = data.value.mapel.filter(
-    (item) => item.id === myGuru.value?.mapelId || item.nama === myGuru.value?.mapel
-  )
+  const owned = data.value.mapel.filter((item) => myMapelIds.value.includes(item.id) || String(myGuru.value?.mapel || '').split(',').map((s)=>s.trim()).includes(item.nama))
   return (owned.length ? owned : data.value.mapel).map((item) => ({
     value: String(item.id),
     label: item.nama,
@@ -36,7 +39,7 @@ const mapelOptions = computed(() => {
 })
 
 const selectedKelas = ref(myGuru.value?.kelas?.[0] ?? '')
-const selectedMapel = ref(myGuru.value?.mapelId ? String(myGuru.value.mapelId) : '')
+const selectedMapel = ref(myMapelIds.value[0] ? String(myMapelIds.value[0]) : (myGuru.value?.mapelId ? String(myGuru.value.mapelId) : ''))
 const importOpen = ref(false)
 
 const kelasInfo = computed(() => data.value.kelas.find((item) => item.nama === selectedKelas.value))
